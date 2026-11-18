@@ -22,3 +22,6 @@ coverage/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Archivos subidos en desarrollo
+backend/media/

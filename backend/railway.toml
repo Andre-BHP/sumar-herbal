@@ -1,0 +1,9 @@
+# Railway: servicio con raíz en backend/. Las variables se ponen en el panel, nunca aquí.
+[build]
+builder = "RAILPACK"
+
+[deploy]
+preDeployCommand = "alembic upgrade head"
+startCommand = "uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips=*"
+healthcheckPath = "/api/salud"
+restartPolicyType = "ON_FAILURE"
