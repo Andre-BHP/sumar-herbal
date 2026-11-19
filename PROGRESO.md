@@ -15,9 +15,15 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - [ ] **S8** Momentos firma y pulido
 - [ ] **S9** Arma tu kit, guía de bienestar, chat y 404
 
+## Cambio de stack (2026-11-18, ADR 0002)
+
+- [ ] **S1b** Next.js 16.4.6 con Payload 3.94.0 en `web/` (en curso). Hecho: plantilla oficial, núcleo de comercio portado a TypeScript en `web/src/comercio/` (reglas, casos de uso, puertos y almacén en memoria). Falta: pruebas Vitest portadas de S1, colecciones de Payload, adaptador con SQL atómico, rutas `/api/tienda/*`, PayPal, Stripe y Resend.
+- `backend/` y `frontend/` pasaron a `legado/` sin borrarse. Las fases S1 a S6 de abajo describen el legado.
+- Payload 3.94 exige Node 24.22.3 o más; en esta máquina hay 24.19.0.
+
 ## Última subida
 
-S6, 2026-11-18.
+S1b (avance), 2026-11-18.
 
 ## Qué sigue
 
