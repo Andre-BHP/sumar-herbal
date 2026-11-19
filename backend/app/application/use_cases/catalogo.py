@@ -47,10 +47,17 @@ class MasVendidos:
         por_id = {p.id: p for p in self.uow.productos.por_ids(ids)}
         lista = [por_id[i] for i in ids if i in por_id and por_id[i].activo][:limite]
         if len(lista) < limite:
+            # Sin ventas suficientes: destacados primero y luego uno por línea, para mostrar variedad.
             usados = {p.id for p in lista}
-            extra = [p for p in self.uow.productos.listar() if p.destacado and p.id not in usados]
-            extra += [p for p in self.uow.productos.listar() if p.id not in usados and p not in extra]
-            lista += extra[: limite - len(lista)]
+            disponibles = [p for p in self.uow.productos.listar() if p.id not in usados and p.se_puede_comprar]
+            disponibles.sort(key=lambda p: not p.destacado)
+            por_linea: dict[str, list[Producto]] = {}
+            for p in disponibles:
+                por_linea.setdefault(p.linea, []).append(p)
+            while len(lista) < limite and any(por_linea.values()):
+                for grupo in por_linea.values():
+                    if grupo and len(lista) < limite:
+                        lista.append(grupo.pop(0))
         return lista
 
 

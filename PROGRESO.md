@@ -6,9 +6,9 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 - [x] **S0** Repositorio, copia del backend y de las fotos, inventario en `datos/productos.csv`
 - [x] **S1** Backend: PostgreSQL, seguridad, pagos (código listo; prueba en sandbox pendiente de credenciales), stock apartado, envío, correos y pruebas
-- [ ] **S2** Fotos uniformes y láminas
-- [ ] **S3** `DESIGN.md` y wireframes
-- [ ] **S4** Inicio, catálogo y producto
+- [x] **S2** Fotos uniformes (29 productos en AVIF y WebP, 3 tamaños) y láminas botánicas propias en SVG
+- [x] **S3** `DESIGN.md` y wireframes en `docs/wireframes/`
+- [x] **S4** Inicio, catálogo y producto (Angular 22, prerender de 30 rutas)
 - [ ] **S5** Carrito, checkout y cuenta
 - [ ] **S6** Administración, legales, SEO, PWA y auditorías
 - [ ] **S7** Despliegue a producción
@@ -17,11 +17,11 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
-S1, 2026-11-17.
+S4, 2026-11-18.
 
 ## Qué sigue
 
-S2: fotos uniformes y láminas.
+S5: carrito, checkout con PayPal y Google Pay, y cuenta con mis pedidos.
 
 ## Bloqueos y pendientes de André
 
@@ -37,6 +37,23 @@ S2: fotos uniformes y láminas.
 ## Decisiones
 
 - [ADR 0001](docs/adr/0001-google-pay-con-stripe.md): PayPal no ofrece Google Pay a cuentas de México; Google Pay va con Stripe (ruta B) y PayPal con Orders v2.
+
+## Capturas
+
+| Fase | 360 px | 1440 px |
+|---|---|---|
+| S3 wireframes | [ver](capturas/s3/wireframes-360.png) | [ver](capturas/s3/wireframes-1440.png) |
+| S4 inicio | [ver](capturas/s4/inicio-360.png) | [ver](capturas/s4/inicio-1440.png) |
+| S4 catálogo | [ver](capturas/s4/catalogo-360.png) | [ver](capturas/s4/catalogo-1440.png) |
+| S4 producto | [ver](capturas/s4/producto-microdosis-relax-360.png) | [ver](capturas/s4/producto-microdosis-relax-1440.png) |
+
+## Notas de S2 a S4
+
+- `fotos/procesar_fotos.py` quita fondos opacos y pedestales de madera, centra en 4:5 con la misma altura y sombra, y exporta AVIF y WebP a 360, 720 y 1080 px.
+- Fotos que conviene repetir con el guion de la sección 4 del plan: las dos cremas (fondo gris mal recortado), Revitalizador (queda una hoja), Cannabidiol 1000 mg y todas las microdosis rojas (luz dura y reflejo).
+- Las láminas son SVG dibujados para Sumar, no descargados. Usar láminas de la Biodiversity Heritage Library queda pendiente de tu visto bueno.
+- Frontend: Angular 22 con signals, salida estática para Cloudflare Pages; inicio, catálogo y las 28 fichas se prerenderizan contra la API al compilar. Fuentes autoalojadas (Fraunces, Inter Tight, Geist Mono).
+- Sin desborde horizontal a 360 px en las tres páginas (medido con Playwright sobre Edge).
 
 ## Notas de S1
 

@@ -133,24 +133,39 @@ Un sitio **luminoso, editorial y botánico**: mucho espacio, frascos recortados 
 
 ---
 
-## 5. Stack y despliegue
+## 5. Stack y despliegue (CAMBIADO el 2026-11-18)
 
-- **Frontend:** Angular 22 standalone con signals y **SSG** (prerender de inicio, catálogo y cada producto), CSS propio con tokens en `DESIGN.md`, Lenis y GSAP solo en el navegador, View Transitions catálogo-producto y PWA.
-- **Backend:** el FastAPI actual, más:
-  - PostgreSQL con Alembic;
-  - pagos (sección 3);
-  - correos transaccionales por SMTP (pedido recibido, pago confirmado y enviado con guía);
-  - CORS solo al dominio;
-  - límite de peticiones en el inicio de sesión;
-  - roles revisados en cada ruta de administración;
-  - pytest de casos de uso y de la API.
-- **Producción:**
-  - frontend en **Cloudflare Pages** (gratis, con CDN);
-  - backend y PostgreSQL en **Railway** (unos 5 USD al mes);
-  - dominio propio, por ejemplo `sumarherbal.mx`, a nombre de tu mamá;
-  - HTTPS automático;
-  - respaldo diario de la base de datos;
-  - `.env` fuera del repositorio y `.env.example` con marcadores.
+André autorizó cambiar todo el stack si con eso queda lo más perfecto posible. **Se cambia** a una sola aplicación TypeScript:
+
+| Capa | Antes | **Ahora** | Por qué |
+|---|---|---|---|
+| Tienda y servidor | Angular SSG y FastAPI (dos proyectos y dos despliegues) | **Next.js** (App Router; la última versión estable, verificarla) con **Payload CMS 3** dentro de la misma app | Un solo código, un solo despliegue y un solo lenguaje. Páginas de producto renderizadas en el servidor con revalidación (precio y stock al día **y** buen SEO). Optimización de imágenes, metadatos y JSON-LD nativos. Rutas para webhooks |
+| Administración | Pantallas hechas a mano (fase S6) | **El panel de Payload:** productos, existencias, fotos (se recortan y redimensionan solas), pedidos, clientes, cupones, envíos, roles y borradores | Tu mamá tiene desde el día uno un panel profesional para editar todo sin programador, y nos ahorramos una fase entera |
+| Base de datos | PostgreSQL con Alembic | **PostgreSQL** con el adaptador de Payload (migraciones incluidas) | Igual de sólido, sin código de base de datos a mano |
+| Comercio | Casos de uso en Python | **Plugin de ecommerce de Payload** (si cubre lo necesario; verificar su versión estable) o colecciones propias. Se reescriben en TypeScript las reglas que ya hizo S1: recalcular el total en el servidor, apartar stock 15 min, envío configurable, idempotencia y `venta_en_linea` | Las reglas ya probadas se conservan; solo cambia el lenguaje |
+| Pagos | Stripe y PayPal en FastAPI | **Stripe** (Express Checkout Element: **Google Pay, Apple Pay, tarjeta**, y **OXXO** si se habilita, porque mucha gente en México paga en efectivo) y **PayPal Orders v2**, ambos con webhook verificado | Igual que la ADR 0001, más Apple Pay y OXXO gratis con el mismo componente |
+| Correos | SMTP | **Resend** (con su capa gratuita) y plantillas con React Email | Correos bonitos y con entrega confiable |
+| Búsqueda | No había | PostgreSQL de texto completo con `pg_trgm` (tolera errores: "gastrits" encuentra "gastritis") | Sin servicio extra |
+| Diseño | CSS propio en Angular | **CSS propio con tokens** (CSS Modules o Tailwind v4 con los tokens de `DESIGN.md`; que lo decida la skill de diseño), **Motion** para microinteracciones y **GSAP con Lenis** para el scroll, solo en el cliente | Mejor ecosistema para los momentos firma |
+| Componentes accesibles | Hechos a mano | **React Aria** o **Radix** (sin estilos, para no perder el diseño propio) en el cajón, los diálogos, los menús y los combobox | Accesibilidad de teclado y lector de pantalla resuelta |
+| Pruebas | pytest | **Vitest** (reglas de comercio y pagos) y **Playwright** (comprar, pagar en sandbox, rastrear y administrar), más axe | Se portan los casos de prueba de S1 |
+| Errores | No había | **Sentry** (capa gratuita) | Enterarse de un fallo en producción antes que la clienta |
+| Hospedaje | Cloudflare Pages y Railway | **Railway:** la app Next.js con Payload y PostgreSQL en el mismo proyecto (unos 5 a 20 USD al mes). Fotos en **Cloudflare R2** (adaptador S3 de Payload; casi gratis) | Vercel Hobby no permite uso comercial y Pro cuesta 20 USD; Railway mantiene todo junto |
+| Dominio y HTTPS | — | Dominio a nombre de tu mamá, con HTTPS automático, `www` y raíz registrados en *Payment method domains* de Stripe para Google Pay y Apple Pay | Lo pide Stripe |
+
+**Qué se conserva de lo hecho:**
+- `datos/productos.csv`;
+- las fotos uniformes de S2;
+- la ADR 0001 (Google Pay con Stripe, riesgo del CBD y `venta_en_linea`);
+- `DESIGN.md`;
+- las reglas y los casos de prueba de S1, portados a TypeScript.
+
+**Qué se retira:** `backend/` (FastAPI) y `frontend/` (Angular) pasan a `legado/`; no se borran hasta el lanzamiento. El chat por WebSocket se sustituye por **WhatsApp** (botón en cada producto y en el carrito), que es por donde tu mamá ya atiende.
+
+**Lo demás sigue igual:**
+- `.env` fuera del repositorio y `.env.example` con marcadores;
+- respaldo diario de PostgreSQL (Railway);
+- todo en sandbox antes de pasar a *live*.
 - **Estadísticas:** GoatCounter sin cookies, con eventos de agregar al carrito, iniciar pago y pago aprobado.
 - **QR (tu regla):** si se imprimen QR (etiquetas, volantes o tarjetas), **dis-094 encaja perfecto: el QR como ramo de flores y hierbas en la paleta lavanda**, escaneable. En el sitio, el QR que se arma con animación (dis-081 adaptado). Con pruebas de escaneo.
 

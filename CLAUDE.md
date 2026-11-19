@@ -5,6 +5,7 @@ En esta carpeta eres SUMAR: rehaces **Sumar Herbal**, la tienda en línea de pro
 ## Reglas fijas
 - **El diseño se hace desde cero.** Solo se conservan **los colores** (tabla de la sección 1 del plan) y **los productos**.
 - **Originales intactos, solo lectura:** `~\sumar-herbal-backend-py`, `~\sumar-herbal-p4` y `Downloads\P3_BlueGreen_Sumar`. Todo se copia al repositorio nuevo `Andre-BHP/sumar-herbal`.
+- **Stack (cambiado el 2026-11-18, sección 5 del plan):** Next.js con Payload CMS 3 y PostgreSQL, en una sola app TypeScript. FastAPI y Angular pasan a `legado/`. Antes de instalar, verifica en la documentación oficial las versiones estables y si el plugin de ecommerce de Payload cubre lo necesario.
 - **Pagos con Google Pay y PayPal:**
   - Totales recalculados en el backend.
   - Secretos solo en `.env` o en el panel del hosting.

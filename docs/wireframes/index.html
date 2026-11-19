@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframes Sumar Herbal</title>
+<style>
+  :root { --b: #d9d6df; --b2: #c7c3cf; --b3: #b4afbe; --t: #2e2a36; --acc: #8e8a96; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 system-ui, sans-serif; color: var(--t); background: #f4f3f6; }
+  h1 { font-size: 15px; margin: 24px 16px 8px; color: #333; }
+  .pagina { max-width: 1240px; margin: 0 auto 64px; padding: 0 16px; }
+  .b { background: var(--b); border-radius: 12px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 8px; min-height: 40px; }
+  .b2 { background: var(--b2); } .b3 { background: var(--b3); color: #1d1a24; }
+  .p { border-radius: 999px; min-height: 44px; }
+  .fila { display: grid; gap: 12px; margin-bottom: 12px; }
+  .nav { grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .nav { grid-template-columns: 120px 1fr 160px; } }
+  .heroe { grid-template-columns: 1fr; }
+  .heroe .titulo { min-height: 90px; } .heroe .frasco { min-height: 260px; }
+  .bento { grid-template-columns: 1fr; }
+  .bento > div { min-height: 140px; }
+  .cuatro { grid-template-columns: repeat(2, 1fr); }
+  .cuatro > div { min-height: 220px; }
+  .tres { grid-template-columns: 1fr; }
+  .pie { grid-template-columns: 1fr; }
+  .pie > div { min-height: 120px; }
+  .cat { grid-template-columns: 1fr; }
+  .cat .filtros { min-height: 60px; }
+  .prod { grid-template-columns: 1fr; } .prod .foto { min-height: 360px; }
+  .chk { grid-template-columns: 1fr; } .chk .form { min-height: 520px; }
+  @media (min-width: 900px) {
+    .heroe { grid-template-columns: 1fr 360px 1fr; align-items: center; }
+    .heroe .frasco { min-height: 440px; }
+    .bento { grid-template-columns: 2fr 1fr; grid-template-rows: 180px 180px; }
+    .bento > div:first-child { grid-row: span 2; }
+    .cuatro { grid-template-columns: repeat(4, 1fr); }
+    .tres { grid-template-columns: repeat(3, 1fr); }
+    .pie { grid-template-columns: 2fr 1fr 1fr 1fr; }
+    .cat { grid-template-columns: 240px 1fr; } .cat .filtros { min-height: 520px; }
+    .prod { grid-template-columns: 1.1fr 1fr; } .prod .foto { min-height: 560px; }
+    .chk { grid-template-columns: 1.4fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<h1>Inicio</h1>
+<div class="pagina">
+  <div class="fila nav"><div class="b">Logo</div><div class="b">Catálogo · Nosotros · Dónde encontrarnos</div><div class="b b3 p">Bolsa (0)</div></div>
+  <div class="fila heroe">
+    <div class="b b2 titulo">Titular parte 1 "Suma salud"</div>
+    <div class="b frasco">Frasco recortado + lámina botánica detrás</div>
+    <div class="b b2 titulo">Titular parte 2 "a tu vida" + subtítulo + botón primario Ver catálogo</div>
+  </div>
+  <div class="fila bento"><div class="b">Microdosis (protagonista, 2x2)</div><div class="b">Tinturas y CBD</div><div class="b">Aromaterapia y cuidado personal</div></div>
+  <div class="fila"><div class="b">Título: Lo más pedido</div></div>
+  <div class="fila cuatro"><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div></div>
+  <div class="fila tres"><div class="b">1 Elige</div><div class="b">2 Paga con PayPal o Google Pay</div><div class="b">3 Recibe y rastrea</div></div>
+  <div class="fila pie"><div class="b">Marca + leyenda COFEPRIS</div><div class="b">Visítanos</div><div class="b">Información y legales</div><div class="b">Contacto y redes</div></div>
+</div>
+
+<h1>Catálogo</h1>
+<div class="pagina">
+  <div class="fila nav"><div class="b">Logo</div><div class="b">Navegación</div><div class="b b3 p">Bolsa</div></div>
+  <div class="fila"><div class="b">Título + búsqueda tolerante + interruptor cuadrícula/lista</div></div>
+  <div class="fila cat"><div class="b filtros">Filtros: línea, objetivo de bienestar, precio</div>
+    <div class="fila cuatro" style="margin:0"><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div></div>
+  </div>
+</div>
+
+<h1>Producto</h1>
+<div class="pagina">
+  <div class="fila nav"><div class="b">Logo</div><div class="b">Navegación</div><div class="b b3 p">Bolsa</div></div>
+  <div class="fila prod"><div class="b foto">Frasco 4:5 sobre fondo de línea, lámina, 3 etiquetas flotantes</div>
+    <div class="fila" style="margin:0"><div class="b">Línea · nombre · precio mono</div><div class="b">Descripción de bienestar</div><div class="b b3 p">Agregar a la bolsa (primario)</div><div class="b p">Pregunta por WhatsApp</div><div class="b">Presentación · modo de uso · ingredientes</div><div class="b">Leyenda</div></div>
+  </div>
+  <div class="fila"><div class="b">Combina bien con</div></div>
+  <div class="fila cuatro"><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div><div class="b">Tarjeta</div></div>
+</div>
+
+<h1>Checkout</h1>
+<div class="pagina">
+  <div class="fila nav"><div class="b">Logo</div><div class="b">Pasos: 1 Datos · 2 Envío · 3 Pago</div><div class="b">Ayuda WhatsApp</div></div>
+  <div class="fila chk"><div class="b form">Paso activo: datos de contacto / dirección / botones Google Pay y PayPal</div>
+    <div class="b">Resumen: productos, subtotal, envío, total (recalculado en el servidor) + apartado de 15 min</div></div>
+</div>
+</body>
+</html>

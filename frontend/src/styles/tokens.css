@@ -1,0 +1,75 @@
+/* Tokens de Sumar Herbal. Explicación en DESIGN.md. */
+:root {
+  /* Color: el morado es la voz; turquesa, verde y lima solo categoría e ilustración */
+  --lav: #7b5fc0;
+  --lav-dark: #5a40a0;
+  --lav-light: #ede8fb;
+  --lav-pale: #f0ebff;
+  --cream: #faf7ff;
+  --dark: #1a1428;
+  --muted: #5c5470;
+  --teal: #2bbcbe;
+  --green: #8cc63f;
+  --lime: #d4e04a;
+  --white: #ffffff;
+  --error: #b42335;
+  --linea: rgb(26 20 40 / 0.12);
+  --linea-fuerte: rgb(26 20 40 / 0.22);
+
+  /* Fondos pálidos por línea */
+  --fondo-microdosis: #f1f7e6;
+  --fondo-tinturas: #f0ebff;
+  --fondo-cbd: #e6f7f7;
+  --fondo-aromaterapia: #e6f7f7;
+  --fondo-cuidado: #f4f0fc;
+
+  /* Tipografía */
+  --f-display: 'Fraunces Variable', 'Fraunces', Georgia, serif;
+  --f-texto: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+  --f-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-base: 1.0625rem;
+  --t-lg: 1.25rem;
+  --t-xl: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  --t-2xl: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --t-3xl: clamp(2.6rem, 1.6rem + 4.4vw, 5.25rem);
+
+  /* Espacio */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+  --s-24: 96px;
+  --s-seccion: clamp(64px, 10vw, 144px);
+  --ancho: 1240px;
+  --canal: 16px;
+
+  /* Radios y sombras */
+  --r-sm: 8px;
+  --r-md: 16px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+  --sombra-1: 0 1px 2px rgb(58 34 110 / 0.06), 0 4px 16px rgb(58 34 110 / 0.06);
+  --sombra-2: 0 2px 6px rgb(58 34 110 / 0.08), 0 16px 40px rgb(58 34 110 / 0.14);
+
+  /* Movimiento */
+  --d-rapida: 160ms;
+  --d-media: 280ms;
+  --d-lenta: 520ms;
+  --ease-salida: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-entrada: cubic-bezier(0.64, 0, 0.78, 0);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --canal: 32px;
+  }
+}
