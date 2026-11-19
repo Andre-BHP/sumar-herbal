@@ -1,0 +1,5 @@
+{
+  "_nota": "Solo para la base local de desarrollo. El script backend/scripts/admin_prueba.py se niega a correr en producción.",
+  "admin_email": "admin.prueba@ejemplo.mx",
+  "admin_password": "prueba-HVYzAUMvqHcbfhkv"
+}

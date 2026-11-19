@@ -1,59 +1,14 @@
-# SumarWeb
+# Frontend de Sumar Herbal
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.7.
+Angular 22 standalone con signals, CSS propio (tokens en `src/styles/tokens.css`, explicados en `../DESIGN.md`), salida estática prerenderizada para Cloudflare Pages.
 
-## Development server
+| Comando | Qué hace |
+|---|---|
+| `npm start` | Servidor de desarrollo en `http://localhost:4200` (API en `:8000`) |
+| `npm run build:local` | Compila y prerenderiza contra la API local |
+| `npm run build` | Compila para producción contra `https://api.sumarherbal.mx` |
+| `npm run e2e:servir` | Sirve `dist/` como Cloudflare (rutas del cliente y brotli) |
+| `npm run e2e` | Pruebas de recorrido y axe con Playwright sobre Edge |
+| `node e2e/capturar.mjs URL DESTINO /ruta ...` | Capturas a 360 y 1440 px |
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Despliegue: `../docs/despliegue.md`.

@@ -16,5 +16,11 @@ export const serverRoutes: ServerRoute[] = [
       return productos.map((p) => ({ slug: p.slug }));
     },
   },
+  { path: 'nosotros', renderMode: RenderMode.Prerender },
+  {
+    path: 'legal/:doc',
+    renderMode: RenderMode.Prerender,
+    getPrerenderParams: async () => ['privacidad', 'terminos', 'envios'].map((doc) => ({ doc })),
+  },
   { path: '**', renderMode: RenderMode.Client },
 ];

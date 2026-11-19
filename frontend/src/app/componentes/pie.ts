@@ -50,7 +50,7 @@ import { Lamina } from './lamina';
   `,
   styles: `
     .pie { position: relative; overflow: hidden; margin-top: var(--s-seccion); background: var(--dark); color: #e9e4f5; padding: var(--s-16) 0 var(--s-6); }
-    .orn { position: absolute; right: -40px; top: -20px; width: 220px; height: 440px; color: #3b2f5c; }
+    .orn { position: absolute; right: -110px; top: -20px; width: 220px; height: 440px; color: #2f2547; }
     .rejilla { position: relative; display: grid; gap: var(--s-10); grid-template-columns: 1fr; }
     @media (min-width: 720px) { .rejilla { grid-template-columns: 1.6fr 1fr 1fr 1.2fr; } }
     .nombre { font-family: var(--f-display); font-size: var(--t-xl); color: var(--white); margin-bottom: var(--s-3); }

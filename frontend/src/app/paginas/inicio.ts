@@ -109,7 +109,7 @@ import { Lamina } from '../componentes/lamina';
     .frasco { animation-delay: 80ms; }
     .dos { animation-delay: 140ms; }
     .lado { animation-delay: 220ms; }
-    @keyframes sube { from { opacity: 0; transform: translateY(18px); } }
+    @keyframes sube { from { transform: translateY(14px); } }
     @media (min-width: 900px) {
       .heroe { grid-template-columns: 1fr minmax(300px, 380px) 1fr; grid-template-rows: auto auto; column-gap: var(--s-8); min-height: min(calc(100svh - 68px), 820px); padding-block: var(--s-8); }
       .uno { grid-row: 1; grid-column: 1; align-self: end; text-align: right; }

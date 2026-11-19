@@ -3,6 +3,7 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
 
 const raiz = normalize(process.argv[2] ?? 'dist/sumar-web/browser');
 const puerto = Number(process.argv[3] ?? 4200);
@@ -18,6 +19,14 @@ createServer(async (req, res) => {
   for (const c of [seguro, join(seguro, 'index.html')]) if (await existe(c)) { archivo = c; break; }
   let codigo = 200;
   if (!archivo) { archivo = join(raiz, 'index.csr.html'); codigo = extname(ruta) ? 404 : 200; }
-  res.writeHead(codigo, { 'Content-Type': tipos[extname(archivo)] ?? 'application/octet-stream' });
-  res.end(await readFile(archivo));
+  const tipo = tipos[extname(archivo)] ?? 'application/octet-stream';
+  let cuerpo = await readFile(archivo);
+  const enc = {};
+  // Como Cloudflare: brotli para texto si el navegador lo acepta.
+  if (/text|javascript|json|xml|svg|manifest/.test(tipo) && (req.headers['accept-encoding'] ?? '').split(',').map((x) => x.trim()).includes('br') && /./.test(req.headers['accept-encoding'] ?? '')) {
+    cuerpo = brotliCompressSync(cuerpo, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } });
+    enc['Content-Encoding'] = 'br';
+  }
+  res.writeHead(codigo, { 'Content-Type': tipo, 'Cache-Control': 'no-cache', ...enc });
+  res.end(cuerpo);
 }).listen(puerto, '127.0.0.1', () => console.log(`Sirviendo ${raiz} en http://localhost:${puerto}`));

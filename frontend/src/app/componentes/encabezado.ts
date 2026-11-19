@@ -42,7 +42,7 @@ import { SesionStore } from '../nucleo/sesion';
   styles: `
     .barra { position: sticky; top: 0; z-index: 40; background: rgb(250 247 255 / 0.88); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--linea); }
     .fila { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 68px; }
-    .marca { display: flex; align-items: center; gap: var(--s-2); color: var(--dark); text-decoration: none; font-family: var(--f-display); font-size: 1.35rem; font-variation-settings: 'opsz' 48; letter-spacing: -0.01em; }
+    .marca { display: flex; align-items: center; gap: var(--s-2); color: var(--dark); text-decoration: none; font-family: var(--f-display); font-size: 1.35rem; letter-spacing: -0.01em; }
     .marca em { font-style: italic; color: var(--lav-dark); }
     .nav { display: flex; gap: var(--s-6); }
     .nav a { color: var(--dark); text-decoration: none; font-size: var(--t-sm); font-weight: 500; padding: var(--s-2) 0; border-bottom: 1.5px solid transparent; }

@@ -117,3 +117,13 @@ export const LEYENDA =
 export const WHATSAPP = '523316160675';
 export const CORREO = 'sumar.natural@gmail.com';
 export const INSTAGRAM = 'https://www.instagram.com/sumar.herbal/';
+
+export interface ReporteVentas {
+  desde: string;
+  hasta: string;
+  pedidos: number;
+  total_centavos: number;
+  envio_centavos: number;
+  por_producto: { producto_id: number; nombre: string; piezas: number; total_centavos: number }[];
+  por_dia: { dia: string; total_centavos: number }[];
+}

@@ -9,5 +9,8 @@ export const routes: Routes = [
   { path: 'pedido/:folio', loadComponent: () => import('./paginas/pedido').then((m) => m.PedidoPagina) },
   { path: 'rastrear', loadComponent: () => import('./paginas/pedido').then((m) => m.PedidoPagina) },
   { path: 'cuenta', loadComponent: () => import('./paginas/cuenta').then((m) => m.Cuenta) },
+  { path: 'admin', loadComponent: () => import('./paginas/admin').then((m) => m.Admin) },
+  { path: 'nosotros', loadComponent: () => import('./paginas/nosotros').then((m) => m.Nosotros) },
+  { path: 'legal/:doc', loadComponent: () => import('./paginas/legal').then((m) => m.Legal) },
   { path: '**', loadComponent: () => import('./paginas/no-encontrado').then((m) => m.NoEncontrado) },
 ];

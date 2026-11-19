@@ -79,6 +79,7 @@ type Orden = 'destacados' | 'precio-asc' | 'precio-desc' | 'nombre';
         </aside>
 
         <section aria-labelledby="resultado">
+          <h2 class="solo-lectores">Productos</h2>
           <p id="resultado" class="resultado" aria-live="polite">{{ filtrados().length }} {{ filtrados().length === 1 ? 'producto' : 'productos' }}</p>
           @if (cargando()) {
             <div class="rejilla">

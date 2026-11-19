@@ -67,7 +67,7 @@ test('crear cuenta y ver mis pedidos', async ({ page }) => {
   await expect(page.getByText('Aún no tienes pedidos')).toBeVisible();
 });
 
-for (const ruta of ['/', '/catalogo', '/producto/microdosis-relax', '/checkout', '/rastrear', '/cuenta']) {
+for (const ruta of ['/', '/catalogo', '/producto/microdosis-relax', '/checkout', '/rastrear', '/cuenta', '/nosotros', '/legal/privacidad', '/no-existe']) {
   test(`accesibilidad sin violaciones en ${ruta}`, async ({ page }) => {
     await page.goto(ruta);
     await page.waitForLoadState('networkidle');

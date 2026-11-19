@@ -8,6 +8,7 @@ import {
   PedidoAdmin,
   Producto,
   ProductoAdmin,
+  ReporteVentas,
   Sesion,
   Usuario,
 } from './modelos';
@@ -115,15 +116,7 @@ export class Api {
   adminGuardarEnvio(d: { costo_centavos: number; gratis_desde_centavos: number | null; paqueteria: string }) {
     return this.http.put(`${API}/api/admin/envio`, d);
   }
-  adminReporte(desde: string, hasta: string) {
-    return this.http.get<{
-      desde: string;
-      hasta: string;
-      pedidos: number;
-      total_centavos: number;
-      envio_centavos: number;
-      por_producto: { producto_id: number; nombre: string; piezas: number; total_centavos: number }[];
-      por_dia: { dia: string; total_centavos: number }[];
-    }>(`${API}/api/admin/reporte`, { params: { desde, hasta } });
+  adminReporte(desde: string, hasta: string): Observable<ReporteVentas> {
+    return this.http.get<ReporteVentas>(`${API}/api/admin/reporte`, { params: { desde, hasta } });
   }
 }

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /checkout
+Disallow: /cuenta
+Disallow: /admin
+Disallow: /pedido/
+Disallow: /rastrear
+
+Sitemap: https://sumarherbal.mx/sitemap.xml

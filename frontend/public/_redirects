@@ -1,0 +1,7 @@
+# Cloudflare Pages: rutas que solo existen en el navegador.
+/checkout       /index.csr.html  200
+/cuenta         /index.csr.html  200
+/admin          /index.csr.html  200
+/rastrear       /index.csr.html  200
+/pedido/*       /index.csr.html  200
+/*              /index.csr.html  404

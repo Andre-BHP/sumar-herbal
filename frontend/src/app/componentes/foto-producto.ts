@@ -37,7 +37,7 @@ const ANCHOS = [360, 720, 1080];
 export class FotoProducto {
   readonly imagen = input<string | null>(null);
   readonly alt = input.required<string>();
-  readonly sizes = input('(min-width: 1024px) 300px, (min-width: 640px) 45vw, 90vw');
+  readonly sizes = input('(min-width: 1024px) 300px, (min-width: 720px) 30vw, 46vw');
   readonly prioridad = input(false);
 
   readonly base = computed(() => {

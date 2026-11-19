@@ -10,18 +10,18 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - [x] **S3** `DESIGN.md` y wireframes en `docs/wireframes/`
 - [x] **S4** Inicio, catálogo y producto (Angular 22, prerender de 30 rutas)
 - [x] **S5** Carrito, checkout con PayPal y Google Pay (Stripe), confirmación, rastreo y cuenta. Probado de punta a punta con pago simulado local; falta sandbox real (credenciales)
-- [ ] **S6** Administración, legales, SEO, PWA y auditorías
+- [x] **S6** Administración, legales, nosotros, SEO (sitemap, robots, JSON-LD), manifiesto, axe, Lighthouse y pruebas de recorrido. Lighthouse móvil 90 a 93 (meta 95 no alcanzada todavía)
 - [ ] **S7** Despliegue a producción
 - [ ] **S8** Momentos firma y pulido
 - [ ] **S9** Arma tu kit, guía de bienestar, chat y 404
 
 ## Última subida
 
-S5, 2026-11-18.
+S6, 2026-11-18.
 
 ## Qué sigue
 
-S6: administración, legales, SEO, PWA, Lighthouse y más pruebas de recorrido.
+S7: despliegue (Railway, Cloudflare Pages, dominio). Guía paso a paso en `docs/despliegue.md`. Bloqueado por cuentas y credenciales (ver abajo).
 
 ## Bloqueos y pendientes de André
 
@@ -32,6 +32,8 @@ S6: administración, legales, SEO, PWA, Lighthouse y más pruebas de recorrido.
    - PayPal Developer: una app *REST* en sandbox. Copia `Client ID`, `Secret` y, al crear el webhook, el `Webhook ID` en `backend/.env`.
    - Stripe en modo de prueba: llave publicable, llave secreta y el *signing secret* del webhook.
    - Al abrir ambas cuentas, declara que vendes productos con CBD y pide confirmación por escrito (ver `docs/adr/0001-google-pay-con-stripe.md`).
+5. **Para S7:** cuentas de Railway y Cloudflare, el dominio (por ejemplo `sumarherbal.mx`, a nombre de tu mamá) y un correo para enviar avisos (SMTP).
+6. **Textos a confirmar:** la historia en `/nosotros` (redacté un borrador; confirma que es cierto), el aviso de privacidad, términos y envíos (borradores; conviene que los revise alguien con conocimiento legal) y los tiempos de entrega (puse 1 a 2 días de preparación y 2 a 5 de entrega).
 4. **Envíos:** costo y envío gratis desde qué monto. Por ahora: $120 fijo, sin envío gratis (se cambia en la administración).
 
 ## Decisiones
@@ -49,7 +51,30 @@ S6: administración, legales, SEO, PWA, Lighthouse y más pruebas de recorrido.
 | S5 checkout datos | [ver](capturas/s5/checkout-datos-360.png) | [ver](capturas/s5/checkout-datos-1440.png) |
 | S5 checkout pago | [ver](capturas/s5/checkout-pago-360.png) | [ver](capturas/s5/checkout-pago-1440.png) |
 | S5 confirmación | [ver](capturas/s5/confirmacion-360.png) | [ver](capturas/s5/confirmacion-1440.png) |
+| S6 administración, pedidos | [ver](capturas/s6/admin-pedidos-360.png) | [ver](capturas/s6/admin-pedidos-1440.png) |
+| S6 administración, productos | [ver](capturas/s6/admin-productos-360.png) | [ver](capturas/s6/admin-productos-1440.png) |
+| S6 administración, reporte | [ver](capturas/s6/admin-reporte-360.png) | [ver](capturas/s6/admin-reporte-1440.png) |
+| S6 nosotros | [ver](capturas/s6/nosotros-360.png) | [ver](capturas/s6/nosotros-1440.png) |
+| S6 aviso de privacidad | [ver](capturas/s6/legal-privacidad-360.png) | [ver](capturas/s6/legal-privacidad-1440.png) |
+| S6 404 | [ver](capturas/s6/no-existe-360.png) | [ver](capturas/s6/no-existe-1440.png) |
 | S4 producto | [ver](capturas/s4/producto-microdosis-relax-360.png) | [ver](capturas/s4/producto-microdosis-relax-1440.png) |
+
+## Calidad (S6, local)
+
+| Página | Rendimiento | Accesibilidad | Buenas prácticas | SEO | LCP simulado |
+|---|---|---|---|---|---|
+| Inicio | 92 | 100 | 100 | 100 | 3.1 s |
+| Catálogo | 90 | 100 | 100 | 100 | 3.4 s |
+| Producto | 91 | 100 | 100 | 100 | 3.1 s |
+| Nosotros | 93 | 100 | 100 | 100 | 2.9 s |
+
+Lighthouse 12 móvil (4G lenta simulada, CPU x4) sobre el servidor local con brotli; reportes en `capturas/lighthouse/`. **Pendiente:** rendimiento 95 y LCP menor a 2.5 s. Lo que queda es el JS base de Angular (unos 90 KB comprimidos) que el simulador cuenta antes del primer pintado; se vuelve a medir sobre Cloudflare en S7 y, si sigue abajo, se prueba hidratación incremental.
+
+- axe sin violaciones en 9 páginas y en la administración, a 1440 y 360 px.
+- Sin desborde horizontal a 360 px en todas las páginas medidas.
+- `prefers-reduced-motion` apaga traslaciones, el vuelo a la bolsa y el dibujo de la lámina.
+- 31 pruebas de pytest y 28 de recorrido (Playwright) en verde.
+- PWA: manifiesto e íconos. No agregué *service worker*: con páginas prerenderizadas y precios que cambian, un caché fuera de control serviría fichas viejas. Se puede sumar en S8 con estrategia de red primero.
 
 ## Notas de S5
 

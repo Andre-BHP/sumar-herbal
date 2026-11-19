@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "scripts": {
     "start": "ng serve",
-    "build": "ng build",
-    "build:local": "ng build --configuration production,local",
+    "build": "ng build && node e2e/sitemap.mjs https://sumarherbal.mx dist/sumar-web/browser",
+    "build:local": "ng build --configuration production,local && node e2e/sitemap.mjs http://localhost:4200 dist/sumar-web/browser",
     "test": "ng test",
     "e2e": "playwright test",
     "e2e:servir": "node e2e/servir.mjs dist/sumar-web/browser 4200",
@@ -21,9 +21,6 @@
     "@angular/platform-server": "^22.2.0",
     "@angular/router": "^22.2.0",
     "@angular/ssr": "^22.2.7",
-    "@fontsource-variable/fraunces": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
-    "@fontsource-variable/inter-tight": "^5.3.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
