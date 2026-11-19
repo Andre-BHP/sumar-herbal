@@ -25,6 +25,7 @@ class Config:
     carpeta_media: str = field(default_factory=lambda: os.getenv("CARPETA_MEDIA", "./media"))
     minutos_apartado: int = field(default_factory=lambda: int(os.getenv("MINUTOS_APARTADO", "15")))
 
+    pagos_simulados: bool = field(default_factory=lambda: os.getenv("PAGOS_SIMULADOS", "0") == "1")
     paypal_modo: str = field(default_factory=lambda: os.getenv("PAYPAL_MODO", "sandbox"))
     paypal_client_id: str = field(default_factory=lambda: os.getenv("PAYPAL_CLIENT_ID", ""))
     paypal_secret: str = field(default_factory=lambda: os.getenv("PAYPAL_SECRET", ""))
@@ -52,6 +53,8 @@ class Config:
     def validar(self) -> None:
         if len(self.jwt_secret) < 32:
             raise RuntimeError("JWT_SECRET falta o tiene menos de 32 caracteres")
+        if self.es_produccion and self.pagos_simulados:
+            raise RuntimeError("PAGOS_SIMULADOS no se permite en producción")
         if self.es_produccion and "*" in self.cors_origenes:
             raise RuntimeError("CORS_ORIGENES no puede ser * en producción")
 

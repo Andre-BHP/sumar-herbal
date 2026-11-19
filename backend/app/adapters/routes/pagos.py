@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/pagos", tags=["Pagos"])
 def config_publica(c=Depends(contenedor)):
     """Solo identificadores públicos; los secretos nunca salen del servidor."""
     return {
-        "paypal_client_id": c.config.paypal_client_id or None,
+        "paypal_client_id": "simulado" if c.config.pagos_simulados else (c.config.paypal_client_id or None),
         "paypal_modo": c.config.paypal_modo,
         "stripe_llave_publicable": c.config.stripe_publicable or None,
         "moneda": "MXN",

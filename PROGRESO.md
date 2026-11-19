@@ -9,7 +9,7 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - [x] **S2** Fotos uniformes (29 productos en AVIF y WebP, 3 tamaños) y láminas botánicas propias en SVG
 - [x] **S3** `DESIGN.md` y wireframes en `docs/wireframes/`
 - [x] **S4** Inicio, catálogo y producto (Angular 22, prerender de 30 rutas)
-- [ ] **S5** Carrito, checkout y cuenta
+- [x] **S5** Carrito, checkout con PayPal y Google Pay (Stripe), confirmación, rastreo y cuenta. Probado de punta a punta con pago simulado local; falta sandbox real (credenciales)
 - [ ] **S6** Administración, legales, SEO, PWA y auditorías
 - [ ] **S7** Despliegue a producción
 - [ ] **S8** Momentos firma y pulido
@@ -17,11 +17,11 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
-S4, 2026-11-18.
+S5, 2026-11-18.
 
 ## Qué sigue
 
-S5: carrito, checkout con PayPal y Google Pay, y cuenta con mis pedidos.
+S6: administración, legales, SEO, PWA, Lighthouse y más pruebas de recorrido.
 
 ## Bloqueos y pendientes de André
 
@@ -45,7 +45,18 @@ S5: carrito, checkout con PayPal y Google Pay, y cuenta con mis pedidos.
 | S3 wireframes | [ver](capturas/s3/wireframes-360.png) | [ver](capturas/s3/wireframes-1440.png) |
 | S4 inicio | [ver](capturas/s4/inicio-360.png) | [ver](capturas/s4/inicio-1440.png) |
 | S4 catálogo | [ver](capturas/s4/catalogo-360.png) | [ver](capturas/s4/catalogo-1440.png) |
+| S5 bolsa | [ver](capturas/s5/bolsa-360.png) | [ver](capturas/s5/bolsa-1440.png) |
+| S5 checkout datos | [ver](capturas/s5/checkout-datos-360.png) | [ver](capturas/s5/checkout-datos-1440.png) |
+| S5 checkout pago | [ver](capturas/s5/checkout-pago-360.png) | [ver](capturas/s5/checkout-pago-1440.png) |
+| S5 confirmación | [ver](capturas/s5/confirmacion-360.png) | [ver](capturas/s5/confirmacion-1440.png) |
 | S4 producto | [ver](capturas/s4/producto-microdosis-relax-360.png) | [ver](capturas/s4/producto-microdosis-relax-1440.png) |
+
+## Notas de S5
+
+- Checkout en 3 pasos (datos, envío, pago), compra como invitado, apartado de 15 minutos visible.
+- PayPal con los botones del JS SDK; Google Pay y tarjeta con el Express Checkout Element y el Payment Element de Stripe. El navegador solo manda el folio.
+- `PAGOS_SIMULADOS=1` (solo desarrollo; el backend se niega a arrancar con eso en producción) permite probar el recorrido completo sin credenciales.
+- Pruebas de recorrido con Playwright sobre Edge (`npm run e2e`): compra y pago, rastreo, cuenta nueva y axe en 6 páginas, a 1440 y 360 px. 18 en verde.
 
 ## Notas de S2 a S4
 

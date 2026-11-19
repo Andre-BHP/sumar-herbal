@@ -25,3 +25,7 @@ desktop.ini
 
 # Archivos subidos en desarrollo
 backend/media/
+
+# Resultados de Playwright
+frontend/test-results/
+frontend/playwright-report/

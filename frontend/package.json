@@ -5,7 +5,10 @@
     "start": "ng serve",
     "build": "ng build",
     "build:local": "ng build --configuration production,local",
-    "test": "ng test"
+    "test": "ng test",
+    "e2e": "playwright test",
+    "e2e:servir": "node e2e/servir.mjs dist/sumar-web/browser 4200",
+    "capturas": "node e2e/capturar.mjs"
   },
   "private": true,
   "packageManager": "npm@11.17.0",

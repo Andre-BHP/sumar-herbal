@@ -15,6 +15,7 @@ from app.config import Config
 from app.infrastructure.correo.notificador import NotificadorCorreo
 from app.infrastructure.database.conexion import crear_fabrica_sesiones, crear_motor
 from app.infrastructure.pagos.paypal import PayPalREST
+from app.infrastructure.pagos.simulado import PayPalSimulado
 from app.infrastructure.pagos.stripe_pasarela import StripePasarela
 
 
@@ -42,7 +43,8 @@ def crear_contenedor(config: Config) -> Contenedor:
         config=config,
         motor=motor,
         sesiones=crear_fabrica_sesiones(motor),
-        paypal=PayPalREST(config.paypal_base, config.paypal_client_id, config.paypal_secret, config.paypal_webhook_id),
+        paypal=PayPalSimulado() if config.pagos_simulados else
+        PayPalREST(config.paypal_base, config.paypal_client_id, config.paypal_secret, config.paypal_webhook_id),
         stripe=StripePasarela(config.stripe_secreta, config.stripe_webhook_secret),
         notificador=NotificadorCorreo(config.smtp_host, config.smtp_puerto, config.smtp_usuario, config.smtp_password,
                                       config.correo_remitente, config.correo_tienda, config.url_sitio),

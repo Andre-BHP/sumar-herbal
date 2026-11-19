@@ -109,3 +109,10 @@ def test_reembolso_cancela_y_devuelve_stock(cliente, cont):
     cont.paypal.eventos = [EventoPago("WH-R", REEMBOLSADO, pid)]
     assert cliente.post("/api/pagos/paypal/webhook", content=b"{}").json()["resultado"] == "reembolsado"
     assert stock(cont, 1) == 5
+
+
+def test_simulado_prohibido_en_produccion():
+    import pytest
+    from app.config import Config
+    with pytest.raises(RuntimeError):
+        Config(entorno="produccion", jwt_secret="x" * 40, pagos_simulados=True, cors_origenes=["https://a.mx"]).validar()
