@@ -147,7 +147,7 @@ document.addEventListener('click', e => {
 $('[data-bolsa]').onclick = () => bolsa.showModal()
 $('[data-pago]').onclick = e => {
   const b = e.currentTarget; if (b.dataset.va) return; b.dataset.va = 1; const t = b.innerHTML; b.setAttribute('aria-busy', 'true'); b.innerHTML = '<span class="gira" aria-hidden="true"></span>Preparando el pago'
-  setTimeout(() => { b.innerHTML = '<svg class="i palo" aria-hidden="true"><use href="#i-palomita"/></svg>Listo'; b.removeAttribute('aria-busy'); $('[data-aviso]').textContent = 'Es una muestra: aquí empieza el pago.' }, quieto ? 0 : 900)
+  setTimeout(() => { b.innerHTML = '<svg class="i palo" aria-hidden="true"><use href="#i-palomita"/></svg>Listo'; b.removeAttribute('aria-busy'); $('[data-aviso]').textContent = 'Demostración: no se cobra nada. Aquí empezaría el pago con PayPal o tarjeta.' }, quieto ? 0 : 900)
   setTimeout(() => { b.innerHTML = t; delete b.dataset.va }, quieto ? 1500 : 2600)
 }
 $$('[data-cierra]').forEach(b => { b.onclick = () => b.closest('dialog').close() })
