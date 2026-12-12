@@ -1,0 +1,80 @@
+.historia {
+  display: grid;
+  gap: var(--s-10);
+  grid-template-columns: 1fr;
+  padding-block: var(--s-12);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .historia {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+.texto {
+  display: grid;
+  gap: var(--s-5);
+  justify-items: start;
+}
+
+.texto p {
+  color: var(--muted);
+  font-size: var(--t-lg);
+  max-width: 56ch;
+}
+
+.texto h1 {
+  font-size: var(--t-3xl);
+}
+
+.escena {
+  position: relative;
+  background: var(--fondo-tinturas);
+  border-radius: var(--r-lg);
+  padding: var(--s-8);
+}
+
+.lamina {
+  position: absolute;
+  inset: 8%;
+  opacity: 0.35;
+}
+
+.donde {
+  padding-top: var(--s-seccion);
+}
+
+.donde h2 {
+  font-size: var(--t-2xl);
+  margin-bottom: var(--s-8);
+}
+
+.tarjetas {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 768px) {
+  .tarjetas {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tarjetas div {
+  padding: var(--s-6);
+  border-radius: var(--r-md);
+  background: var(--lav-light);
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+
+.tarjetas h3 {
+  font-size: var(--t-xl);
+}
+
+.tarjetas p {
+  color: var(--muted);
+}

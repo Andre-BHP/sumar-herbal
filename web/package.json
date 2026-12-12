@@ -1,11 +1,11 @@
 {
   "name": "sumar-herbal",
   "version": "1.0.0",
-  "description": "Tienda en línea de Sumar Herbal: Next.js con Payload CMS",
+  "description": "Tienda en l\u00ednea de Sumar Herbal: Next.js con Payload CMS",
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build --webpack",
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "devsafe": "rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
@@ -13,9 +13,13 @@
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "test": "npm run test:int && npm run test:e2e",
-    "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test": "npm run test:unit && npm run test:int",
+    "test:e2e": "playwright test",
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --project int",
+    "pg": "node scripts/pg-local.mjs dev 54329",
+    "cargar": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/cargar-productos.ts",
+    "admin:prueba": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/admin-prueba.ts",
+    "test:unit": "vitest run --project unit"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.0",
@@ -37,7 +41,8 @@
     "react-dom": "19.3.1",
     "resend": "^6.39.0",
     "sharp": "0.35.4",
-    "stripe": "^23.2.0"
+    "stripe": "^23.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

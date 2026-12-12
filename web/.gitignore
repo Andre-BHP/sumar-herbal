@@ -48,3 +48,10 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Local
+.env
+/media
+/test-results
+/playwright-report
+/medios

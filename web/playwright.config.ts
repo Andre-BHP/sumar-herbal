@@ -1,41 +1,19 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig } from '@playwright/test'
 
 /**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-import 'dotenv/config'
-
-/**
- * See https://playwright.dev/docs/test-configuration.
+ * Pruebas de recorrido. Requieren PostgreSQL local (npm run pg), la app compilada en :3000
+ * (npm run build && npm start) con PAGOS_SIMULADOS=1, y la cuenta de prueba (npm run admin:prueba).
+ * Usan el Edge instalado en el sistema.
  */
 export default defineConfig({
   testDir: './tests/e2e',
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: 'html',
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
-  use: {
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    // baseURL: 'http://localhost:3000',
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on-first-retry',
-  },
+  globalSetup: './tests/e2e/preparar.ts',
+  timeout: 60_000,
+  workers: 1,
+  reporter: [['list']],
+  use: { baseURL: 'http://localhost:3000', channel: 'msedge', locale: 'es-MX', trace: 'retain-on-failure' },
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'], channel: 'chromium' },
-    },
+    { name: 'escritorio', use: { viewport: { width: 1440, height: 900 } } },
+    { name: 'movil', use: { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true } },
   ],
-  webServer: {
-    command: 'pnpm dev',
-    reuseExistingServer: true,
-    url: 'http://localhost:3000',
-  },
 })

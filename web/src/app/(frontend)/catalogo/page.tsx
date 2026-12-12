@@ -1,0 +1,21 @@
+import type { Metadata } from 'next'
+import { Suspense } from 'react'
+import { listarProductos } from '@/servicios/catalogo'
+import { Catalogo } from '@/tienda/componentes/Catalogo'
+
+export const revalidate = 300
+
+export const metadata: Metadata = {
+  title: 'Catálogo de productos naturistas',
+  description: 'Microdosis, tinturas 13+1, extractos de CBD, aromaterapia y cuidado personal. Compra en línea con envío a todo México.',
+  alternates: { canonical: '/catalogo' },
+}
+
+export default async function PaginaCatalogo() {
+  const productos = await listarProductos()
+  return (
+    <Suspense>
+      <Catalogo productos={productos} />
+    </Suspense>
+  )
+}

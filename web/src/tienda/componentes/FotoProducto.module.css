@@ -1,0 +1,20 @@
+.raiz {
+  display: block;
+  aspect-ratio: 4 / 5;
+}
+
+.raiz img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sinFoto {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: var(--t-xs);
+  font-family: var(--f-mono);
+}

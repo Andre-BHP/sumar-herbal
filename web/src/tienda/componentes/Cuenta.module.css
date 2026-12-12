@@ -1,0 +1,105 @@
+.caja {
+  display: grid;
+  gap: var(--s-5);
+  padding-block: var(--s-12);
+  max-width: 760px;
+}
+
+.caja h1 {
+  font-size: var(--t-2xl);
+}
+
+.caja h2 {
+  font-size: var(--t-xl);
+  margin: var(--s-6) 0 var(--s-4);
+}
+
+.sub {
+  color: var(--muted);
+}
+
+.ayuda {
+  color: var(--muted);
+  font-size: var(--t-xs);
+}
+
+.acciones {
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+
+.pestanas {
+  display: inline-flex;
+  border: 1px solid var(--linea-fuerte);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  width: fit-content;
+}
+
+.pestana {
+  min-height: 40px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-weight: 500;
+  outline: none;
+}
+
+.pestana[data-selected] {
+  background: var(--dark);
+  color: var(--white);
+}
+
+.pestana[data-focus-visible] {
+  outline: 3px solid var(--lav);
+  outline-offset: 2px;
+}
+
+.form {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 420px;
+}
+
+.pedidos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.pedidos a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--s-1) var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--white);
+  border: 1px solid var(--linea);
+  color: var(--dark);
+  text-decoration: none;
+}
+
+.pedidos a:hover {
+  border-color: var(--lav);
+}
+
+.mono {
+  font-family: var(--f-mono);
+  font-weight: 600;
+}
+
+.fecha {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
+
+.estado {
+  justify-self: end;
+  font-size: var(--t-xs);
+  font-weight: 600;
+}

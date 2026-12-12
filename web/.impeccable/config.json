@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-10T19:37:35.341Z",
+        "reason": "Decisión del plan: PLAN_SUMAR_HERBAL.md sección 1 y DESIGN.md fijan Fraunces, Inter Tight y Geist Mono"
+      },
+      {
+        "rule": "overused-font",
+        "value": "fraunces",
+        "createdAt": "2026-12-10T19:37:35.846Z",
+        "reason": "Decisión del plan: PLAN_SUMAR_HERBAL.md sección 1 y DESIGN.md fijan Fraunces, Inter Tight y Geist Mono"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-12-10T19:37:36.333Z",
+        "reason": "Decisión del plan: PLAN_SUMAR_HERBAL.md sección 1 y DESIGN.md fijan Fraunces, Inter Tight y Geist Mono"
+      }
+    ]
+  }
+}

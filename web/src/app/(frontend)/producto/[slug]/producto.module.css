@@ -1,0 +1,144 @@
+.migas {
+  padding-top: var(--s-6);
+  font-size: var(--t-sm);
+  color: var(--muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.migas a {
+  color: var(--muted);
+}
+
+.ficha {
+  display: grid;
+  gap: var(--s-8);
+  grid-template-columns: 1fr;
+  padding-top: var(--s-6);
+}
+
+@media (min-width: 900px) {
+  .ficha {
+    grid-template-columns: 1.05fr 1fr;
+    gap: var(--s-16);
+    align-items: start;
+  }
+  .escena {
+    position: sticky;
+    top: 88px;
+  }
+}
+
+.escena {
+  position: relative;
+  background: var(--fondo);
+  border-radius: var(--r-lg);
+  padding: var(--s-8) var(--s-6) var(--s-4);
+  overflow: hidden;
+}
+
+.lamina {
+  position: absolute;
+  inset: 4% 8% 18% 8%;
+  opacity: 0.45;
+}
+
+.flota {
+  position: absolute;
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  background: rgb(255 255 255 / 0.9);
+  box-shadow: var(--sombra-1);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  animation:
+    aparece var(--d-lenta) var(--ease-salida) both,
+    vaiven 6s ease-in-out infinite alternate;
+}
+
+.f0 {
+  top: 16%;
+  left: 6%;
+}
+.f1 {
+  top: 42%;
+  right: 6%;
+}
+.f2 {
+  bottom: 16%;
+  left: 10%;
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@keyframes vaiven {
+  to {
+    translate: 0 -6px;
+  }
+}
+
+.info {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
+.info h1 {
+  font-size: var(--t-2xl);
+}
+
+.grande {
+  font-size: var(--t-xl);
+}
+
+.desc {
+  font-size: var(--t-lg);
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+.detalles {
+  display: grid;
+  gap: var(--s-4);
+  margin: var(--s-2) 0 0;
+}
+
+.detalles dt {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detalles dd {
+  margin: var(--s-1) 0 0;
+}
+
+.relacionados {
+  padding-top: var(--s-seccion);
+}
+
+.relacionados h2 {
+  font-size: var(--t-2xl);
+  margin-bottom: var(--s-8);
+}
+
+.rejilla {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 900px) {
+  .rejilla {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-6);
+  }
+}

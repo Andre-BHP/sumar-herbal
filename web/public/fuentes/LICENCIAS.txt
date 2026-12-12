@@ -1,0 +1,4 @@
+Fuentes bajo SIL Open Font License 1.1 (https://openfontlicense.org):
+- Fraunces. Copyright 2020 The Fraunces Project Authors (github.com/undercasetype/Fraunces)
+- Inter Tight. Copyright 2022 The Inter Project Authors (github.com/rsms/inter-tight)
+- Geist Mono. Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font)

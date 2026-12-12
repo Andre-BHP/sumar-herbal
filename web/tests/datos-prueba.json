@@ -1,0 +1,4 @@
+{
+  "_nota": "Solo para la base local de desarrollo. La contraseña va en ADMIN_PRUEBA_CLAVE dentro de .env (nunca en el repositorio). scripts/admin-prueba.ts se niega a correr en producción.",
+  "adminEmail": "admin.prueba@ejemplo.mx"
+}

@@ -1,0 +1,32 @@
+.texto {
+  max-width: 760px;
+  padding-block: var(--s-12);
+  display: grid;
+  gap: var(--s-6);
+}
+
+.texto h1 {
+  font-size: var(--t-2xl);
+}
+
+.texto h2 {
+  font-size: var(--t-lg);
+  font-family: var(--f-texto);
+  font-weight: 700;
+  margin-bottom: var(--s-2);
+}
+
+.texto section p {
+  color: var(--muted);
+  max-width: 64ch;
+  margin-bottom: var(--s-3);
+}
+
+.otros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-6);
+  padding-top: var(--s-6);
+  border-top: 1px solid var(--linea);
+  font-size: var(--t-sm);
+}

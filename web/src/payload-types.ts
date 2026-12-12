@@ -63,12 +63,16 @@ export type SupportedTimezones =
 
 export interface Config {
   auth: {
-    users: UserAuthOperations;
+    usuarios: UsuarioAuthOperations;
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
+    productos: Producto;
+    medios: Medio;
+    pedidos: Pedido;
+    pagos: Pago;
+    usuarios: Usuario;
+    'eventos-webhook': EventosWebhook;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,30 +80,38 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
+    productos: ProductosSelect<false> | ProductosSelect<true>;
+    medios: MediosSelect<false> | MediosSelect<true>;
+    pedidos: PedidosSelect<false> | PedidosSelect<true>;
+    pagos: PagosSelect<false> | PagosSelect<true>;
+    usuarios: UsuariosSelect<false> | UsuariosSelect<true>;
+    'eventos-webhook': EventosWebhookSelect<false> | EventosWebhookSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
   db: {
-    defaultIDType: string;
+    defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    envio: Envio;
+  };
+  globalsSelect: {
+    envio: EnvioSelect<false> | EnvioSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: Usuario;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
-export interface UserAuthOperations {
+export interface UsuarioAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -118,11 +130,142 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Textos como apoyo al bienestar, sin prometer curar.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "productos".
  */
-export interface User {
-  id: string;
+export interface Producto {
+  id: number;
+  nombre: string;
+  linea: 'Microdosis' | 'Tinturas' | 'CBD' | 'Aromaterapia' | 'Cuidado personal';
+  precio: number;
+  stock: number;
+  foto?: (number | null) | Medio;
+  descripcion?: string | null;
+  presentacion?: string | null;
+  objetivo?: string | null;
+  modoUso?: string | null;
+  ingredientes?: string | null;
+  /**
+   * Si se quita, el producto se pide por WhatsApp (ADR 0001, CBD).
+   */
+  ventaEnLinea?: boolean | null;
+  activo?: boolean | null;
+  destacado?: boolean | null;
+  posicion?: number | null;
+  /**
+   * Dirección de la ficha. Se llena sola.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Sube la foto del producto con fondo blanco o transparente. Se recorta y optimiza sola.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "medios".
+ */
+export interface Medio {
+  id: number;
+  alt: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {
+    chica?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    media?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    grande?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
+}
+/**
+ * Para enviar: cambia el estado a Enviado y escribe paquetería y guía. Al cliente le llega un correo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pedidos".
+ */
+export interface Pedido {
+  id: number;
+  folio: string;
+  estado: 'pendiente' | 'pagada' | 'enviada' | 'entregada' | 'cancelada';
+  paqueteria?: string | null;
+  guia?: string | null;
+  cliente: {
+    nombre: string;
+    email: string;
+    telefono: string;
+  };
+  envio: {
+    calle: string;
+    colonia: string;
+    ciudad: string;
+    estado: string;
+    cp: string;
+    referencias?: string | null;
+  };
+  items?:
+    | {
+        producto: number | Producto;
+        nombre: string;
+        precioUnitarioCentavos: number;
+        cantidad: number;
+        id?: string | null;
+      }[]
+    | null;
+  subtotalCentavos: number;
+  subtotalCentavosTexto?: string | null;
+  envioCentavos: number;
+  envioCentavosTexto?: string | null;
+  totalCentavos: number;
+  totalCentavosTexto?: string | null;
+  notas?: string | null;
+  usuario?: (number | null) | Usuario;
+  apartadoHasta?: string | null;
+  stockLiberado?: boolean | null;
+  pagadoEn?: string | null;
+  enviadoEn?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "usuarios".
+ */
+export interface Usuario {
+  id: number;
+  nombre: string;
+  telefono?: string | null;
+  rol: 'admin' | 'cliente';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -141,33 +284,43 @@ export interface User {
       }[]
     | null;
   password?: string | null;
-  collection: 'users';
+  collection: 'usuarios';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
+ * via the `definition` "pagos".
  */
-export interface Media {
-  id: string;
-  alt: string;
+export interface Pago {
+  id: number;
+  pedido: number | Pedido;
+  proveedor: 'paypal' | 'stripe';
+  referencia: string;
+  clave: string;
+  montoCentavos: number;
+  moneda: string;
+  estado: 'creado' | 'capturado' | 'fallido' | 'reembolsado' | 'monto_incorrecto' | 'capturado_sin_stock';
+  capturaId?: string | null;
+  detalle?: string | null;
   updatedAt: string;
   createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventos-webhook".
+ */
+export interface EventosWebhook {
+  id: number;
+  clave: string;
+  tipo: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: string;
+  id: number;
   key: string;
   data:
     | {
@@ -184,20 +337,36 @@ export interface PayloadKv {
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: string;
+  id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'productos';
+        value: number | Producto;
       } | null)
     | ({
-        relationTo: 'media';
-        value: string | Media;
+        relationTo: 'medios';
+        value: number | Medio;
+      } | null)
+    | ({
+        relationTo: 'pedidos';
+        value: number | Pedido;
+      } | null)
+    | ({
+        relationTo: 'pagos';
+        value: number | Pago;
+      } | null)
+    | ({
+        relationTo: 'usuarios';
+        value: number | Usuario;
+      } | null)
+    | ({
+        relationTo: 'eventos-webhook';
+        value: number | EventosWebhook;
       } | null);
   globalSlug?: string | null;
   user: {
-    relationTo: 'users';
-    value: string | User;
+    relationTo: 'usuarios';
+    value: number | Usuario;
   };
   updatedAt: string;
   createdAt: string;
@@ -207,10 +376,10 @@ export interface PayloadLockedDocument {
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: string;
+  id: number;
   user: {
-    relationTo: 'users';
-    value: string | User;
+    relationTo: 'usuarios';
+    value: number | Usuario;
   };
   key?: string | null;
   value?:
@@ -230,7 +399,7 @@ export interface PayloadPreference {
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: string;
+  id: number;
   name?: string | null;
   batch?: number | null;
   updatedAt: string;
@@ -238,9 +407,154 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "productos_select".
  */
-export interface UsersSelect<T extends boolean = true> {
+export interface ProductosSelect<T extends boolean = true> {
+  nombre?: T;
+  linea?: T;
+  precio?: T;
+  stock?: T;
+  foto?: T;
+  descripcion?: T;
+  presentacion?: T;
+  objetivo?: T;
+  modoUso?: T;
+  ingredientes?: T;
+  ventaEnLinea?: T;
+  activo?: T;
+  destacado?: T;
+  posicion?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "medios_select".
+ */
+export interface MediosSelect<T extends boolean = true> {
+  alt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?:
+    | T
+    | {
+        chica?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        media?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        grande?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pedidos_select".
+ */
+export interface PedidosSelect<T extends boolean = true> {
+  folio?: T;
+  estado?: T;
+  paqueteria?: T;
+  guia?: T;
+  cliente?:
+    | T
+    | {
+        nombre?: T;
+        email?: T;
+        telefono?: T;
+      };
+  envio?:
+    | T
+    | {
+        calle?: T;
+        colonia?: T;
+        ciudad?: T;
+        estado?: T;
+        cp?: T;
+        referencias?: T;
+      };
+  items?:
+    | T
+    | {
+        producto?: T;
+        nombre?: T;
+        precioUnitarioCentavos?: T;
+        cantidad?: T;
+        id?: T;
+      };
+  subtotalCentavos?: T;
+  subtotalCentavosTexto?: T;
+  envioCentavos?: T;
+  envioCentavosTexto?: T;
+  totalCentavos?: T;
+  totalCentavosTexto?: T;
+  notas?: T;
+  usuario?: T;
+  apartadoHasta?: T;
+  stockLiberado?: T;
+  pagadoEn?: T;
+  enviadoEn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pagos_select".
+ */
+export interface PagosSelect<T extends boolean = true> {
+  pedido?: T;
+  proveedor?: T;
+  referencia?: T;
+  clave?: T;
+  montoCentavos?: T;
+  moneda?: T;
+  estado?: T;
+  capturaId?: T;
+  detalle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "usuarios_select".
+ */
+export interface UsuariosSelect<T extends boolean = true> {
+  nombre?: T;
+  telefono?: T;
+  rol?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -261,21 +575,13 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "eventos-webhook_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
+export interface EventosWebhookSelect<T extends boolean = true> {
+  clave?: T;
+  tipo?: T;
   updatedAt?: T;
   createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -316,6 +622,35 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * El total de cada pedido se calcula con estos valores.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "envio".
+ */
+export interface Envio {
+  id: number;
+  costo: number;
+  /**
+   * Déjalo vacío si no hay envío gratis.
+   */
+  gratisDesde?: number | null;
+  paqueteria?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "envio_select".
+ */
+export interface EnvioSelect<T extends boolean = true> {
+  costo?: T;
+  gratisDesde?: T;
+  paqueteria?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
