@@ -199,3 +199,46 @@
   justify-items: start;
   padding: var(--s-12) 0;
 }
+
+.cupon {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--linea);
+}
+
+.cupon label {
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+.cuponFila {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.cuponFila input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.cuponOk {
+  font-size: var(--t-sm);
+  color: var(--dark);
+}
+
+.casilla {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-size: var(--t-sm);
+}
+
+.casilla input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--lav);
+}

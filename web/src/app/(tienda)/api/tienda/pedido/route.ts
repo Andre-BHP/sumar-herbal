@@ -1,3 +1,4 @@
+import { limite } from '@/servicios/limite'
 import { headers } from 'next/headers'
 import { getPayload } from 'payload'
 import config from '@payload-config'
@@ -9,6 +10,7 @@ import { vistaPedido } from '@/servicios/vistas'
 
 export const POST = (req: Request) =>
   manejar(async () => {
+    limite(req, 'pedido')
     const d = esquemaPedido.parse(await req.json())
     const payload = await getPayload({ config })
     const { user } = await payload.auth({ headers: await headers() })

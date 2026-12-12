@@ -1,6 +1,7 @@
 /** Puertos: lo que el núcleo necesita del mundo. Payload, PayPal, Stripe y Resend los implementan. */
 import type {
   ConfigEnvio,
+  Cupon,
   EventoPago,
   Orden,
   OrdenNueva,
@@ -27,6 +28,13 @@ export interface Tx {
   guardarPago(p: Pago): Promise<void>
   existeEvento(proveedor: Proveedor, eventoId: string): Promise<boolean>
   registrarEvento(proveedor: Proveedor, eventoId: string, tipo: string): Promise<void>
+  /** Código en mayúsculas. */
+  cuponPorCodigo(codigo: string): Promise<Cupon | null>
+  /** Suma un uso de forma atómica solo si no se ha agotado. */
+  usarCupon(cuponId: number): Promise<boolean>
+  devolverCupon(cuponId: number): Promise<void>
+  /** Pedidos de este correo con el cupón, sin contar cancelados. */
+  usosCuponCliente(cuponId: number, email: string): Promise<number>
 }
 
 export interface Almacen {
@@ -48,7 +56,8 @@ export interface PasarelaStripe {
 
 export interface Notificador {
   pagoConfirmado(o: Orden): Promise<void>
-  pedidoEnviado(o: Orden): Promise<void>
+  /** Preparando, enviado, entregado, cancelado o reembolsado. */
+  estadoCambiado(o: Orden): Promise<void>
   avisoTienda(asunto: string, texto: string): Promise<void>
 }
 

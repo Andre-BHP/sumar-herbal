@@ -8,7 +8,8 @@ import { api, ErrorApi, pedidoRecordado, recordarPedido } from '../api'
 import { ESTADOS, fecha, pesos, whatsapp } from '../datos'
 import s from './SeguimientoPedido.module.css'
 
-const PASOS = ['pendiente', 'pagada', 'enviada', 'entregada'] as const
+const PASOS = ['pendiente', 'pagado', 'preparando', 'enviado', 'entregado'] as const
+const CERRADOS = ['cancelado', 'reembolsado']
 
 export function SeguimientoPedido({ folio }: { folio?: string }) {
   const router = useRouter()
@@ -89,18 +90,28 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
       <p className="antetitulo">Pedido <span className={s.mono}>{p.folio}</span></p>
       <h1>
         {p.estado === 'pendiente' && <>Esperando la <em>confirmación</em> del pago</>}
-        {p.estado === 'pagada' && <>Gracias, {nombre}. Tu pago <em>llegó</em></>}
-        {p.estado === 'enviada' && <>Tu pedido va en <em>camino</em></>}
-        {p.estado === 'entregada' && <>Pedido <em>entregado</em></>}
-        {p.estado === 'cancelada' && <>Pedido <em>cancelado</em></>}
+        {p.estado === 'pagado' && <>Gracias, {nombre}. Tu pago <em>llegó</em></>}
+        {p.estado === 'preparando' && <>Estamos <em>preparando</em> tu pedido</>}
+        {p.estado === 'enviado' && <>Tu pedido va en <em>camino</em></>}
+        {p.estado === 'entregado' && <>Pedido <em>entregado</em></>}
+        {p.estado === 'cancelado' && <>Pedido <em>cancelado</em></>}
+        {p.estado === 'reembolsado' && <>Pedido <em>reembolsado</em></>}
       </h1>
       {p.estado === 'pendiente' && <p className={s.sub} role="status">Si ya pagaste, en unos segundos verás la confirmación aquí. Si pagaste en OXXO, se confirma cuando la tienda reciba el pago.</p>}
-      {p.estado === 'pagada' && <p className={s.sub}>Te mandamos la confirmación por correo. Te avisaremos cuando salga a paquetería.</p>}
-      {p.estado !== 'cancelada' && (
+      {p.estado === 'pagado' && <p className={s.sub}>Te mandamos la confirmación por correo. Te avisaremos cuando salga a paquetería.</p>}
+      {p.estado === 'cancelado' && <p className={s.sub}>No se hizo ningún cobro.</p>}
+      {p.estado === 'reembolsado' && <p className={s.sub}>Devolvimos el pago al mismo medio. El banco puede tardar de 5 a 10 días hábiles en mostrarlo.</p>}
+      {!CERRADOS.includes(p.estado) && (
         <ol className={s.linea} aria-label="Estado del pedido">
-          {PASOS.map((e, i) => (
-            <li key={e} className={indice >= i ? s.hecho : undefined} aria-current={indice === i ? 'step' : undefined}>{ESTADOS[e]}</li>
-          ))}
+          {PASOS.map((e, i) => {
+            const cuando = [...(p.historial ?? [])].reverse().find((h) => h.a === e)?.fecha
+            return (
+              <li key={e} className={indice >= i ? s.hecho : undefined} aria-current={indice === i ? 'step' : undefined}>
+                {ESTADOS[e]}
+                {cuando && indice >= i ? <span className={s.cuando}>{fecha(cuando)}</span> : null}
+              </li>
+            )
+          })}
         </ol>
       )}
       {p.guia && <p className={s.guia}>Paquetería <strong>{p.paqueteria}</strong>, guía <span className={s.mono}>{p.guia}</span></p>}
@@ -111,6 +122,7 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
           ))}
         </ul>
         <dl>
+          {p.descuentoCentavos > 0 && <div><dt>Descuento{p.cuponCodigo ? ` (${p.cuponCodigo})` : ''}</dt><dd className="precio">−{pesos(p.descuentoCentavos)}</dd></div>}
           <div><dt>Envío a {p.envioCiudad}, {p.envioEstado}</dt><dd className="precio">{p.envioCentavos ? pesos(p.envioCentavos) : 'Gratis'}</dd></div>
           <div className={s.total}><dt>Total</dt><dd className="precio">{pesos(p.totalCentavos)}</dd></div>
         </dl>

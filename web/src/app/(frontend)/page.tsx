@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { listarProductos, masVendidos } from '@/servicios/catalogo'
+import { listarPrincipales, masVendidos } from '@/servicios/catalogo'
 import { FotoProducto } from '@/tienda/componentes/FotoProducto'
 import { Lamina } from '@/tienda/componentes/Lamina'
 import { TarjetaProducto } from '@/tienda/componentes/TarjetaProducto'
@@ -9,7 +9,7 @@ import s from './inicio.module.css'
 export const revalidate = 300
 
 export default async function Inicio() {
-  const [todos, vendidos] = await Promise.all([listarProductos(), masVendidos(4)])
+  const [todos, vendidos] = await Promise.all([listarPrincipales(), masVendidos(4)])
   const foto = (slug: string) => todos.find((p) => p.slug === slug)?.foto ?? null
   const jsonld = [NEGOCIO, { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Sumar Herbal', url: SITIO }]
   return (

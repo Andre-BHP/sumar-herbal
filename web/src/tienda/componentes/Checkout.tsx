@@ -70,7 +70,22 @@ function PagoStripe({ pedido, alTerminar, alError }: { pedido: VistaPedido; alTe
   )
 }
 
-export function Checkout({ usuario }: { usuario: { nombre: string; email: string; telefono?: string | null } | null }) {
+export interface DireccionGuardada {
+  alias?: string | null
+  predeterminada?: boolean | null
+  calle: string
+  colonia: string
+  ciudad: string
+  estado: string
+  cp: string
+  referencias?: string | null
+}
+
+type UsuarioCheckout = { id: number; nombre: string; email: string; telefono?: string | null; direcciones: DireccionGuardada[] }
+
+const aCampos = (d: DireccionGuardada): Campos => ({ calle: d.calle, colonia: d.colonia, cp: d.cp, ciudad: d.ciudad, estado: d.estado, referencias: d.referencias ?? '' })
+
+export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
   const carrito = useCarrito()
   const router = useRouter()
   const [paso, setPaso] = useState(1)
@@ -84,15 +99,39 @@ export function Checkout({ usuario }: { usuario: { nombre: string; email: string
   const [clientSecret, setClientSecret] = useState<string | null>(null)
   const [ahora, setAhora] = useState(Date.now())
   const [datos, setDatos] = useState<Campos>({ nombre: usuario?.nombre ?? '', email: usuario?.email ?? '', telefono: usuario?.telefono ?? '' })
-  const [envio, setEnvio] = useState<Campos>({ calle: '', colonia: '', cp: '', ciudad: 'Zapopan', estado: 'Jalisco', referencias: '' })
+  const guardadas = usuario?.direcciones ?? []
+  const inicial = guardadas.find((d) => d.predeterminada) ?? guardadas[0]
+  const [envio, setEnvio] = useState<Campos>(inicial ? aCampos(inicial) : { calle: '', colonia: '', cp: '', ciudad: 'Zapopan', estado: 'Jalisco', referencias: '' })
+  const [guardar, setGuardar] = useState(false)
+  const [cuponTexto, setCuponTexto] = useState('')
+  const [cupon, setCupon] = useState<string | null>(null)
+  const [errorCupon, setErrorCupon] = useState<string | null>(null)
   const [errores, setErrores] = useState<Campos>({})
   const lineasApi = JSON.stringify(carrito.paraApi())
 
+  // El total se recalcula en el servidor con el estado de envío (zona) y el cupón.
   useEffect(() => {
     const lineas = JSON.parse(lineasApi)
     if (!lineas.length || pedido) return
-    api.cotizar(lineas).then(setCotizacion, (e) => setError(msg(e)))
-  }, [lineasApi, pedido])
+    api.cotizar(lineas, { estado: envio.estado, cupon: cupon ?? undefined, email: datos.email || undefined }).then(setCotizacion, (e) => {
+      if (cupon) {
+        setCupon(null)
+        setErrorCupon(msg(e))
+      } else setError(msg(e))
+    })
+  }, [lineasApi, pedido, envio.estado, cupon, datos.email])
+
+  const aplicarCupon = async () => {
+    const codigo = cuponTexto.trim()
+    if (!codigo) return
+    setErrorCupon(null)
+    try {
+      setCotizacion(await api.cotizar(carrito.paraApi(), { estado: envio.estado, cupon: codigo, email: datos.email || undefined }))
+      setCupon(codigo)
+    } catch (e) {
+      setErrorCupon(msg(e))
+    }
+  }
 
   useEffect(() => {
     api.envio().then((e) => setGratisDesde(e.gratisDesde == null ? null : e.gratisDesde * 100), () => {})
@@ -128,10 +167,14 @@ export function Checkout({ usuario }: { usuario: { nombre: string; email: string
     setTrabajando(true)
     setError(null)
     try {
-      const p = await api.crearPedido({ lineas: carrito.paraApi(), cliente: { nombre: datos.nombre, email: datos.email, telefono: datos.telefono }, envio: envio as never })
+      const p = await api.crearPedido({ lineas: carrito.paraApi(), cliente: { nombre: datos.nombre, email: datos.email, telefono: datos.telefono }, envio: envio as never, cupon: cupon ?? undefined })
       recordarPedido(p.folio, datos.email.trim().toLowerCase())
       setPedido(p)
-      setCotizacion({ lineas: [], subtotalCentavos: p.subtotalCentavos, envioCentavos: p.envioCentavos, totalCentavos: p.totalCentavos })
+      setCotizacion({ lineas: [], subtotalCentavos: p.subtotalCentavos, descuentoCentavos: p.descuentoCentavos, envioCentavos: p.envioCentavos, totalCentavos: p.totalCentavos, cupon: null, zona: null })
+      if (usuario && guardar) {
+        const nueva = { ...envio, alias: `Dirección ${guardadas.length + 1}`, predeterminada: guardadas.length === 0 }
+        api.guardarDirecciones(usuario.id, [...guardadas, nueva as DireccionGuardada]).catch(() => {})
+      }
       setPaso(3)
       const conf = await api.configPagos()
       setPagos(conf)
@@ -140,6 +183,18 @@ export function Checkout({ usuario }: { usuario: { nombre: string; email: string
       setError(msg(err))
     } finally {
       setTrabajando(false)
+    }
+  }
+
+  const pagarTarjetaSimulado = async (p: VistaPedido) => {
+    setPagando(true)
+    try {
+      await api.stripeSimulado(p.folio)
+      terminar(p)
+    } catch (e) {
+      setError(msg(e))
+    } finally {
+      setPagando(false)
     }
   }
 
@@ -202,6 +257,15 @@ export function Checkout({ usuario }: { usuario: { nombre: string; email: string
           {paso === 2 && (
             <form onSubmit={siguiente2} noValidate className={s.form}>
               <h2>Dirección de envío</h2>
+              {guardadas.length > 0 && (
+                <div className="campo">
+                  <label htmlFor="guardada">Tus direcciones</label>
+                  <select id="guardada" defaultValue={inicial ? String(guardadas.indexOf(inicial)) : ''} onChange={(e) => e.target.value && setEnvio(aCampos(guardadas[Number(e.target.value)]))}>
+                    {guardadas.map((d, i) => <option key={i} value={i}>{d.alias || d.calle}</option>)}
+                    <option value="">Otra dirección</option>
+                  </select>
+                </div>
+              )}
               <Campo id="calle" etiqueta="Calle y número" autoComplete="address-line1" valor={envio.calle} error={errores.calle} alCambiar={(v) => setEnvio({ ...envio, calle: v })} />
               <div className={s.doble}>
                 <Campo id="colonia" etiqueta="Colonia" autoComplete="address-level3" valor={envio.colonia} error={errores.colonia} alCambiar={(v) => setEnvio({ ...envio, colonia: v })} />
@@ -220,6 +284,11 @@ export function Checkout({ usuario }: { usuario: { nombre: string; email: string
                 <label htmlFor="referencias">Referencias (opcional)</label>
                 <textarea id="referencias" maxLength={300} placeholder="Entre calles, color de la casa..." value={envio.referencias} onChange={(e) => setEnvio({ ...envio, referencias: e.target.value })} />
               </div>
+              {usuario && guardadas.length < 5 && (
+                <label className={s.casilla}>
+                  <input type="checkbox" checked={guardar} onChange={(e) => setGuardar(e.target.checked)} /> Guardar esta dirección en mi cuenta
+                </label>
+              )}
               <div className={s.acciones}>
                 <button className="boton-texto" type="button" onClick={() => setPaso(1)}>Volver</button>
                 <button className="boton boton-primario" type="submit" disabled={trabajando}>{trabajando ? 'Apartando tus productos...' : 'Continuar al pago'}</button>
@@ -242,6 +311,15 @@ export function Checkout({ usuario }: { usuario: { nombre: string; email: string
                     <Elements stripe={stripePromesa} options={{ clientSecret, appearance: { theme: 'stripe', variables: { colorPrimary: '#7b5fc0', colorText: '#1a1428', borderRadius: '8px' } } }}>
                       <PagoStripe pedido={pedido} alTerminar={() => terminar(pedido)} alError={setError} />
                     </Elements>
+                  )}
+                  {pagos.paypalClientId === 'simulado' && (
+                    <div className={s.metodo}>
+                      <h3>Tarjeta o Google Pay (modo de prueba local)</h3>
+                      <p className={s.ayuda}>Simula el cobro de Stripe y su webhook. No existe en producción.</p>
+                      <button type="button" className="boton boton-secundario" data-prueba="pagar-stripe-simulado" onClick={() => pagarTarjetaSimulado(pedido)} disabled={pagando}>
+                        Pagar {pesos(pedido.totalCentavos)} con tarjeta (simulado)
+                      </button>
+                    </div>
                   )}
                   {pagos.paypalClientId === 'simulado' ? (
                     <div className={s.metodo}>
@@ -300,13 +378,27 @@ export function Checkout({ usuario }: { usuario: { nombre: string; email: string
           {cotizacion ? (
             <dl>
               <div><dt>Subtotal</dt><dd className="precio">{pesos(cotizacion.subtotalCentavos)}</dd></div>
-              <div><dt>Envío</dt><dd className="precio">{cotizacion.envioCentavos ? pesos(cotizacion.envioCentavos) : 'Gratis'}</dd></div>
+              {cotizacion.descuentoCentavos > 0 && (
+                <div><dt>Descuento{cupon ? ` (${cupon.toUpperCase()})` : ''}</dt><dd className="precio">−{pesos(cotizacion.descuentoCentavos)}</dd></div>
+              )}
+              <div><dt>Envío{cotizacion.zona ? ` (${cotizacion.zona})` : ''}</dt><dd className="precio">{cotizacion.envioCentavos ? pesos(cotizacion.envioCentavos) : 'Gratis'}</dd></div>
               <div className={s.total}><dt>Total</dt><dd className="precio">{pesos(cotizacion.totalCentavos)}</dd></div>
             </dl>
           ) : (
             <div className="esqueleto" style={{ height: 96 }} />
           )}
           {falta != null && falta > 0 && <p className={s.nota}>Te faltan {pesos(falta)} para el envío gratis.</p>}
+          {!pedido && (
+            <div className={`campo ${s.cupon}`}>
+              <label htmlFor="cupon">Cupón</label>
+              <div className={s.cuponFila}>
+                <input id="cupon" value={cuponTexto} onChange={(e) => setCuponTexto(e.target.value)} autoComplete="off" aria-invalid={!!errorCupon} aria-describedby={errorCupon ? 'e-cupon' : cupon ? 'ok-cupon' : undefined} />
+                <button type="button" className="boton boton-secundario" onClick={aplicarCupon} disabled={!cuponTexto.trim()}>Aplicar</button>
+              </div>
+              {errorCupon && <span className="error" id="e-cupon" role="alert">{errorCupon}</span>}
+              {cupon && !errorCupon && <span className={s.cuponOk} id="ok-cupon" role="status">Cupón {cupon.toUpperCase()} aplicado.</span>}
+            </div>
+          )}
           <a className={s.ayudaWhats} href={whatsapp('Hola, tengo una duda con mi compra en línea.')} target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
         </aside>
       </div>

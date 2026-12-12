@@ -11,7 +11,7 @@ import {
   type Servicios,
 } from '@/comercio/casos'
 import { AlmacenMemoria } from '@/comercio/memoria'
-import { marcarEnviada, nuevoFolio, validarTransicion } from '@/comercio/reglas'
+import { devuelveExistencias, marcarEnviada, nuevoFolio, siguientes, validarCambioManual, validarTransicion } from '@/comercio/reglas'
 import type { Notificador, PasarelaPayPal, PasarelaStripe } from '@/comercio/puertos'
 import type { EventoPago, Orden, ResultadoCaptura } from '@/comercio/tipos'
 
@@ -62,8 +62,8 @@ class Correo implements Notificador {
   async pagoConfirmado(o: Orden) {
     this.enviados.push(`Recibimos tu pedido ${o.folio}`)
   }
-  async pedidoEnviado(o: Orden) {
-    this.enviados.push(`Tu pedido ${o.folio} va en camino`)
+  async estadoCambiado(o: Orden) {
+    this.enviados.push(`Pedido ${o.folio}: ${o.estado}`)
   }
   async avisoTienda(asunto: string) {
     this.enviados.push(`[Tienda] ${asunto}`)
@@ -163,8 +163,8 @@ describe('PayPal', () => {
   it('captura, marca pagada, avisa y es idempotente', async () => {
     const o = await pedido([{ productoId: 1, cantidad: 1 }])
     const id = await pagarConPayPal(almacen, paypal, reloj, o.folio)
-    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagada' })
-    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagada' })
+    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagado' })
+    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagado' })
     expect(paypal.capturas).toBe(1)
     expect(correo.enviados.some((a) => a.includes(o.folio))).toBe(true)
   })
@@ -199,13 +199,17 @@ describe('PayPal', () => {
     expect(await procesarEvento(s, 'paypal', ev)).toBe('repetido')
   })
 
-  it('reembolso cancela y devuelve stock', async () => {
+  it('reembolso marca reembolsado y devuelve existencias', async () => {
     const o = await pedido([{ productoId: 1, cantidad: 2 }])
     const id = await pagarConPayPal(almacen, paypal, reloj, o.folio)
     await capturarPayPal(s, paypal, id)
     expect(almacen.stock(1)).toBe(3)
     expect(await procesarEvento(s, 'paypal', { eventoId: 'WH-R', tipo: 'pago_reembolsado', referencia: id })).toBe('reembolsado')
     expect(almacen.stock(1)).toBe(5)
+    const o2 = await rastrear(almacen, o.folio, 'ana@ejemplo.mx')
+    expect(o2.estado).toBe('reembolsado')
+    expect(o2.historial.map((h) => h.a)).toEqual(['pendiente', 'pagado', 'reembolsado'])
+    expect(correo.enviados).toContain(`Pedido ${o.folio}: reembolsado`)
   })
 })
 
@@ -233,23 +237,51 @@ describe('Stripe', () => {
     reloj.avanzar(20)
     await pedido([{ productoId: 2, cantidad: 3 }])
     expect(await procesarEvento(s, 'stripe', { eventoId: 'evt_3', tipo: 'pago_completado', referencia: 'pi_1', montoCentavos: 66000, moneda: 'mxn' })).toBe('sin_stock')
-    expect(correo.enviados).toContain('[Tienda] Pago sin stock')
+    expect(correo.enviados).toContain('[Tienda] Pago sin existencias')
     expect(almacen.stock(2)).toBe(0)
   })
 })
 
 describe('reglas', () => {
   it('transiciones de estado', () => {
-    expect(() => validarTransicion('pendiente', 'enviada')).toThrow()
-    expect(() => validarTransicion('enviada', 'pagada')).toThrow()
-    expect(() => validarTransicion('pagada', 'enviada')).not.toThrow()
+    expect(() => validarTransicion('pendiente', 'enviado')).toThrow()
+    expect(() => validarTransicion('enviado', 'pagado')).toThrow()
+    expect(() => validarTransicion('pagado', 'cancelado')).toThrow()
+    expect(() => validarTransicion('cancelado', 'pendiente')).toThrow()
+    expect(() => validarTransicion('reembolsado', 'enviado')).toThrow()
+    expect(() => validarTransicion('pagado', 'preparando')).not.toThrow()
+    expect(() => validarTransicion('preparando', 'enviado')).not.toThrow()
+    expect(() => validarTransicion('enviado', 'entregado')).not.toThrow()
+    expect(() => validarTransicion('entregado', 'reembolsado')).not.toThrow()
   })
 
-  it('enviar exige paquetería y guía', () => {
-    const o = { estado: 'pagada' } as Orden
+  it('enviar exige paquetería y guía, y anota el historial', () => {
+    const o = { estado: 'pagado', historial: [] } as unknown as Orden
     expect(() => marcarEnviada(o, '', '123', new Date())).toThrow(/guía/)
-    marcarEnviada(o, 'Estafeta', '123', new Date())
-    expect(o.estado).toBe('enviada')
+    marcarEnviada(o, 'Estafeta', '123', new Date('2026-11-20T10:00:00Z'), 'ventas@sumar')
+    expect(o.estado).toBe('enviado')
+    expect(o.enviadoEn?.toISOString()).toBe('2026-11-20T10:00:00.000Z')
+    expect(o.historial).toEqual([{ de: 'pagado', a: 'enviado', por: 'ventas@sumar', fecha: new Date('2026-11-20T10:00:00Z'), nota: null }])
+  })
+
+  it('cambio manual: el pago no se marca a mano y enviado pide guía', () => {
+    expect(() => validarCambioManual('pendiente', 'pagado')).toThrow(/PayPal o Stripe/)
+    expect(() => validarCambioManual('pagado', 'enviado', 'DHL', '')).toThrow(/guía/)
+    expect(() => validarCambioManual('pagado', 'enviado', 'DHL', '99')).not.toThrow()
+    expect(() => validarCambioManual('preparando', 'preparando')).not.toThrow()
+  })
+
+  it('qué cambios devuelven existencias', () => {
+    expect(devuelveExistencias('pendiente', 'cancelado')).toBe(true)
+    expect(devuelveExistencias('pagado', 'reembolsado')).toBe(true)
+    expect(devuelveExistencias('preparando', 'reembolsado')).toBe(true)
+    expect(devuelveExistencias('enviado', 'reembolsado')).toBe(false)
+    expect(devuelveExistencias('entregado', 'reembolsado')).toBe(false)
+  })
+
+  it('siguientes estados posibles', () => {
+    expect(siguientes('pendiente')).toEqual(['pagado', 'cancelado'])
+    expect(siguientes('cancelado')).toEqual([])
   })
 
   it('folios únicos y legibles', () => {

@@ -9,7 +9,9 @@ import { api, ErrorApi, recordarPedido } from '../api'
 import { ESTADOS, fecha, pesos } from '../datos'
 import s from './Cuenta.module.css'
 
-type Usuario = { id: number; nombre: string; email: string; rol: string } | null
+type Direccion = { alias?: string | null; predeterminada?: boolean | null; calle: string; colonia: string; ciudad: string; estado: string; cp: string; referencias?: string | null }
+type Usuario = { id: number; nombre: string; email: string; rol: string; direcciones?: Direccion[] | null } | null
+const limpia = ({ alias, predeterminada, calle, colonia, ciudad, estado, cp, referencias }: Direccion): Direccion => ({ alias, predeterminada, calle, colonia, ciudad, estado, cp, referencias })
 
 export function Cuenta() {
   const router = useRouter()
@@ -45,13 +47,24 @@ export function Cuenta() {
       setPassword('')
       const volver = params.get('volver')
       if (volver?.startsWith('/') && !volver.startsWith('//')) return router.push(volver)
-      if (r.user.rol === 'admin') return router.push('/admin')
+      if (r.user.rol !== 'cliente') return router.push('/admin')
       await cargar()
     } catch (err) {
       const m = err instanceof ErrorApi ? err.message : 'Algo salió mal.'
       setError(/locked|bloque/i.test(m) ? 'Demasiados intentos. Intenta de nuevo en 15 minutos.' : /incorrect|invalid/i.test(m) ? 'Correo o contraseña incorrectos.' : m)
     } finally {
       setEnviando(false)
+    }
+  }
+
+  const cambiarDirecciones = async (lista: Direccion[]) => {
+    if (!usuario) return
+    setError(null)
+    try {
+      await api.guardarDirecciones(usuario.id, lista.map(limpia))
+      setUsuario({ ...usuario, direcciones: lista })
+    } catch (e) {
+      setError(e instanceof ErrorApi ? e.message : 'No se pudo guardar. Intenta de nuevo.')
     }
   }
 
@@ -63,7 +76,7 @@ export function Cuenta() {
         <p className="antetitulo">Mi cuenta</p>
         <h1>Hola, <em>{usuario.nombre.split(' ')[0]}</em></h1>
         <div className={s.acciones}>
-          {usuario.rol === 'admin' && <a href="/admin" className="boton boton-primario">Ir a la administración</a>}
+          {usuario.rol !== 'cliente' && <a href="/admin" className="boton boton-primario">Ir al panel</a>}
           <button type="button" className="boton boton-secundario" onClick={async () => { await api.salir().catch(() => {}); setUsuario(null); setPedidos(null) }}>Cerrar sesión</button>
         </div>
         <section aria-labelledby="t-pedidos">
@@ -85,6 +98,36 @@ export function Cuenta() {
             </ul>
           ) : (
             <p className={s.sub}>Aún no tienes pedidos. <Link href="/catalogo">Ver catálogo</Link></p>
+          )}
+        </section>
+        <section aria-labelledby="t-dir">
+          <h2 id="t-dir">Mis direcciones</h2>
+          {error && <p className="aviso-error" role="alert">{error}</p>}
+          {usuario.direcciones?.length ? (
+            <ul className={s.direcciones}>
+              {usuario.direcciones.map((d, i) => (
+                <li key={i}>
+                  <p>
+                    <strong>{d.alias || `Dirección ${i + 1}`}</strong>
+                    {d.predeterminada ? <span className={s.principal}> Principal</span> : null}
+                    <br />
+                    {d.calle}, {d.colonia}, C.P. {d.cp}, {d.ciudad}, {d.estado}
+                  </p>
+                  <div className={s.accionesDir}>
+                    {!d.predeterminada && (
+                      <button type="button" className="boton-texto" onClick={() => cambiarDirecciones(usuario.direcciones!.map((x, j) => ({ ...x, predeterminada: j === i })))}>
+                        Usar como principal
+                      </button>
+                    )}
+                    <button type="button" className="boton-texto" onClick={() => cambiarDirecciones(usuario.direcciones!.filter((_, j) => j !== i))}>
+                      Quitar
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={s.sub}>Guarda una dirección al pagar tu próxima compra y aparecerá aquí.</p>
           )}
         </section>
       </div>

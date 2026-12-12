@@ -105,3 +105,11 @@
   gap: var(--s-4);
   max-width: 440px;
 }
+
+.cuando {
+  display: block;
+  font-size: var(--t-xs);
+  color: var(--muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}

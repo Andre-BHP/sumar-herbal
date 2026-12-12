@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { listarProductos, productoPorSlug } from '@/servicios/catalogo'
+import { listarPrincipales, listarProductos, presentaciones, productoPorSlug } from '@/servicios/catalogo'
 import { Lamina } from '@/tienda/componentes/Lamina'
 import { CompraProducto } from '@/tienda/componentes/CompraProducto'
 import { TarjetaProducto } from '@/tienda/componentes/TarjetaProducto'
@@ -36,7 +36,8 @@ export default async function PaginaProducto({ params }: Props) {
   const { slug } = await params
   const p = await productoPorSlug(slug)
   if (!p) notFound()
-  const todos = await listarProductos()
+  const todos = await listarPrincipales()
+  const otras = await presentaciones(p)
   const l = datosLinea(p.linea)
   const lamina = p.linea === 'Aromaterapia' ? 'espiga' : p.linea === 'Microdosis' ? 'rama' : 'flor'
   const etiquetas = [p.objetivo, p.presentacion, p.linea === 'Microdosis' ? 'Fórmula herbal' : p.linea].filter(Boolean).slice(0, 3)
@@ -86,6 +87,16 @@ export default async function PaginaProducto({ params }: Props) {
           <h1>{p.nombre}</h1>
           <p className={`precio ${s.grande}`}>{pesos(p.precioCentavos)}</p>
           {p.descripcion && <p className={s.desc}>{p.descripcion}</p>}
+          {otras.length > 0 && (
+            <nav className={s.presentaciones} aria-label="Presentaciones">
+              {otras.map((o) => (
+                <Link key={o.id} href={`/producto/${o.slug}`} aria-current={o.id === p.id ? 'page' : undefined} className={o.id === p.id ? s.actual : undefined}>
+                  <span>{o.presentacion || o.nombre}</span>
+                  <span className="precio">{pesos(o.precioCentavos)}</span>
+                </Link>
+              ))}
+            </nav>
+          )}
           <CompraProducto p={p} />
           <dl className={s.detalles}>
             {p.presentacion && <div><dt>Presentación</dt><dd>{p.presentacion}</dd></div>}

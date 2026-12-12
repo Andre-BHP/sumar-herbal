@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { nadie, soloAdmin } from '../acceso'
+import { nadie, permiso, soloAdmin } from '../acceso'
 
 /** Bitácora de pagos por proveedor. Solo lectura para la administración. */
 export const Pagos: CollectionConfig = {
   slug: 'pagos',
   labels: { singular: 'Pago', plural: 'Pagos' },
-  admin: { useAsTitle: 'referencia', defaultColumns: ['referencia', 'proveedor', 'estado', 'montoCentavos', 'createdAt'], group: 'Tienda' },
-  access: { read: soloAdmin, create: nadie, update: nadie, delete: nadie },
+  admin: { useAsTitle: 'referencia', defaultColumns: ['referencia', 'proveedor', 'estado', 'montoCentavos', 'createdAt'], group: 'Ventas' },
+  access: { read: permiso('pagos', 'leer'), create: nadie, update: nadie, delete: nadie },
   fields: [
     { name: 'pedido', type: 'relationship', relationTo: 'pedidos', required: true, index: true },
     { name: 'proveedor', type: 'select', required: true, options: ['paypal', 'stripe'] },

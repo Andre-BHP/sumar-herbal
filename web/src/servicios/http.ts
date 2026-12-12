@@ -41,6 +41,7 @@ export const esquemaPedido = z.object({
     referencias: z.string().max(300).optional().default(''),
   }),
   notas: z.string().max(500).optional(),
+  cupon: z.string().trim().max(30).optional(),
 })
 
 export const esquemaFolio = z.object({ folio: z.string().trim().min(5).max(20) })

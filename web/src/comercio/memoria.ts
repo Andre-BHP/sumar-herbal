@@ -1,12 +1,13 @@
 /** Almacén en memoria para pruebas del núcleo. Simula transacciones copiando el estado. */
 import type { Almacen, Tx } from './puertos'
-import type { ConfigEnvio, Orden, OrdenNueva, Pago, ProductoVenta, Proveedor } from './tipos'
+import type { ConfigEnvio, Cupon, Orden, OrdenNueva, Pago, ProductoVenta, Proveedor } from './tipos'
 
 interface Estado {
   productos: Map<number, ProductoVenta>
   ordenes: Map<number, Orden>
   pagos: Map<number, Pago>
   eventos: Set<string>
+  cupones: Map<number, Cupon>
   envio: ConfigEnvio
   sec: number
 }
@@ -16,8 +17,20 @@ const clonar = <T>(x: T): T => structuredClone(x)
 export class AlmacenMemoria implements Almacen {
   estado: Estado
 
-  constructor(productos: ProductoVenta[], envio: ConfigEnvio = { costoCentavos: 12000, gratisDesdeCentavos: null }) {
-    this.estado = { productos: new Map(productos.map((p) => [p.id, p])), ordenes: new Map(), pagos: new Map(), eventos: new Set(), envio, sec: 1 }
+  constructor(productos: ProductoVenta[], envio: ConfigEnvio = { costoCentavos: 12000, gratisDesdeCentavos: null }, cupones: Cupon[] = []) {
+    this.estado = {
+      productos: new Map(productos.map((p) => [p.id, p])),
+      ordenes: new Map(),
+      pagos: new Map(),
+      eventos: new Set(),
+      cupones: new Map(cupones.map((c) => [c.id, c])),
+      envio,
+      sec: 1,
+    }
+  }
+
+  cupon(id: number): Cupon {
+    return this.estado.cupones.get(id)!
   }
 
   stock(id: number): number {
@@ -59,6 +72,19 @@ export class AlmacenMemoria implements Almacen {
       guardarPago: async (p) => void e.pagos.set(p.id, clonar(p)),
       existeEvento: async (prov, id) => e.eventos.has(`${prov}:${id}`),
       registrarEvento: async (prov, id) => void e.eventos.add(`${prov}:${id}`),
+      cuponPorCodigo: async (codigo) => clonar([...e.cupones.values()].find((c) => c.codigo === codigo) ?? null),
+      usarCupon: async (id) => {
+        const c = e.cupones.get(id)
+        if (!c || (c.usosMaximos != null && c.usos >= c.usosMaximos)) return false
+        c.usos++
+        return true
+      },
+      devolverCupon: async (id) => {
+        const c = e.cupones.get(id)
+        if (c && c.usos > 0) c.usos--
+      },
+      usosCuponCliente: async (id, email) =>
+        [...e.ordenes.values()].filter((o) => o.cuponId === id && o.cliente.email === email && o.estado !== 'cancelado').length,
     }
     const r = await fn(tx)
     this.estado = copia

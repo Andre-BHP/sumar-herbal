@@ -13,6 +13,8 @@ import { Productos } from './payload/colecciones/productos'
 import { Pedidos } from './payload/colecciones/pedidos'
 import { EventosWebhook, Pagos } from './payload/colecciones/pagos'
 import { Envio } from './payload/globales/envio'
+import { Cupones } from './payload/colecciones/cupones'
+import { Bitacora } from './payload/colecciones/bitacora'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -23,9 +25,15 @@ export default buildConfig({
     user: Usuarios.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' | Sumar Herbal' },
+    // Renueva el token mientras el panel está abierto.
+    autoRefresh: true,
+    components: {
+      beforeDashboard: ['/payload/admin/Tablero#Tablero'],
+      graphics: { Icon: '/payload/admin/Marca#Icono', Logo: '/payload/admin/Marca#Logo' },
+    },
   },
   i18n: { supportedLanguages: { es }, fallbackLanguage: 'es' },
-  collections: [Productos, Medios, Pedidos, Pagos, Usuarios, EventosWebhook],
+  collections: [Pedidos, Pagos, Cupones, Productos, Medios, Usuarios, Bitacora, EventosWebhook],
   globals: [Envio],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

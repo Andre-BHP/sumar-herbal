@@ -8,6 +8,8 @@ export function vistaPedido(o: Orden) {
     clienteNombre: o.cliente.nombre,
     items: o.items.map((i) => ({ ...i, subtotalCentavos: i.precioUnitarioCentavos * i.cantidad })),
     subtotalCentavos: o.subtotalCentavos,
+    descuentoCentavos: o.descuentoCentavos,
+    cuponCodigo: o.cuponCodigo,
     envioCentavos: o.envioCentavos,
     totalCentavos: o.totalCentavos,
     envioCiudad: o.envio.ciudad,
@@ -18,6 +20,9 @@ export function vistaPedido(o: Orden) {
     creadoEn: o.creadoEn.toISOString(),
     pagadoEn: o.pagadoEn?.toISOString() ?? null,
     enviadoEn: o.enviadoEn?.toISOString() ?? null,
+    entregadoEn: o.entregadoEn?.toISOString() ?? null,
+    /** Sin el nombre de quien lo movió: solo estado y fecha. */
+    historial: o.historial.map((h) => ({ a: h.a, fecha: h.fecha.toISOString() })),
   }
 }
 

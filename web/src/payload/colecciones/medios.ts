@@ -1,12 +1,12 @@
 import type { CollectionConfig } from 'payload'
-import { soloAdmin, todos } from '../acceso'
+import { permiso, todos } from '../acceso'
 
 /** Fotos. Payload genera los tamaños con sharp; en producción se guardan en Cloudflare R2. */
 export const Medios: CollectionConfig = {
   slug: 'medios',
   labels: { singular: 'Foto', plural: 'Fotos' },
   admin: { group: 'Catálogo', description: 'Sube la foto del producto con fondo blanco o transparente. Se recorta y optimiza sola.' },
-  access: { read: todos, create: soloAdmin, update: soloAdmin, delete: soloAdmin },
+  access: { read: todos, create: permiso('productos', 'crear'), update: permiso('productos', 'editar'), delete: permiso('productos', 'borrar') },
   fields: [{ name: 'alt', label: 'Texto alternativo', type: 'text', required: true }],
   upload: {
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],

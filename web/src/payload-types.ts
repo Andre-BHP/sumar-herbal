@@ -67,11 +67,13 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    productos: Producto;
-    medios: Medio;
     pedidos: Pedido;
     pagos: Pago;
+    cupones: Cupone;
+    productos: Producto;
+    medios: Medio;
     usuarios: Usuario;
+    bitacora: Bitacora;
     'eventos-webhook': EventosWebhook;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -80,11 +82,13 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    productos: ProductosSelect<false> | ProductosSelect<true>;
-    medios: MediosSelect<false> | MediosSelect<true>;
     pedidos: PedidosSelect<false> | PedidosSelect<true>;
     pagos: PagosSelect<false> | PagosSelect<true>;
+    cupones: CuponesSelect<false> | CuponesSelect<true>;
+    productos: ProductosSelect<false> | ProductosSelect<true>;
+    medios: MediosSelect<false> | MediosSelect<true>;
     usuarios: UsuariosSelect<false> | UsuariosSelect<true>;
+    bitacora: BitacoraSelect<false> | BitacoraSelect<true>;
     'eventos-webhook': EventosWebhookSelect<false> | EventosWebhookSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -130,6 +134,75 @@ export interface UsuarioAuthOperations {
   };
 }
 /**
+ * Para enviar: escribe paquetería y guía, y cambia el estado a Enviado. Al cliente le llega un correo en cada cambio. El pago lo confirma PayPal o Stripe.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pedidos".
+ */
+export interface Pedido {
+  id: number;
+  folio: string;
+  estado: 'pendiente' | 'pagado' | 'preparando' | 'enviado' | 'entregado' | 'cancelado' | 'reembolsado';
+  paqueteria?: string | null;
+  guia?: string | null;
+  /**
+   * Opcional. Queda en el historial; por ejemplo, el número de reembolso de PayPal.
+   */
+  notaCambio?: string | null;
+  cliente: {
+    nombre: string;
+    email: string;
+    telefono: string;
+  };
+  clienteNombre?: string | null;
+  envio: {
+    calle: string;
+    colonia: string;
+    ciudad: string;
+    estado: string;
+    cp: string;
+    referencias?: string | null;
+  };
+  items?:
+    | {
+        producto: number | Producto;
+        nombre: string;
+        precioUnitarioCentavos: number;
+        cantidad: number;
+        id?: string | null;
+      }[]
+    | null;
+  subtotalCentavos: number;
+  subtotalCentavosTexto?: string | null;
+  descuentoCentavos?: number | null;
+  descuentoCentavosTexto?: string | null;
+  envioCentavos: number;
+  envioCentavosTexto?: string | null;
+  totalCentavos: number;
+  totalCentavosTexto?: string | null;
+  cupon?: (number | null) | Cupone;
+  cuponCodigo?: string | null;
+  notas?: string | null;
+  historial?:
+    | {
+        de?: ('pendiente' | 'pagado' | 'preparando' | 'enviado' | 'entregado' | 'cancelado' | 'reembolsado') | null;
+        a: 'pendiente' | 'pagado' | 'preparando' | 'enviado' | 'entregado' | 'cancelado' | 'reembolsado';
+        fecha: string;
+        por: string;
+        nota?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  usuario?: (number | null) | Usuario;
+  apartadoHasta?: string | null;
+  stockLiberado?: boolean | null;
+  pagadoEn?: string | null;
+  enviadoEn?: string | null;
+  entregadoEn?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Textos como apoyo al bienestar, sin prometer curar.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -145,6 +218,14 @@ export interface Producto {
   descripcion?: string | null;
   presentacion?: string | null;
   objetivo?: string | null;
+  /**
+   * Para otra presentación del mismo producto (por ejemplo 60 ml). Tiene su propio precio y existencias; en el catálogo se muestra dentro del producto principal.
+   */
+  varianteDe?: (number | null) | Producto;
+  /**
+   * El tablero lo marca como «poco stock» al llegar a este número.
+   */
+  stockMinimo?: number | null;
   modoUso?: string | null;
   ingredientes?: string | null;
   /**
@@ -209,51 +290,36 @@ export interface Medio {
   };
 }
 /**
- * Para enviar: cambia el estado a Enviado y escribe paquetería y guía. Al cliente le llega un correo.
+ * El descuento se calcula en el servidor. El total nunca queda en cero.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pedidos".
+ * via the `definition` "cupones".
  */
-export interface Pedido {
+export interface Cupone {
   id: number;
-  folio: string;
-  estado: 'pendiente' | 'pagada' | 'enviada' | 'entregada' | 'cancelada';
-  paqueteria?: string | null;
-  guia?: string | null;
-  cliente: {
-    nombre: string;
-    email: string;
-    telefono: string;
-  };
-  envio: {
-    calle: string;
-    colonia: string;
-    ciudad: string;
-    estado: string;
-    cp: string;
-    referencias?: string | null;
-  };
-  items?:
-    | {
-        producto: number | Producto;
-        nombre: string;
-        precioUnitarioCentavos: number;
-        cantidad: number;
-        id?: string | null;
-      }[]
-    | null;
-  subtotalCentavos: number;
-  subtotalCentavosTexto?: string | null;
-  envioCentavos: number;
-  envioCentavosTexto?: string | null;
-  totalCentavos: number;
-  totalCentavosTexto?: string | null;
-  notas?: string | null;
-  usuario?: (number | null) | Usuario;
-  apartadoHasta?: string | null;
-  stockLiberado?: boolean | null;
-  pagadoEn?: string | null;
-  enviadoEn?: string | null;
+  /**
+   * Se guarda en mayúsculas, sin espacios.
+   */
+  codigo: string;
+  tipo: 'porcentaje' | 'monto' | 'envio_gratis';
+  /**
+   * Porcentaje: de 1 a 100. Monto: pesos. Envío gratis: no se usa.
+   */
+  valor: number;
+  minimo?: number | null;
+  /**
+   * Vacío: sin límite.
+   */
+  usosMaximos?: number | null;
+  /**
+   * Por correo. Vacío: sin límite.
+   */
+  usosPorCliente?: number | null;
+  desde?: string | null;
+  hasta?: string | null;
+  usos?: number | null;
+  activo?: boolean | null;
+  nota?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -265,7 +331,55 @@ export interface Usuario {
   id: number;
   nombre: string;
   telefono?: string | null;
-  rol: 'admin' | 'cliente';
+  /**
+   * Ventas: pedidos, cupones y clientes. Almacén: productos, existencias y envíos. Administración: todo.
+   */
+  rol: 'admin' | 'ventas' | 'almacen' | 'cliente';
+  direcciones?:
+    | {
+        alias?: string | null;
+        predeterminada?: boolean | null;
+        calle: string;
+        colonia: string;
+        ciudad: string;
+        estado:
+          | 'Aguascalientes'
+          | 'Baja California'
+          | 'Baja California Sur'
+          | 'Campeche'
+          | 'Chiapas'
+          | 'Chihuahua'
+          | 'Ciudad de México'
+          | 'Coahuila'
+          | 'Colima'
+          | 'Durango'
+          | 'Estado de México'
+          | 'Guanajuato'
+          | 'Guerrero'
+          | 'Hidalgo'
+          | 'Jalisco'
+          | 'Michoacán'
+          | 'Morelos'
+          | 'Nayarit'
+          | 'Nuevo León'
+          | 'Oaxaca'
+          | 'Puebla'
+          | 'Querétaro'
+          | 'Quintana Roo'
+          | 'San Luis Potosí'
+          | 'Sinaloa'
+          | 'Sonora'
+          | 'Tabasco'
+          | 'Tamaulipas'
+          | 'Tlaxcala'
+          | 'Veracruz'
+          | 'Yucatán'
+          | 'Zacatecas';
+        cp: string;
+        referencias?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -305,6 +419,37 @@ export interface Pago {
   createdAt: string;
 }
 /**
+ * Quién hizo qué y cuándo. Solo lectura.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bitacora".
+ */
+export interface Bitacora {
+  id: number;
+  usuario?: (number | null) | Usuario;
+  nombreUsuario?: string | null;
+  rol?: string | null;
+  accion: 'crear' | 'editar' | 'borrar' | 'cambiar_estado' | 'iniciar_sesion' | 'exportar';
+  coleccion?: string | null;
+  documento?: string | null;
+  resumen?: string | null;
+  /**
+   * Campo: [antes, después]
+   */
+  cambios?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  ip?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "eventos-webhook".
  */
@@ -340,14 +485,6 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'productos';
-        value: number | Producto;
-      } | null)
-    | ({
-        relationTo: 'medios';
-        value: number | Medio;
-      } | null)
-    | ({
         relationTo: 'pedidos';
         value: number | Pedido;
       } | null)
@@ -356,8 +493,24 @@ export interface PayloadLockedDocument {
         value: number | Pago;
       } | null)
     | ({
+        relationTo: 'cupones';
+        value: number | Cupone;
+      } | null)
+    | ({
+        relationTo: 'productos';
+        value: number | Producto;
+      } | null)
+    | ({
+        relationTo: 'medios';
+        value: number | Medio;
+      } | null)
+    | ({
         relationTo: 'usuarios';
         value: number | Usuario;
+      } | null)
+    | ({
+        relationTo: 'bitacora';
+        value: number | Bitacora;
       } | null)
     | ({
         relationTo: 'eventos-webhook';
@@ -407,6 +560,109 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pedidos_select".
+ */
+export interface PedidosSelect<T extends boolean = true> {
+  folio?: T;
+  estado?: T;
+  paqueteria?: T;
+  guia?: T;
+  notaCambio?: T;
+  cliente?:
+    | T
+    | {
+        nombre?: T;
+        email?: T;
+        telefono?: T;
+      };
+  clienteNombre?: T;
+  envio?:
+    | T
+    | {
+        calle?: T;
+        colonia?: T;
+        ciudad?: T;
+        estado?: T;
+        cp?: T;
+        referencias?: T;
+      };
+  items?:
+    | T
+    | {
+        producto?: T;
+        nombre?: T;
+        precioUnitarioCentavos?: T;
+        cantidad?: T;
+        id?: T;
+      };
+  subtotalCentavos?: T;
+  subtotalCentavosTexto?: T;
+  descuentoCentavos?: T;
+  descuentoCentavosTexto?: T;
+  envioCentavos?: T;
+  envioCentavosTexto?: T;
+  totalCentavos?: T;
+  totalCentavosTexto?: T;
+  cupon?: T;
+  cuponCodigo?: T;
+  notas?: T;
+  historial?:
+    | T
+    | {
+        de?: T;
+        a?: T;
+        fecha?: T;
+        por?: T;
+        nota?: T;
+        id?: T;
+      };
+  usuario?: T;
+  apartadoHasta?: T;
+  stockLiberado?: T;
+  pagadoEn?: T;
+  enviadoEn?: T;
+  entregadoEn?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pagos_select".
+ */
+export interface PagosSelect<T extends boolean = true> {
+  pedido?: T;
+  proveedor?: T;
+  referencia?: T;
+  clave?: T;
+  montoCentavos?: T;
+  moneda?: T;
+  estado?: T;
+  capturaId?: T;
+  detalle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cupones_select".
+ */
+export interface CuponesSelect<T extends boolean = true> {
+  codigo?: T;
+  tipo?: T;
+  valor?: T;
+  minimo?: T;
+  usosMaximos?: T;
+  usosPorCliente?: T;
+  desde?: T;
+  hasta?: T;
+  usos?: T;
+  activo?: T;
+  nota?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "productos_select".
  */
 export interface ProductosSelect<T extends boolean = true> {
@@ -418,6 +674,8 @@ export interface ProductosSelect<T extends boolean = true> {
   descripcion?: T;
   presentacion?: T;
   objetivo?: T;
+  varianteDe?: T;
+  stockMinimo?: T;
   modoUso?: T;
   ingredientes?: T;
   ventaEnLinea?: T;
@@ -482,79 +740,25 @@ export interface MediosSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pedidos_select".
- */
-export interface PedidosSelect<T extends boolean = true> {
-  folio?: T;
-  estado?: T;
-  paqueteria?: T;
-  guia?: T;
-  cliente?:
-    | T
-    | {
-        nombre?: T;
-        email?: T;
-        telefono?: T;
-      };
-  envio?:
-    | T
-    | {
-        calle?: T;
-        colonia?: T;
-        ciudad?: T;
-        estado?: T;
-        cp?: T;
-        referencias?: T;
-      };
-  items?:
-    | T
-    | {
-        producto?: T;
-        nombre?: T;
-        precioUnitarioCentavos?: T;
-        cantidad?: T;
-        id?: T;
-      };
-  subtotalCentavos?: T;
-  subtotalCentavosTexto?: T;
-  envioCentavos?: T;
-  envioCentavosTexto?: T;
-  totalCentavos?: T;
-  totalCentavosTexto?: T;
-  notas?: T;
-  usuario?: T;
-  apartadoHasta?: T;
-  stockLiberado?: T;
-  pagadoEn?: T;
-  enviadoEn?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pagos_select".
- */
-export interface PagosSelect<T extends boolean = true> {
-  pedido?: T;
-  proveedor?: T;
-  referencia?: T;
-  clave?: T;
-  montoCentavos?: T;
-  moneda?: T;
-  estado?: T;
-  capturaId?: T;
-  detalle?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "usuarios_select".
  */
 export interface UsuariosSelect<T extends boolean = true> {
   nombre?: T;
   telefono?: T;
   rol?: T;
+  direcciones?:
+    | T
+    | {
+        alias?: T;
+        predeterminada?: T;
+        calle?: T;
+        colonia?: T;
+        ciudad?: T;
+        estado?: T;
+        cp?: T;
+        referencias?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -572,6 +776,23 @@ export interface UsuariosSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "bitacora_select".
+ */
+export interface BitacoraSelect<T extends boolean = true> {
+  usuario?: T;
+  nombreUsuario?: T;
+  rol?: T;
+  accion?: T;
+  coleccion?: T;
+  documento?: T;
+  resumen?: T;
+  cambios?: T;
+  ip?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -624,7 +845,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * El total de cada pedido se calcula con estos valores.
+ * El total de cada pedido se calcula con estos valores. Un estado sin zona paga la tarifa general.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "envio".
@@ -633,10 +854,55 @@ export interface Envio {
   id: number;
   costo: number;
   /**
-   * Déjalo vacío si no hay envío gratis.
+   * Vacío: sin envío gratis. Ejemplo: 900.
    */
   gratisDesde?: number | null;
   paqueteria?: string | null;
+  /**
+   * Opcional. Por ejemplo, «Zona metropolitana» con Jalisco a $80.
+   */
+  zonas?:
+    | {
+        nombre: string;
+        costo: number;
+        gratisDesde?: number | null;
+        estados: (
+          | 'Aguascalientes'
+          | 'Baja California'
+          | 'Baja California Sur'
+          | 'Campeche'
+          | 'Chiapas'
+          | 'Chihuahua'
+          | 'Ciudad de México'
+          | 'Coahuila'
+          | 'Colima'
+          | 'Durango'
+          | 'Estado de México'
+          | 'Guanajuato'
+          | 'Guerrero'
+          | 'Hidalgo'
+          | 'Jalisco'
+          | 'Michoacán'
+          | 'Morelos'
+          | 'Nayarit'
+          | 'Nuevo León'
+          | 'Oaxaca'
+          | 'Puebla'
+          | 'Querétaro'
+          | 'Quintana Roo'
+          | 'San Luis Potosí'
+          | 'Sinaloa'
+          | 'Sonora'
+          | 'Tabasco'
+          | 'Tamaulipas'
+          | 'Tlaxcala'
+          | 'Veracruz'
+          | 'Yucatán'
+          | 'Zacatecas'
+        )[];
+        id?: string | null;
+      }[]
+    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -648,6 +914,15 @@ export interface EnvioSelect<T extends boolean = true> {
   costo?: T;
   gratisDesde?: T;
   paqueteria?: T;
+  zonas?:
+    | T
+    | {
+        nombre?: T;
+        costo?: T;
+        gratisDesde?: T;
+        estados?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

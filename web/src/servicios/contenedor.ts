@@ -7,7 +7,7 @@ import { AlmacenPayload } from './almacen-payload'
 import { config, paypalBase } from './config'
 import { notificador } from './notificador'
 import { PayPalREST, PayPalSimulado } from './paypal'
-import { StripePasarela } from './stripe'
+import { StripePasarela, StripeSimulado } from './stripe'
 
 export interface Contenedor extends Servicios {
   paypal: PasarelaPayPal
@@ -27,7 +27,7 @@ export function contenedor(): Promise<Contenedor> {
         reloj: { ahora: () => new Date() },
         log: console,
         paypal: c.pagosSimulados ? new PayPalSimulado() : new PayPalREST(paypalBase(c.paypalModo), c.paypalClientId, c.paypalSecreto, c.paypalWebhookId),
-        stripe: new StripePasarela(c.stripeSecreta, c.stripeWebhookSecret, c.stripeOxxo),
+        stripe: c.pagosSimulados ? new StripeSimulado() : new StripePasarela(c.stripeSecreta, c.stripeWebhookSecret, c.stripeOxxo),
       }
     })()
   }

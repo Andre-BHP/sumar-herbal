@@ -1,0 +1,273 @@
+/* Tablero del panel. Colores de custom.scss (claro y oscuro); el morado solo en la acción principal. */
+.tablero {
+  margin-bottom: var(--base, 20px);
+}
+
+.saludo {
+  font-family: var(--sh-display);
+  font-weight: 500;
+  font-size: 1.75rem;
+  margin: 0 0 16px;
+}
+
+.bento {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tarjeta {
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m, 12px);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.protagonista {
+  grid-column: span 2;
+  grid-row: span 2;
+  justify-content: space-between;
+  background: var(--sh-lav-fondo);
+  border-color: var(--sh-lav-borde);
+}
+
+.ancha {
+  grid-column: span 2;
+}
+
+.titulo {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--theme-elevation-800);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cifra {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(3rem, 2rem + 4vw, 5.5rem);
+  line-height: 1;
+  margin: 8px 0;
+  color: var(--theme-text);
+}
+
+.monto {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.5rem;
+  margin: 0;
+  color: var(--theme-text);
+}
+
+.ayuda {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--theme-elevation-650);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.der {
+  text-align: right;
+}
+
+.primario,
+.secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--style-radius-s, 8px);
+  font-weight: 600;
+  text-decoration: none;
+  align-self: flex-start;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.primario {
+  background: var(--sh-accion);
+  color: var(--sh-accion-texto);
+}
+
+.primario:hover {
+  background: var(--sh-accion-hover);
+}
+
+.secundario {
+  border: 1px solid var(--theme-elevation-300);
+  color: var(--theme-text);
+}
+
+.secundario:hover {
+  border-color: var(--theme-elevation-600);
+}
+
+.primario:focus-visible,
+.secundario:focus-visible,
+.estado:focus-visible,
+.tabla a:focus-visible {
+  outline: 2px solid var(--sh-foco);
+  outline-offset: 2px;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.estados {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 4px 16px;
+}
+
+.estado {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 4px;
+  min-height: 40px;
+  color: var(--theme-text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--theme-elevation-100);
+}
+
+.punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sh-neutro);
+}
+
+.estado[data-tono='ok'] .punto { background: var(--sh-ok); }
+.estado[data-tono='aviso'] .punto { background: var(--sh-aviso); }
+.estado[data-tono='info'] .punto { background: var(--sh-info); }
+.estado[data-tono='peligro'] .punto { background: var(--sh-peligro); }
+
+.grafica {
+  margin: 0;
+}
+
+.svg {
+  width: 100%;
+  height: 120px;
+  display: block;
+  margin-top: 8px;
+}
+
+.barra {
+  fill: var(--sh-serie);
+}
+
+.eje {
+  stroke: var(--theme-elevation-300);
+  stroke-width: 0.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.ejeX {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--theme-elevation-650);
+}
+
+.detalle summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.tabla th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--theme-elevation-650);
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--theme-elevation-150);
+}
+
+.tabla th.der {
+  text-align: right;
+}
+
+.tabla td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--theme-elevation-100);
+}
+
+.tabla a {
+  color: var(--theme-text);
+}
+
+.agotado {
+  color: var(--sh-peligro-texto);
+  font-weight: 600;
+}
+
+.movimientos {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.movimientos li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 1100px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .protagonista,
+  .ancha {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .primario {
+    align-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primario,
+  .secundario {
+    transition: none;
+  }
+}

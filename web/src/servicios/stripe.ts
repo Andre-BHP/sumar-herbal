@@ -56,3 +56,17 @@ export class StripePasarela implements PasarelaStripe {
     }
   }
 }
+
+/** Solo desarrollo (PAGOS_SIMULADOS=1): imita el intento y el webhook de Stripe sin llaves. */
+export class StripeSimulado implements PasarelaStripe {
+  readonly intentos = new Map<string, number>()
+  async crearIntento(folio: string, monto: number) {
+    const id = `pi_sim_${crypto.randomUUID().replace(/-/g, '').slice(0, 16)}`
+    this.intentos.set(id, monto)
+    console.info(`[Stripe] (simulado) Intento ${id} para ${folio} por ${monto} centavos`)
+    return { id, clientSecret: `${id}_secret_simulado` }
+  }
+  async leerWebhook(): Promise<EventoPago | null> {
+    return null
+  }
+}

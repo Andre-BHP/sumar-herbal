@@ -26,19 +26,23 @@ export interface DatosPedidoNav {
   lineas: { productoId: number; cantidad: number }[]
   cliente: { nombre: string; email: string; telefono: string }
   envio: { calle: string; colonia: string; ciudad: string; estado: string; cp: string; referencias: string }
+  cupon?: string
 }
 
 export const api = {
-  cotizar: (lineas: DatosPedidoNav['lineas']) => post<Cotizacion>('/api/tienda/cotizar', { lineas }),
+  cotizar: (lineas: DatosPedidoNav['lineas'], extras: { estado?: string; cupon?: string; email?: string } = {}) =>
+    post<Cotizacion>('/api/tienda/cotizar', { lineas, ...extras }),
   crearPedido: (d: DatosPedidoNav) => post<VistaPedido>('/api/tienda/pedido', d),
   rastrear: (folio: string, email: string) => post<VistaPedido>('/api/tienda/rastrear', { folio, email }),
   configPagos: () => pedir<{ paypalClientId: string | null; stripeLlavePublicable: string | null }>('/api/tienda/pagos'),
   paypalOrden: (folio: string) => post<{ id: string }>('/api/tienda/paypal/orden', { folio }),
   paypalCapturar: (id: string) => post<{ folio: string; estado: string }>(`/api/tienda/paypal/capturar/${encodeURIComponent(id)}`, {}),
   stripeIntento: (folio: string) => post<{ clientSecret: string }>('/api/tienda/stripe/intento', { folio }),
+  stripeSimulado: (folio: string) => post<{ resultado: string }>('/api/tienda/stripe/simular', { folio }),
+  guardarDirecciones: (id: number, direcciones: unknown[]) => pedir(`/api/usuarios/${id}`, { method: 'PATCH', body: JSON.stringify({ direcciones }) }),
   envio: () => pedir<{ costo: number; gratisDesde: number | null }>('/api/globals/envio'),
   misPedidos: () => pedir<VistaPedido[]>('/api/tienda/mis-pedidos'),
-  yo: () => pedir<{ user: { id: number; nombre: string; email: string; rol: string; telefono?: string } | null }>('/api/usuarios/me'),
+  yo: () => pedir<{ user: { id: number; nombre: string; email: string; rol: string; telefono?: string; direcciones?: { alias?: string | null; predeterminada?: boolean | null; calle: string; colonia: string; ciudad: string; estado: string; cp: string; referencias?: string | null }[] | null } | null }>('/api/usuarios/me'),
   entrar: (email: string, password: string) => post<{ user: { nombre: string; rol: string } }>('/api/usuarios/login', { email, password }),
   salir: () => post('/api/usuarios/logout', {}),
   registrar: (nombre: string, email: string, password: string) => post('/api/usuarios', { nombre, email, password }),

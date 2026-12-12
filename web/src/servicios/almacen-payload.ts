@@ -6,7 +6,7 @@
 import { sql } from '@payloadcms/db-postgres'
 import { createLocalReq, type Payload, type PayloadRequest } from 'payload'
 import type { Almacen, Tx } from '../comercio/puertos'
-import type { ConfigEnvio, EstadoOrden, Orden, Pago, ProductoVenta, Proveedor } from '../comercio/tipos'
+import type { CambioEstado, ConfigEnvio, Cupon, EstadoOrden, Orden, Pago, ProductoVenta, Proveedor } from '../comercio/tipos'
 import { pesosACentavos } from '../comercio/reglas'
 
 type Doc = Record<string, any>
@@ -30,6 +30,17 @@ export async function devolverStockSQL(payload: Payload, req: Partial<PayloadReq
   await (await db(payload, req)).execute(sql`UPDATE productos SET stock = stock + ${cantidad}, updated_at = now() WHERE id = ${productoId}`)
 }
 
+export async function usarCuponSQL(payload: Payload, req: Partial<PayloadRequest>, cuponId: number): Promise<boolean> {
+  const r = await (await db(payload, req)).execute(
+    sql`UPDATE cupones SET usos = usos + 1, updated_at = now() WHERE id = ${cuponId} AND (usos_maximos IS NULL OR usos < usos_maximos) RETURNING id`,
+  )
+  return (r.rows ?? r).length === 1
+}
+
+export async function devolverCuponSQL(payload: Payload, req: Partial<PayloadRequest>, cuponId: number): Promise<void> {
+  await (await db(payload, req)).execute(sql`UPDATE cupones SET usos = GREATEST(usos - 1, 0), updated_at = now() WHERE id = ${cuponId}`)
+}
+
 const fecha = (v: unknown): Date | null => (v ? new Date(v as string) : null)
 const iso = (d: Date | null) => (d ? d.toISOString() : null)
 const idDe = (v: unknown): number => (typeof v === 'object' && v ? (v as Doc).id : (v as number))
@@ -46,9 +57,15 @@ export function docAOrden(d: Doc): Orden {
     },
     items: (d.items ?? []).map((i: Doc) => ({ productoId: idDe(i.producto), nombre: i.nombre, precioUnitarioCentavos: i.precioUnitarioCentavos, cantidad: i.cantidad })),
     subtotalCentavos: d.subtotalCentavos,
+    descuentoCentavos: d.descuentoCentavos ?? 0,
     envioCentavos: d.envioCentavos,
     totalCentavos: d.totalCentavos,
+    cuponId: d.cupon ? idDe(d.cupon) : null,
+    cuponCodigo: d.cuponCodigo ?? null,
     estado: d.estado as EstadoOrden,
+    historial: (d.historial ?? []).map(
+      (h: Doc): CambioEstado => ({ de: h.de ?? null, a: h.a, por: h.por, fecha: new Date(h.fecha), nota: h.nota ?? null }),
+    ),
     paqueteria: d.paqueteria ?? null,
     guia: d.guia ?? null,
     notas: d.notas ?? null,
@@ -57,6 +74,7 @@ export function docAOrden(d: Doc): Orden {
     creadoEn: fecha(d.createdAt) ?? new Date(),
     pagadoEn: fecha(d.pagadoEn),
     enviadoEn: fecha(d.enviadoEn),
+    entregadoEn: fecha(d.entregadoEn),
   }
 }
 
@@ -68,9 +86,13 @@ function ordenADoc(o: Omit<Orden, 'id'>): Doc {
     envio: o.envio,
     items: o.items.map((i) => ({ producto: i.productoId, nombre: i.nombre, precioUnitarioCentavos: i.precioUnitarioCentavos, cantidad: i.cantidad })),
     subtotalCentavos: o.subtotalCentavos,
+    descuentoCentavos: o.descuentoCentavos,
     envioCentavos: o.envioCentavos,
     totalCentavos: o.totalCentavos,
+    cupon: o.cuponId,
+    cuponCodigo: o.cuponCodigo,
     estado: o.estado,
+    historial: o.historial.map((h) => ({ de: h.de, a: h.a, por: h.por, fecha: h.fecha.toISOString(), nota: h.nota })),
     paqueteria: o.paqueteria,
     guia: o.guia,
     notas: o.notas,
@@ -78,8 +100,23 @@ function ordenADoc(o: Omit<Orden, 'id'>): Doc {
     stockLiberado: o.stockLiberado,
     pagadoEn: iso(o.pagadoEn),
     enviadoEn: iso(o.enviadoEn),
+    entregadoEn: iso(o.entregadoEn),
   }
 }
+
+const docACupon = (d: Doc): Cupon => ({
+  id: d.id,
+  codigo: d.codigo,
+  tipo: d.tipo,
+  valor: d.tipo === 'monto' ? pesosACentavos(d.valor ?? 0) : (d.valor ?? 0),
+  minimoCentavos: pesosACentavos(d.minimo ?? 0),
+  desde: fecha(d.desde),
+  hasta: fecha(d.hasta),
+  usosMaximos: d.usosMaximos ?? null,
+  usos: d.usos ?? 0,
+  usosPorCliente: d.usosPorCliente ?? null,
+  activo: !!d.activo,
+})
 
 const docAPago = (d: Doc): Pago => ({
   id: d.id, ordenId: idDe(d.pedido), proveedor: d.proveedor, referencia: d.referencia, montoCentavos: d.montoCentavos,
@@ -117,6 +154,12 @@ export class AlmacenPayload implements Almacen {
         return {
           costoCentavos: pesosACentavos(g?.costo ?? 120),
           gratisDesdeCentavos: g?.gratisDesde == null ? null : pesosACentavos(g.gratisDesde),
+          zonas: (g?.zonas ?? []).map((z: Doc) => ({
+            nombre: z.nombre,
+            estados: z.estados ?? [],
+            costoCentavos: pesosACentavos(z.costo ?? 0),
+            gratisDesdeCentavos: z.gratisDesde == null ? null : pesosACentavos(z.gratisDesde),
+          })),
         }
       },
       async crearOrden(o) {
@@ -167,6 +210,20 @@ export class AlmacenPayload implements Almacen {
       },
       async registrarEvento(proveedor, eventoId, tipo) {
         await payload.create({ ...base, collection: 'eventos-webhook', data: { clave: `${proveedor}:${eventoId}`, tipo } as never })
+      },
+      async cuponPorCodigo(codigo) {
+        const r = await payload.find({ ...base, collection: 'cupones', where: { codigo: { equals: codigo } }, limit: 1 })
+        return r.docs[0] ? docACupon(r.docs[0] as Doc) : null
+      },
+      usarCupon: (id) => usarCuponSQL(payload, req, id),
+      devolverCupon: (id) => devolverCuponSQL(payload, req, id),
+      async usosCuponCliente(cuponId, email) {
+        const r = await payload.count({
+          ...base,
+          collection: 'pedidos',
+          where: { and: [{ cupon: { equals: cuponId } }, { 'cliente.email': { equals: email } }, { estado: { not_equals: 'cancelado' } }] },
+        })
+        return r.totalDocs
       },
     }
 

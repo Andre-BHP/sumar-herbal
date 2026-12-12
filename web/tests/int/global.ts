@@ -9,8 +9,12 @@ export async function setup() {
   pg = new EmbeddedPostgres({ databaseDir: dir, port: 54330, user: 'postgres', password: 'postgres', persistent: true })
   if (!existsSync(join(dir, 'PG_VERSION'))) await pg.initialise()
   await pg.start()
-  await pg.dropDatabase('prueba').catch(() => {})
-  await pg.createDatabase('prueba')
+  // UTF-8 como en producción (el clúster de Windows nace en WIN1252).
+  const c = pg.getPgClient('postgres')
+  await c.connect()
+  await c.query('DROP DATABASE IF EXISTS prueba WITH (FORCE)')
+  await c.query(`CREATE DATABASE prueba ENCODING 'UTF8' TEMPLATE template0 LC_COLLATE 'C' LC_CTYPE 'C'`)
+  await c.end()
 }
 export async function teardown() {
   await pg?.stop()

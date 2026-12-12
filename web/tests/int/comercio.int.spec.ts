@@ -20,7 +20,7 @@ const pedido = (productoId: number, cantidad: number) => crearPedido(s.almacen, 
 beforeAll(async () => {
   payload = await getPayload({ config })
   s = { almacen: new AlmacenPayload(payload), notificador: notificador(), reloj: { ahora: () => new Date() }, log: { info() {}, warn() {}, error() {} } }
-  await payload.updateGlobal({ slug: 'envio', data: { costo: 120, gratisDesde: 1000 } })
+  await payload.updateGlobal({ slug: 'envio', data: { costo: 120, gratisDesde: 1000, zonas: [] } })
   p1 = (await payload.create({ collection: 'productos', data: { nombre: 'Microdosis Relax', linea: 'Microdosis', precio: 200, stock: 20 }, overrideAccess: true })).id
   p2 = (await payload.create({ collection: 'productos', data: { nombre: 'Aromazen Lavanda', linea: 'Aromaterapia', precio: 180, stock: 3 }, overrideAccess: true })).id
 })
@@ -41,8 +41,8 @@ describe('PostgreSQL', () => {
   it('captura idempotente y monto verificado', async () => {
     const o = await pedido(p1, 1)
     const id = await pagarConPayPal(s.almacen, paypal, s.reloj, o.folio)
-    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagada' })
-    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagada' })
+    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagado' })
+    expect(await capturarPayPal(s, paypal, id)).toEqual({ folio: o.folio, estado: 'pagado' })
     const pagos = await payload.find({ collection: 'pagos', where: { referencia: { equals: id } }, overrideAccess: true })
     expect(pagos.docs[0].estado).toBe('capturado')
   })
@@ -60,11 +60,11 @@ describe('panel de Payload', () => {
   it('no deja marcar pagado a mano, exige guía para enviar y avisa al cliente', async () => {
     const o = await pedido(p1, 1)
     const admin = { rol: 'admin', id: 1, collection: 'usuarios' } as never
-    await expect(payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'pagada' }, user: admin, overrideAccess: false })).rejects.toThrow(/PayPal o Stripe/)
+    await expect(payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'pagado' }, user: admin, overrideAccess: false })).rejects.toThrow(/PayPal o Stripe/)
     const id = await pagarConPayPal(s.almacen, paypal, s.reloj, o.folio)
     await capturarPayPal(s, paypal, id)
-    await expect(payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'enviada' }, user: admin, overrideAccess: false })).rejects.toThrow(/guía/)
-    const enviado = await payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'enviada', paqueteria: 'Estafeta', guia: '123' }, user: admin, overrideAccess: false })
+    await expect(payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'enviado' }, user: admin, overrideAccess: false })).rejects.toThrow(/guía/)
+    const enviado = await payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'enviado', paqueteria: 'Estafeta', guia: '123' }, user: admin, overrideAccess: false })
     expect(enviado.enviadoEn).toBeTruthy()
     expect(notificador().enviados.some((e) => e.asunto.includes('va en camino'))).toBe(true)
   })
@@ -74,7 +74,7 @@ describe('panel de Payload', () => {
     const o = await pedido(p1, 1)
     expect(await stock(p1)).toBe(antes - 1)
     const admin = { rol: 'admin', id: 1, collection: 'usuarios' } as never
-    await payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'cancelada' }, user: admin, overrideAccess: false })
+    await payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'cancelado' }, user: admin, overrideAccess: false })
     expect(await stock(p1)).toBe(antes)
     await expect(payload.update({ collection: 'pedidos', id: o.id, data: { estado: 'pendiente' }, user: admin, overrideAccess: false })).rejects.toThrow()
     expect(await stock(p1)).toBe(antes)

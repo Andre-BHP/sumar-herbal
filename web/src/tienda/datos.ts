@@ -27,10 +27,12 @@ export const fecha = (iso?: string | null) => (iso ? FECHA.format(new Date(iso))
 
 export const ESTADOS: Record<string, string> = {
   pendiente: 'Pendiente de pago',
-  pagada: 'Pagado',
-  enviada: 'Enviado',
-  entregada: 'Entregado',
-  cancelada: 'Cancelado',
+  pagado: 'Pagado',
+  preparando: 'Preparando',
+  enviado: 'Enviado',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+  reembolsado: 'Reembolsado',
 }
 
 export const NEGOCIO = {

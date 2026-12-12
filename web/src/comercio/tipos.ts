@@ -3,8 +3,43 @@
 export const LINEAS = ['Microdosis', 'Tinturas', 'CBD', 'Aromaterapia', 'Cuidado personal'] as const
 export type Linea = (typeof LINEAS)[number]
 
-export const ESTADOS = ['pendiente', 'pagada', 'enviada', 'entregada', 'cancelada'] as const
+export const ESTADOS = ['pendiente', 'pagado', 'preparando', 'enviado', 'entregado', 'cancelado', 'reembolsado'] as const
 export type EstadoOrden = (typeof ESTADOS)[number]
+
+/** Un renglón del historial del pedido: quién lo movió, de qué estado a cuál y cuándo. */
+export interface CambioEstado {
+  de: EstadoOrden | null
+  a: EstadoOrden
+  por: string
+  fecha: Date
+  nota: string | null
+}
+
+export const TIPOS_CUPON = ['porcentaje', 'monto', 'envio_gratis'] as const
+export type TipoCupon = (typeof TIPOS_CUPON)[number]
+
+/** Cupón. En `monto` el valor va en centavos; en `porcentaje`, de 1 a 100. */
+export interface Cupon {
+  id: number
+  codigo: string
+  tipo: TipoCupon
+  valor: number
+  minimoCentavos: number
+  desde: Date | null
+  hasta: Date | null
+  usosMaximos: number | null
+  usos: number
+  usosPorCliente: number | null
+  activo: boolean
+}
+
+/** Zona de envío: un grupo de estados de la República con su propia tarifa. */
+export interface ZonaEnvio {
+  nombre: string
+  estados: string[]
+  costoCentavos: number
+  gratisDesdeCentavos: number | null
+}
 
 export const MONEDA = 'MXN'
 
@@ -33,8 +68,11 @@ export interface LineaCotizada {
 export interface Cotizacion {
   lineas: LineaCotizada[]
   subtotalCentavos: number
+  descuentoCentavos: number
   envioCentavos: number
   totalCentavos: number
+  cupon: { id: number; codigo: string; tipo: TipoCupon } | null
+  zona: string | null
 }
 
 export interface DatosCliente {
@@ -67,9 +105,13 @@ export interface Orden {
   envio: DatosEnvio
   items: ItemOrden[]
   subtotalCentavos: number
+  descuentoCentavos: number
   envioCentavos: number
   totalCentavos: number
+  cuponId: number | null
+  cuponCodigo: string | null
   estado: EstadoOrden
+  historial: CambioEstado[]
   paqueteria: string | null
   guia: string | null
   notas: string | null
@@ -78,6 +120,7 @@ export interface Orden {
   creadoEn: Date
   pagadoEn: Date | null
   enviadoEn: Date | null
+  entregadoEn: Date | null
 }
 
 export type OrdenNueva = Omit<Orden, 'id'>
@@ -100,6 +143,7 @@ export interface Pago {
 export interface ConfigEnvio {
   costoCentavos: number
   gratisDesdeCentavos: number | null
+  zonas?: ZonaEnvio[]
 }
 
 export interface ResultadoCaptura {

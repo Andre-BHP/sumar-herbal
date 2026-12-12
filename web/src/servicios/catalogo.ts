@@ -20,6 +20,8 @@ export interface ProductoVista {
   objetivo: string
   ventaEnLinea: boolean
   destacado: boolean
+  /** Id del producto principal si este es otra presentación del mismo. */
+  varianteDe: number | null
   foto: { url: string; chica: string; media: string; grande: string; alt: string } | null
 }
 
@@ -43,6 +45,7 @@ function vista(p: Doc): ProductoVista {
     objetivo: p.objetivo ?? '',
     ventaEnLinea: !!p.ventaEnLinea,
     destacado: !!p.destacado,
+    varianteDe: p.varianteDe == null ? null : typeof p.varianteDe === 'object' ? p.varianteDe.id : Number(p.varianteDe),
     foto: f ? { url: url(), chica: url('chica'), media: url('media'), grande: url('grande'), alt: f.alt ?? p.nombre } : null,
   }
 }
@@ -54,6 +57,25 @@ async function payload() {
 export async function listarProductos(): Promise<ProductoVista[]> {
   const r = await (await payload()).find({ collection: 'productos', where: { activo: { equals: true } }, sort: 'posicion', limit: 200, depth: 1, overrideAccess: false })
   return r.docs.map(vista)
+}
+
+/** Catálogo sin las presentaciones extra: cada producto aparece una vez. */
+export async function listarPrincipales(): Promise<ProductoVista[]> {
+  return (await listarProductos()).filter((p) => p.varianteDe == null)
+}
+
+/** El producto principal y sus otras presentaciones, para el selector de la ficha. */
+export async function presentaciones(p: ProductoVista): Promise<ProductoVista[]> {
+  const base = p.varianteDe ?? p.id
+  const r = await (await payload()).find({
+    collection: 'productos',
+    where: { and: [{ activo: { equals: true } }, { or: [{ id: { equals: base } }, { varianteDe: { equals: base } }] }] },
+    sort: 'precio',
+    limit: 20,
+    depth: 0,
+    overrideAccess: false,
+  })
+  return r.docs.length > 1 ? r.docs.map(vista) : []
 }
 
 export async function productoPorSlug(slug: string): Promise<ProductoVista | null> {
@@ -73,7 +95,7 @@ export async function masVendidos(limite = 4): Promise<ProductoVista[]> {
   const r = await (p.db as any).drizzle.execute(sql`
     SELECT i.producto_id AS id, SUM(i.cantidad) AS n FROM pedidos_items i
     JOIN pedidos o ON o.id = i._parent_id
-    WHERE o.estado IN ('pagada','enviada','entregada')
+    WHERE o.estado IN ('pagado','preparando','enviado','entregado')
     GROUP BY i.producto_id ORDER BY n DESC LIMIT ${limite * 2}`)
   const porId = new Map(todos.map((t) => [t.id, t]))
   const lista = ((r.rows ?? r) as { id: number }[]).map((x) => porId.get(Number(x.id))).filter((x): x is ProductoVista => !!x?.disponible).slice(0, limite)

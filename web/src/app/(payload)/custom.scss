@@ -1,0 +1,99 @@
+/*
+ * Tema del panel con la identidad de la tienda (MANO_PANEL_ADMIN.md, sección 3).
+ * Grises con un tinte lavanda leve (misma luminosidad que los de Payload, así el contraste no cambia),
+ * Inter Tight para la interfaz, Geist Mono para cifras y el morado solo en la acción principal.
+ * Payload declara sus variables dentro de @layer payload-default; estas, sin capa, ganan.
+ */
+@font-face { font-family: 'Inter Tight Variable'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fuentes/inter-tight.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Geist Mono Variable'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fuentes/geist-mono.woff2') format('woff2-variations'); }
+@font-face { font-family: 'Fraunces Variable'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('/fuentes/fraunces.woff2') format('woff2-variations'); }
+
+:root {
+  --font-body: 'Inter Tight Variable', 'Inter Tight', system-ui, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, monospace;
+  --sh-display: 'Fraunces Variable', Georgia, serif;
+  --style-radius-s: 8px;
+  --style-radius-m: 14px;
+
+  --color-base-0: rgb(255, 254, 255);
+  --color-base-50: rgb(245, 245, 246);
+  --color-base-100: rgb(235, 235, 237);
+  --color-base-150: rgb(222, 220, 224);
+  --color-base-200: rgb(209, 207, 213);
+  --color-base-250: rgb(196, 194, 201);
+  --color-base-300: rgb(182, 180, 188);
+  --color-base-350: rgb(169, 166, 176);
+  --color-base-400: rgb(155, 152, 162);
+  --color-base-450: rgb(142, 139, 150);
+  --color-base-500: rgb(129, 126, 137);
+  --color-base-550: rgb(116, 112, 123);
+  --color-base-600: rgb(102, 99, 110);
+  --color-base-650: rgb(88, 85, 96);
+  --color-base-700: rgb(75, 72, 82);
+  --color-base-750: rgb(61, 58, 68);
+  --color-base-800: rgb(48, 46, 54);
+  --color-base-850: rgb(35, 33, 39);
+  --color-base-900: rgb(21, 19, 24);
+  --color-base-950: rgb(7, 7, 9);
+  --color-base-1000: rgb(0, 0, 0);
+}
+
+html[data-theme='light'] {
+  --sh-accion: #7b5fc0;
+  --sh-accion-hover: #5a40a0;
+  --sh-accion-texto: #ffffff;
+  --sh-foco: #5a40a0;
+  --sh-lav-fondo: #f0ebff;
+  --sh-lav-borde: #d9cff5;
+  --sh-serie: #7b5fc0;
+  --sh-ok: #2f6b12;
+  --sh-aviso: #8a5a00;
+  --sh-info: #5a40a0;
+  --sh-peligro: #b42335;
+  --sh-peligro-texto: #b42335;
+  --sh-neutro: #5c5470;
+}
+
+html[data-theme='dark'] {
+  --sh-accion: #a58bea;
+  --sh-accion-hover: #c4b2f5;
+  --sh-accion-texto: #14101d;
+  --sh-foco: #c4b2f5;
+  --sh-lav-fondo: #241d38;
+  --sh-lav-borde: #463a6a;
+  --sh-serie: #a58bea;
+  --sh-ok: #9bd45b;
+  --sh-aviso: #f2b94b;
+  --sh-info: #c4b2f5;
+  --sh-peligro: #ff8a93;
+  --sh-peligro-texto: #ff8a93;
+  --sh-neutro: #b3a9c9;
+}
+
+/* El botón principal de Payload (Guardar, Crear) usa el morado de la tienda. */
+.btn--style-primary {
+  --bg-color: var(--sh-accion);
+  --color: var(--sh-accion-texto);
+  --hover-bg: var(--sh-accion-hover);
+  --hover-color: var(--sh-accion-texto);
+}
+
+/* Cifras alineadas en listas y campos numéricos. */
+.cell-totalCentavosTexto,
+.cell-precio,
+.cell-stock,
+.cell-usos,
+.cell-folio,
+.field-type.number input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
