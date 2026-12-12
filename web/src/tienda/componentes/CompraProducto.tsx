@@ -3,20 +3,44 @@
 import { useState } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
 import { useCarrito } from '../carrito'
-import { whatsapp } from '../datos'
+import { pesos, whatsapp } from '../datos'
 import { volarABolsa } from '../vuelo'
 import { FotoProducto } from './FotoProducto'
+import { retrato } from '@/patio/vestir'
 import s from './CompraProducto.module.css'
 
 export function CompraProducto({ p, soloFoto = false }: { p: ProductoVista; soloFoto?: boolean }) {
   const carrito = useCarrito()
   const [cantidad, setCantidad] = useState(1)
   const max = Math.min(20, p.stock)
+  const r = retrato(p.slug)
 
   if (soloFoto) {
     return (
-      <div id={`foto-${p.slug}`} className={s.foto} style={{ viewTransitionName: `foto-${p.slug}` }}>
-        <FotoProducto foto={p.foto} alt={p.nombre + (p.presentacion ? `, ${p.presentacion}` : '')} prioridad sizes="(min-width: 900px) 520px, 92vw" />
+      <div
+        id={`foto-${p.slug}`}
+        className={`vitrina ${s.foto}`}
+        style={{ viewTransitionName: `foto-${p.slug}` }}
+      >
+        {r ? (
+          <>
+            <img className="sombra" src={r.src} alt="" width={r.w} height={r.h} />
+            <img
+              src={r.src}
+              alt={p.nombre + (p.presentacion ? `, ${p.presentacion}` : '')}
+              width={r.w}
+              height={r.h}
+              fetchPriority="high"
+            />
+          </>
+        ) : (
+          <FotoProducto
+            foto={p.foto}
+            alt={p.nombre + (p.presentacion ? `, ${p.presentacion}` : '')}
+            prioridad
+            sizes="(min-width: 900px) 520px, 92vw"
+          />
+        )}
       </div>
     )
   }
@@ -27,25 +51,55 @@ export function CompraProducto({ p, soloFoto = false }: { p: ProductoVista; solo
       <div className={s.compra}>
         {!p.ventaEnLinea ? (
           <>
-            <a className="boton boton-primario" href={whatsapp(`Hola, quiero pedir ${p.nombre}.`)} target="_blank" rel="noopener">Pedir por WhatsApp</a>
+            <span className="precio">{pesos(p.precioCentavos)}</span>
+            <a
+              className="boton boton-primario"
+              href={whatsapp(`Hola, quiero pedir ${p.nombre}.`)}
+              target="_blank"
+              rel="noopener"
+            >
+              Pedir por WhatsApp
+            </a>
             <p className={s.nota}>Este producto se vende por WhatsApp.</p>
           </>
         ) : p.disponible ? (
           <>
-            <div className={s.cantidad} role="group" aria-label="Cantidad">
-              <button type="button" onClick={() => setCantidad(cantidad - 1)} disabled={cantidad <= 1} aria-label="Uno menos">−</button>
+            <span className="precio">{pesos(p.precioCentavos)}</span>
+            <span className="contador" role="group" aria-label="Cantidad">
+              <button
+                type="button"
+                onClick={() => setCantidad(cantidad - 1)}
+                disabled={cantidad <= 1}
+                aria-label="Uno menos"
+              >
+                <svg className="i" aria-hidden="true">
+                  <use href="#i-menos" />
+                </svg>
+              </button>
               <span aria-live="polite">{cantidad}</span>
-              <button type="button" onClick={() => setCantidad(cantidad + 1)} disabled={cantidad >= max} aria-label="Uno más">+</button>
-            </div>
+              <button
+                type="button"
+                onClick={() => setCantidad(cantidad + 1)}
+                disabled={cantidad >= max}
+                aria-label="Uno más"
+              >
+                <svg className="i" aria-hidden="true">
+                  <use href="#i-mas" />
+                </svg>
+              </button>
+            </span>
             <button
               type="button"
-              className="boton boton-primario"
+              className="boton"
               onClick={() => {
-                carrito.agregar(p, cantidad)
+                carrito.agregar(r ? { ...p, foto: { chica: r.src } } : p, cantidad)
                 volarABolsa(document.getElementById(`foto-${p.slug}`))
                 setCantidad(1)
               }}
             >
+              <svg className="i" aria-hidden="true">
+                <use href="#i-bolsa" />
+              </svg>
               Agregar a la bolsa
             </button>
             <p className={s.existencia}>
@@ -55,13 +109,23 @@ export function CompraProducto({ p, soloFoto = false }: { p: ProductoVista; solo
           </>
         ) : (
           <>
+            <span className="precio">{pesos(p.precioCentavos)}</span>
             <p className={s.nota}>Agotado por ahora.</p>
-            <a className="boton boton-secundario" href={whatsapp(`Hola, avísenme cuando haya ${p.nombre}.`)} target="_blank" rel="noopener">Avísenme por WhatsApp</a>
+            <a
+              className="boton boton-secundario"
+              href={whatsapp(`Hola, avísenme cuando haya ${p.nombre}.`)}
+              target="_blank"
+              rel="noopener"
+            >
+              Avísenme por WhatsApp
+            </a>
           </>
         )}
       </div>
       {p.ventaEnLinea && p.disponible && (
-        <a className={s.whats} href={pregunta} target="_blank" rel="noopener">Pregunta por WhatsApp</a>
+        <a className={s.whats} href={pregunta} target="_blank" rel="noopener">
+          Pregunta por WhatsApp
+        </a>
       )}
     </>
   )

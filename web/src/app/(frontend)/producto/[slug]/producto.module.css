@@ -1,172 +1,80 @@
+/* Ficha de producto con la piel del patio: vitrina del color del producto y panel como la ficha de la portada. */
 .migas {
-  padding-top: var(--s-6);
   font-size: var(--t-sm);
-  color: var(--muted);
+  color: var(--tinta2);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  gap: 0.5rem;
 }
-
 .migas a {
-  color: var(--muted);
+  color: inherit;
 }
-
 .ficha {
   display: grid;
-  gap: var(--s-8);
+  gap: 2rem;
   grid-template-columns: 1fr;
-  padding-top: var(--s-6);
+  margin-top: 1.4rem;
 }
-
 @media (min-width: 900px) {
   .ficha {
-    grid-template-columns: 1.05fr 1fr;
-    gap: var(--s-16);
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
     align-items: start;
   }
-  .escena {
+  .ficha > :first-child {
     position: sticky;
-    top: 88px;
+    top: 6rem;
   }
 }
-
-.escena {
-  position: relative;
-  background: var(--fondo);
-  border-radius: var(--r-lg);
-  padding: var(--s-8) var(--s-6) var(--s-4);
-  overflow: hidden;
-}
-
-.lamina {
-  position: absolute;
-  inset: 4% 8% 18% 8%;
-  opacity: 0.45;
-}
-
-.flota {
-  position: absolute;
-  padding: var(--s-1) var(--s-3);
-  border-radius: var(--r-pill);
-  background: rgb(255 255 255 / 0.9);
-  box-shadow: var(--sombra-1);
-  font-size: var(--t-xs);
-  font-weight: 600;
-  animation:
-    aparece var(--d-lenta) var(--ease-salida) both,
-    vaiven 6s ease-in-out infinite alternate;
-}
-
-.f0 {
-  top: 16%;
-  left: 6%;
-}
-.f1 {
-  top: 42%;
-  right: 6%;
-}
-.f2 {
-  bottom: 16%;
-  left: 10%;
-}
-
-@keyframes aparece {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.96);
-  }
-}
-
-@keyframes vaiven {
-  to {
-    translate: 0 -6px;
-  }
-}
-
 .info {
   display: grid;
-  gap: var(--s-4);
+  gap: 1.1rem;
   align-content: start;
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  border-radius: 2.2rem;
+  background: color-mix(in srgb, var(--muro) 10%, var(--papel));
+  box-shadow: 0 1.4rem 2.6rem -1.4rem var(--sombra);
 }
-
 .info h1 {
-  font-size: var(--t-2xl);
+  font: 400 clamp(2.2rem, min(3.8vw, 7vh), 4rem) / 1.04 var(--serif) !important;
+  color: var(--nombre, var(--fondo)) !important;
 }
-
-.grande {
-  font-size: var(--t-xl);
+.info :global(.precio) {
+  font: 400 2.4rem / 1 var(--serif);
+  color: var(--nombre, var(--fondo));
+  margin-right: 0.4rem;
 }
-
+.info :global(.hechos) {
+  margin: 0.4rem 0 0;
+}
 .desc {
-  font-size: var(--t-lg);
-  color: var(--muted);
-  max-width: 52ch;
+  font-size: 1.125rem;
+  max-width: 48ch;
 }
-
-.detalles {
-  display: grid;
-  gap: var(--s-4);
-  margin: var(--s-2) 0 0;
-}
-
-.detalles dt {
-  font-family: var(--f-mono);
-  font-size: var(--t-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.detalles dd {
-  margin: var(--s-1) 0 0;
-}
-
-.relacionados {
-  padding-top: var(--s-seccion);
-}
-
-.relacionados h2 {
-  font-size: var(--t-2xl);
-  margin-bottom: var(--s-8);
-}
-
-.rejilla {
-  display: grid;
-  gap: var(--s-4);
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-@media (min-width: 900px) {
-  .rejilla {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s-6);
-  }
-}
-
 .presentaciones {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s-2);
+  gap: 0.6rem;
 }
-
 .presentaciones a {
   display: grid;
-  gap: 2px;
-  min-height: 48px;
-  padding: var(--s-2) var(--s-4);
-  border: 1.5px solid var(--linea);
-  border-radius: var(--r-sm);
-  color: inherit;
+  gap: 0.1rem;
+  padding: 0.6rem 1rem;
+  border-radius: 1.1rem;
+  background: var(--tarjeta);
   text-decoration: none;
-  font-size: var(--t-sm);
-}
-
-.presentaciones a:hover {
-  border-color: var(--lav);
-}
-
-.presentaciones a.actual {
-  border-color: var(--dark);
-  box-shadow: inset 0 0 0 1px var(--dark);
+  border: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent);
   font-weight: 600;
+}
+.presentaciones a.actual {
+  background: var(--fondo);
+  color: var(--texto);
+  border-color: var(--fondo);
+}
+.relacionados {
+  margin-top: clamp(3rem, 7vw, 6rem);
+}
+.relacionados h2 {
+  font: 900 clamp(2.2rem, 5vw, 4rem) / 1 var(--pinta);
+  margin-bottom: 1.4rem;
 }

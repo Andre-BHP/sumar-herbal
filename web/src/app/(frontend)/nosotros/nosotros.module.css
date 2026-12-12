@@ -29,16 +29,8 @@
 }
 
 .escena {
-  position: relative;
-  background: var(--fondo-tinturas);
-  border-radius: var(--r-lg);
-  padding: var(--s-8);
-}
-
-.lamina {
-  position: absolute;
-  inset: 8%;
-  opacity: 0.35;
+  height: clamp(20rem, 56vh, 34rem);
+  border-radius: 2.2rem;
 }
 
 .donde {

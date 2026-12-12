@@ -1,0 +1,651 @@
+'use client'
+/**
+ * La portada «El patio» (muestra D) en la tienda real. Es el app.js de la muestra con tres cambios:
+ * la bolsa es la del carrito de la tienda, el tema lo controla TemaProvider, y la escena se destruye
+ * al salir de la portada. El HTML lo arma el servidor (plantilla.ts) con los productos de la base.
+ */
+import { useEffect, useRef } from 'react'
+import { useCarrito, type LineaCarrito } from '@/tienda/carrito'
+import { crearPatio } from './escena.js'
+import { semitono, topografia } from './fondos.js'
+import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
+import type { DatosPatio } from './plantilla'
+
+type P = (typeof PRODUCTOS)[number] & DatosPatio['productos'][string]
+type Patio3D = ReturnType<typeof crearPatio>
+
+export function Patio({ datos, children }: { datos: DatosPatio; children: React.ReactNode }) {
+  const raizRef = useRef<HTMLDivElement>(null)
+  const carrito = useCarrito()
+  const cr = useRef(carrito)
+  cr.current = carrito
+  const pintar = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    const raiz = document.documentElement
+    const caja = raizRef.current!
+    const $ = <E extends Element = HTMLElement>(q: string, e: ParentNode = document) =>
+      e.querySelector(q) as E
+    const $$ = <E extends Element = HTMLElement>(q: string, e: ParentNode = caja) =>
+      [...e.querySelectorAll(q)] as E[]
+    const D = datos
+    const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches
+    const movil = innerWidth <= 820
+    const lineas = (
+      LINEAS as unknown as { id: string; nombre: string; paleta: string; inicial: string }[]
+    ).filter((l) => $(`#${l.id}`, caja))
+    const prods = (PRODUCTOS as P[])
+      .filter((p) => D.productos[p.slug])
+      .map((p) => ({ ...p, ...D.productos[p.slug] })) as P[]
+    const por = (s: string) => prods.find((p) => p.slug === s)!
+    const pesos = (n: number) => '$' + n.toLocaleString('es-MX')
+    const deLinea = (id: string) => prods.filter((p) => p.linea === id)
+    const indice = (id: string) => lineas.findIndex((l) => l.id === id)
+    const actual: Record<string, string> = Object.fromEntries(
+      lineas.map((l) => [
+        l.id,
+        prods.some((p) => p.slug === l.inicial) ? l.inicial : deLinea(l.id)[0].slug,
+      ]),
+    )
+    const PAL = PALETAS as Record<string, Record<string, string>>
+    const viste = (e: HTMLElement, p: { paleta: string }) => {
+      const a = PAL[p.paleta],
+        o = (D.oscuro.paletas as Record<string, Record<string, string>>)[p.paleta]
+      for (const k in a) {
+        e.style.setProperty('--' + k, a[k])
+        e.style.setProperty('--o-' + k, o[k])
+      }
+    }
+    const N = lineas.length
+    let patio: Patio3D | null = null
+    let vivo = true
+    const limpiar: (() => void)[] = []
+    // Todo lo que se escucha se suelta junto al salir (y en el doble montaje de desarrollo).
+    const ac = new AbortController()
+    limpiar.push(() => ac.abort())
+    const escucha = (el: EventTarget, t: string, f: (e: any) => void, captura?: boolean) =>
+      el.addEventListener(t, f, { capture: !!captura, signal: ac.signal })
+    const en = <K extends keyof WindowEventMap>(
+      t: K,
+      f: (e: WindowEventMap[K]) => void,
+      o?: AddEventListenerOptions,
+    ) => {
+      addEventListener(t, f, o)
+      limpiar.push(() => removeEventListener(t, f, o))
+    }
+    const enDoc = (t: string, f: (e: Event) => void, o?: AddEventListenerOptions | boolean) => {
+      document.addEventListener(t, f, o)
+      limpiar.push(() => document.removeEventListener(t, f, o))
+    }
+
+    // Recorrido: el scroll mueve la cámara de patio en patio.
+    const pasos = $$('.paso'),
+      fotos = $$<HTMLImageElement>('.escena img'),
+      ruta = [...document.querySelectorAll<HTMLAnchorElement>('.ruta a')]
+    $$<HTMLImageElement>('.frascos img').forEach((i) => (i.src = D.fotos[i.dataset.de!]))
+    const ficha = $<HTMLDialogElement>('#ficha', caja)
+    const todos = $('#todos', caja)
+    const lugar = () => Math.max(0, Math.min(N, scrollY / pasos[0].offsetHeight - 0.17))
+    const posicion = () => {
+      if (ficha.open) return
+      const s = lugar(),
+        tienda = todos.getBoundingClientRect().top
+      patio?.ir(s)
+      patio?.activar(tienda > 0 && !document.hidden)
+      const c = Math.round(s),
+        fuera = Math.abs(s - c) > 0.3
+      pasos.forEach((p, i) => p.classList.toggle('activo', i === c && !fuera))
+      ruta.forEach((a) => {
+        const i = indice(a.dataset.patio ?? '') + 1
+        if (i === c && tienda > innerHeight * 0.5) a.setAttribute('aria-current', 'location')
+        else a.removeAttribute('aria-current')
+      })
+      $('.titular', caja).style.cssText =
+        s > 0.16 ? 'opacity:0;transform:translateY(30px);pointer-events:none;visibility:hidden' : ''
+      if (!patio) fotos.forEach((f, i) => f.classList.toggle('ve', i === c))
+    }
+    en('scroll', posicion, { passive: true })
+    en('resize', posicion)
+    enDoc('visibilitychange', posicion)
+    posicion()
+
+    const vePatio = (i: number) =>
+      scrollTo({ top: (i + 1.18) * pasos[0].offsetHeight, behavior: quieto ? 'instant' : 'smooth' })
+    // Las puertas y los patios de la barra llevan justo al punto donde la cámara ya llegó.
+    enDoc('click', (e) => {
+      const a = (e.target as Element).closest?.(
+        'a[href^="#"],a[href^="/#"]',
+      ) as HTMLAnchorElement | null
+      const i = a ? indice(a.hash.slice(1)) : -1
+      if (i < 0) return
+      e.preventDefault()
+      cr.current.abrir(false)
+      history.replaceState(null, '', '/#' + lineas[i].id)
+      vePatio(i)
+    })
+
+    // El ratón: mira, entra a un patio desde arriba y abre el producto al tocarlo.
+    const punto = (e: MouseEvent) => [
+      (e.clientX / innerWidth) * 2 - 1,
+      1 - (e.clientY / innerHeight) * 2,
+    ]
+    type Blanco = { entra?: number; elige?: string; abre?: number } | null
+    const blanco = (e: MouseEvent, marca?: boolean): Blanco => {
+      if (marca) patio?.elegir(-1, 0, 0, true)
+      if (
+        !patio ||
+        (e.target as Element).closest?.(
+          'a,button,input,dialog,.rotulo,.titular,.azulejos,.pie-pagina,.barra',
+        )
+      )
+        return null
+      const s = lugar(),
+        [x, y] = punto(e)
+      if (s < 0.2) {
+        const i = patio.cuarto(x, y)
+        return i < 0 || i >= N ? null : { entra: i }
+      }
+      const i = Math.round(s) - 1
+      if (i < 0 || Math.abs(s - 1 - i) >= 0.3) return null
+      const sl = patio.elegir(i, x, y, marca)
+      if (sl) return { elige: sl as string }
+      return patio.toca(i, x, y) ? { abre: i } : null
+    }
+    const globo = document.createElement('div')
+    globo.className = 'globo'
+    globo.setAttribute('aria-hidden', 'true')
+    globo.hidden = true
+    document.body.append(globo)
+    limpiar.push(() => globo.remove())
+    const muestraGlobo = (b: Blanco, e: MouseEvent) => {
+      if (!b?.elige) return void (globo.hidden = true)
+      const p = por(b.elige)
+      viste(globo, p)
+      globo.innerHTML = '<b></b><span></span>'
+      $('b', globo).textContent = p.nombre
+      $('span', globo).textContent = pesos(p.precio)
+      globo.style.translate = `${e.clientX + 18}px ${e.clientY + 14}px`
+      globo.hidden = false
+    }
+    en(
+      'pointermove',
+      (e) => {
+        if (e.pointerType !== 'mouse') return
+        const [x, y] = punto(e)
+        patio?.puntero(x, -y)
+        const b = blanco(e, true)
+        raiz.style.cursor = b ? 'pointer' : ''
+        muestraGlobo(b, e)
+      },
+      { passive: true },
+    )
+    limpiar.push(() => (raiz.style.cursor = ''))
+    en('click', (e) => {
+      const b = blanco(e)
+      if (!b) return
+      globo.hidden = true
+      if (b.entra !== undefined) vePatio(b.entra)
+      else if (b.elige) elige(por(b.elige))
+      else if (b.abre !== undefined) abreFicha(por(actual[lineas[b.abre].id]))
+    })
+
+    // Bolsa: los agregadores reflejan el carrito de la tienda.
+    const cuantos = (s: string) =>
+      cr.current.lineas.find((l: LineaCarrito) => l.slug === s)?.cantidad ?? 0
+    const ajusta = (e: HTMLElement) => {
+      const s = e.dataset.slug
+      if (!s) return
+      const p = por(s),
+        n = cuantos(s),
+        b = $<HTMLButtonElement>('.boton', e),
+        c = $('.contador', e)
+      const v = $('span', c),
+        antes = Number(v.textContent)
+      const agotado = !p.disponible
+      b.hidden = n > 0
+      c.hidden = !n
+      v.textContent = String(n)
+      b.disabled = agotado
+      b.lastChild!.textContent = agotado
+        ? p.ventaEnLinea
+          ? 'Agotado'
+          : 'Pide por WhatsApp'
+        : 'Agregar'
+      if (!quieto && n && antes && n !== antes && e.isConnected && !c.closest('[hidden]'))
+        v.animate(
+          [
+            { transform: `translateY(${n > antes ? 70 : -70}%)`, opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 260, easing: 'cubic-bezier(.3,1.5,.6,1)' },
+        )
+      b.setAttribute('aria-label', agotado ? `${p.nombre}, agotado` : 'Agregar ' + p.nombre)
+      $('[data-mas]', c).setAttribute('aria-label', 'Agregar uno más de ' + p.nombre)
+      $('[data-menos]', c).setAttribute('aria-label', 'Quitar uno de ' + p.nombre)
+      const mas = $<HTMLButtonElement>('[data-mas]', c)
+      mas.disabled = n >= Math.min(20, p.stock)
+    }
+    pintar.current = () =>
+      [...document.querySelectorAll<HTMLElement>('#patio-raiz .agregador')].forEach(ajusta)
+
+    // El producto vuela a la bolsa.
+    const vuela = (desde: Element, s: string) => {
+      const b = document.querySelector<HTMLElement>('[data-bolsa]')
+      if (!b) return
+      b.classList.remove('salta')
+      const llega = () => {
+        void b.offsetWidth
+        b.classList.add('salta')
+      }
+      if (quieto || ficha.open) return llega()
+      const a = desde.getBoundingClientRect(),
+        z = b.getBoundingClientRect(),
+        im = new Image()
+      im.src = D.fotos[s]
+      im.alt = ''
+      im.style.cssText = `position:fixed;z-index:30;left:${a.x + a.width / 2}px;top:${a.y}px;height:7rem;max-width:none;pointer-events:none`
+      document.body.append(im)
+      const dx = z.x + z.width / 2 - a.x - a.width / 2,
+        dy = z.y + z.height / 2 - a.y
+      im.animate(
+        [
+          { transform: 'translate(-50%,-50%) scale(.7)' },
+          {
+            transform: `translate(calc(-50% + ${dx * 0.35}px),calc(-50% + ${Math.min(dy, -60) * 0.75 - 40}px)) scale(1) rotate(-14deg)`,
+            offset: 0.45,
+          },
+          {
+            transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.12) rotate(24deg)`,
+          },
+        ],
+        { duration: 720, easing: 'cubic-bezier(.45,.05,.4,1)' },
+      ).finished.finally(() => {
+        im.remove()
+        llega()
+      })
+    }
+    escucha(caja, 'click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-mas],[data-menos]')
+      if (!b) return
+      const ag = b.closest<HTMLElement>('.agregador')!,
+        s = ag.dataset.slug!
+      const p = por(s)
+      const n = cuantos(s) + ('mas' in b.dataset ? 1 : -1)
+      if (n > 0 && 'mas' in b.dataset) {
+        if (!p.disponible) return
+        cr.current.agregar({
+          id: p.id,
+          slug: s,
+          nombre: p.nombre,
+          precioCentavos: p.precioCentavos,
+          stock: p.stock,
+          foto: { chica: D.fotos[s] },
+        })
+        vuela(b, s)
+      } else cr.current.cambiar(p.id, n)
+      $('[data-voz]', caja).textContent =
+        n > 0 ? `${p.nombre}: ${n} en la bolsa` : `${p.nombre} salió de la bolsa`
+      requestAnimationFrame(() => {
+        if (b.closest('[hidden]') || b.hidden)
+          $<HTMLElement>(n > 0 ? '.contador [data-mas]' : '.boton', ag)?.focus()
+      })
+    })
+
+    // Letrero de cada patio
+    const pintaRotulo = (id: string) => {
+      const s = $(`#${id}`, caja),
+        p = por(actual[id]),
+        l = deLinea(id)
+      viste(s, p)
+      $('h2', s).textContent = p.nombre
+      $('.texto', s).textContent = p.descripcion
+      $('.precio', s).textContent = pesos(p.precio)
+      $('[data-lugar]', s).textContent = `${l.indexOf(p) + 1} de ${l.length}`
+      $('.agregador', s).dataset.slug = p.slug
+      ajusta($('.agregador', s))
+      const f = $('.fav', s)
+      if (f) pintaFav(f)
+      $$<HTMLElement>('.nicho', s).forEach((b) => {
+        const si = b.dataset.slug === p.slug
+        b.setAttribute('aria-pressed', String(si))
+        if (si) {
+          const t = b.parentElement!
+          t.scrollTo({
+            left: b.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2,
+            behavior: quieto ? 'instant' : 'smooth',
+          })
+        }
+      })
+    }
+    const elige = (p: P) => {
+      if (actual[p.linea] === p.slug) return
+      actual[p.linea] = p.slug
+      pintaRotulo(p.linea)
+      patio?.producto(indice(p.linea), p)
+    }
+    const vecino = (p: P, d: number) => {
+      const l = deLinea(p.linea)
+      return l[(l.indexOf(p) + d + l.length) % l.length]
+    }
+    lineas.forEach((l) => {
+      escucha($(`#${l.id}`, caja), 'click', (e) => {
+        const b = (e.target as Element).closest<HTMLElement>('button')
+        if (!b) return
+        const p = por(actual[l.id])
+        if (b.classList.contains('nicho')) elige(por(b.dataset.slug!))
+        if (b.dataset.ir) elige(vecino(p, Number(b.dataset.ir)))
+        if ('ficha' in b.dataset) abreFicha(p)
+      })
+    })
+
+    // Ficha: la cámara se acerca y el producto se puede girar.
+    const giro = $('.giro', ficha)
+    let fp: P | null = null,
+      regreso: boolean | null = null,
+      px = 0,
+      jala = false
+    const ICONO: Record<string, string> = {
+      'Cómo se usa': 'gota',
+      Contenido: 'frasco',
+      'Qué lleva': 'hoja',
+      'Qué cuidar': 'ojo',
+      Envío: 'envio',
+    }
+    function pintaFicha() {
+      const p = fp!,
+        l = deLinea(p.linea)
+      viste(ficha, p)
+      ficha.style.setProperty('--nombre', p.paleta === 'sol' ? '#5b2f00' : 'var(--fondo)')
+      $('h2', ficha).textContent = p.nombre
+      $('[data-desc]', ficha).textContent = p.descripcion
+      $('[data-precio]', ficha).textContent = pesos(p.precio)
+      $('[data-lugar]', ficha).textContent = `${l.indexOf(p) + 1} de ${l.length}`
+      $('.agregador', ficha).dataset.slug = p.slug
+      ajusta($('.agregador', ficha))
+      $<HTMLAnchorElement>('[data-enlace]', ficha).href = `/producto/${p.slug}`
+      const filas: [string, string][] = [
+        ['Cómo se usa', p.uso],
+        ['Contenido', p.contenido],
+        ['Qué lleva', p.ingredientes],
+        ['Qué cuidar', 'Por confirmar'],
+        ['Envío', 'Se calcula al pagar, según tu estado'],
+      ]
+      $('dl', ficha).replaceChildren(
+        ...filas.map(([a, b]) => {
+          const d = document.createElement('div')
+          d.innerHTML = `<dt><svg class="i" aria-hidden="true"><use href="#i-${ICONO[a]}"/></svg>${a}</dt><dd></dd>`
+          $('dd', d).textContent = b
+          if (b === 'Por confirmar') $('dd', d).className = 'falta'
+          return d
+        }),
+      )
+    }
+    function abreFicha(p: P) {
+      fp = p
+      const i = indice(p.linea),
+        lejos = Math.abs(lugar() - 1 - i) > 0.4 || todos.getBoundingClientRect().top <= 0
+      if (lejos) {
+        regreso = true
+        patio?.activar(true)
+        patio?.saltar(i + 1)
+        if (!patio) fotos.forEach((f, k) => f.classList.toggle('ve', k === i + 1))
+      }
+      elige(p)
+      pintaFicha()
+      ficha.showModal()
+      $('.panel', ficha).scrollTop = 0
+      patio?.ficha(true)
+      raiz.classList.add('cerca')
+    }
+    escucha(ficha, 'click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-ir]')
+      if (b) {
+        fp = vecino(fp!, Number(b.dataset.ir))
+        elige(fp)
+        pintaFicha()
+      }
+      if ((e.target as Element).closest('[data-cierra]')) ficha.close()
+    })
+    const fi = () => indice(fp!.linea)
+    escucha(ficha, 'close', () => {
+      raiz.classList.remove('cerca')
+      patio?.ficha(false)
+      patio?.soltar(fi())
+      if (regreso) {
+        regreso = null
+        patio?.saltar(lugar())
+      }
+      posicion()
+    })
+    escucha(giro, 'pointerdown', (e) => {
+      jala = true
+      px = e.clientX
+      giro.setPointerCapture(e.pointerId)
+      patio?.agarrar(fi())
+    })
+    escucha(giro, 'pointermove', (e) => {
+      if (jala) {
+        patio?.girar(fi(), (e.clientX - px) * 0.011)
+        px = e.clientX
+      }
+    })
+    const suelta = () => {
+      if (jala) {
+        jala = false
+        patio?.soltar(fi())
+      }
+    }
+    escucha(giro, 'pointerup', suelta)
+    escucha(giro, 'pointercancel', suelta)
+    escucha(giro, 'keydown', (e) => {
+      const d = ({ ArrowLeft: -0.5, ArrowRight: 0.5 } as Record<string, number>)[e.key]
+      if (d) {
+        e.preventDefault()
+        patio?.agarrar(fi())
+        patio?.girar(fi(), d)
+      }
+    })
+    escucha(giro, 'blur', () => {
+      if (fp) patio?.soltar(fi())
+    })
+
+    // Catálogo: busca sin acentos y filtra por línea.
+    const liso = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    const campo = $<HTMLInputElement>('.busca input', caja)
+    let linea = ''
+    const textos = new Map(
+      prods.map((p) => [p.slug, liso(`${p.nombre} ${p.corto} ${p.lineaNombre} ${p.descripcion}`)]),
+    )
+    const filtra = () => {
+      const q = liso(campo.value.trim()).split(/\s+/).filter(Boolean)
+      let n = 0
+      $$<HTMLElement>('.pieza').forEach((m) => {
+        const si =
+          (!linea || m.dataset.linea === linea) &&
+          q.every((w) => textos.get(m.dataset.slug!)?.includes(w))
+        m.hidden = !si
+        n += +si
+      })
+      $$<HTMLElement>('.estante').forEach((e) => (e.hidden = !$('.pieza:not([hidden])', e)))
+      $$('.filtros button').forEach((x) =>
+        x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.f === linea)),
+      )
+      $('.cuantos', caja).textContent = n === 1 ? '1 producto' : n + ' productos'
+      const nada = $('.nada', caja)
+      if (!n && nada.hidden && !quieto) {
+        const l = $('.busca', caja)
+        l.classList.remove('tiembla')
+        void l.offsetWidth
+        l.classList.add('tiembla')
+      }
+      nada.hidden = n > 0
+    }
+    escucha($('.filtros', caja), 'click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('button')
+      if (b) {
+        linea = b.dataset.f ?? ''
+        filtra()
+      }
+    })
+    escucha(campo, 'input', filtra)
+    escucha($('[data-limpia]', caja), 'click', () => {
+      linea = ''
+      campo.value = ''
+      filtra()
+      campo.focus()
+    })
+    filtra()
+    escucha($('.piezas', caja), 'click', (e) => {
+      const v = (e.target as Element).closest('.vitrina')
+      if (v) abreFicha(por((v.closest('.pieza') as HTMLElement).dataset.slug!))
+    })
+
+    // Guardar: el corazón revienta (dis-140). Se recuerda en el equipo.
+    const LLAVEF = 'sumar-guardados'
+    let guardados = new Set<string>()
+    try {
+      guardados = new Set(
+        (JSON.parse(localStorage.getItem(LLAVEF) || '[]') as string[]).filter(
+          (s) => D.productos[s],
+        ),
+      )
+    } catch {}
+    function pintaFav(b: HTMLElement) {
+      const s = b.dataset.fav || actual[b.closest('.paso')?.id ?? ''],
+        si = guardados.has(s)
+      b.setAttribute('aria-pressed', String(si))
+      b.setAttribute(
+        'aria-label',
+        (si ? 'Quitar de guardados ' : 'Guardar ') + (D.productos[s]?.nombre ?? ''),
+      )
+    }
+    const pintaFavs = () => $$('.fav').forEach(pintaFav)
+    escucha(
+      caja,
+      'click',
+      (e) => {
+        const b = (e.target as Element).closest<HTMLElement>('.fav')
+        if (!b) return
+        e.stopPropagation()
+        const s = b.dataset.fav || actual[b.closest('.paso')!.id],
+          si = !guardados.has(s)
+        if (si) guardados.add(s)
+        else guardados.delete(s)
+        try {
+          localStorage.setItem(LLAVEF, JSON.stringify([...guardados]))
+        } catch {}
+        pintaFavs()
+        $('[data-voz]', caja).textContent =
+          `${por(s).nombre} ${si ? 'guardado' : 'quitado de guardados'}`
+        if (!si || quieto) return
+        b.classList.remove('revienta')
+        void b.offsetWidth
+        b.classList.add('revienta')
+        for (let k = 0; k < 8; k++) {
+          const c = document.createElement('i'),
+            a = (k / 8) * 6.283
+          c.className = 'chispa'
+          b.append(c)
+          c.animate(
+            [
+              { transform: 'translate(0,0) scale(1)', opacity: 1 },
+              {
+                transform: `translate(${Math.cos(a) * 26}px,${Math.sin(a) * 26}px) scale(.2)`,
+                opacity: 0,
+              },
+            ],
+            { duration: 480, easing: 'cubic-bezier(.2,.8,.3,1)' },
+          ).finished.then(() => c.remove())
+        }
+      },
+      true,
+    )
+    lineas.forEach((l) => pintaRotulo(l.id))
+    pintaFavs()
+
+    // Tema: la escena 3D cambia los muros y la luz; los productos no.
+    enDoc('tema', () => patio?.tema(raiz.classList.contains('oscuro')))
+
+    // Fondos animados: se pausan fuera de la vista o con la pestaña oculta.
+    // Una sola vez por página (en desarrollo React monta dos veces el mismo HTML).
+    if (!caja.dataset.fondos) {
+      caja.dataset.fondos = '1'
+      topografia($('.azulejos .relieve', caja), $('.azulejos', caja))
+      $$('.frascos').forEach(semitono)
+    }
+    const vistos = new Set<Element>()
+    const zonas = [...document.querySelectorAll('.azulejos,.pie-pagina')]
+    const pausa = () =>
+      zonas.forEach((x) => x.classList.toggle('quieto', document.hidden || !vistos.has(x)))
+    const mira = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? vistos.add(e.target) : vistos.delete(e.target)))
+      pausa()
+    })
+    zonas.forEach((x) => mira.observe(x))
+    limpiar.push(() => mira.disconnect())
+    enDoc('visibilitychange', pausa)
+
+    // Si se llega con #patio en la dirección, se entra directo.
+    const inicial = indice(location.hash.slice(1))
+    if (inicial >= 0)
+      requestAnimationFrame(() =>
+        scrollTo({ top: (inicial + 1.18) * pasos[0].offsetHeight, behavior: 'instant' }),
+      )
+    else if (location.hash === '#todos') requestAnimationFrame(() => todos.scrollIntoView())
+
+    // 3D: si el equipo no puede, se quedan las imágenes del mismo patio.
+    ;(async () => {
+      const logo = new Image()
+      logo.src = '/img/patio/logo.webp'
+      await Promise.all([
+        logo.decode(),
+        document.fonts.load('900 100px "Sansita Swashed"', 'Sumar'),
+        document.fonts.load('900 100px Archivo', 'Sumar'),
+        document.fonts.load('500 20px Archivo', 'Sumar'),
+      ]).catch(() => {})
+      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)))
+      if (!vivo) return
+      try {
+        if (!document.createElement('canvas').getContext('webgl2')) return
+        patio = crearPatio({
+          lienzo: $('.escena canvas', caja),
+          lineas,
+          productos: prods,
+          logo,
+          movil,
+          quieto,
+          oscuro: D.oscuro,
+          noche: raiz.classList.contains('oscuro'),
+        })
+        if (lugar() > 0.2) patio!.saltar(lugar())
+        await patio!.listo
+        if (!vivo) return
+        posicion()
+        requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.add('con3d')))
+      } catch (e) {
+        patio = null
+        console.warn('Sin 3D:', (e as Error).message)
+      }
+    })()
+
+    return () => {
+      vivo = false
+      patio?.destruir()
+      patio = null
+      limpiar.forEach((f) => f())
+      raiz.classList.remove('con3d', 'cerca')
+      if (ficha.open) ficha.close()
+    }
+  }, [datos])
+
+  // Cada cambio del carrito (aquí, en la bolsa o en otra pestaña) se refleja en los agregadores.
+  useEffect(() => {
+    pintar.current()
+  }, [carrito.lineas])
+
+  return (
+    <div id="patio-raiz" ref={raizRef}>
+      {children}
+    </div>
+  )
+}

@@ -1,12 +1,14 @@
 import Link from 'next/link'
-import { Lamina } from '@/tienda/componentes/Lamina'
+import { vars } from '@/patio/vestir'
 
 export const metadata = { title: 'Página no encontrada', robots: { index: false } }
 
 export default function NoEncontrado() {
   return (
     <section className="contenedor no-encontrado">
-      <Lamina tipo="flor" className="flor-404" />
+      <span className="arco flor-404" style={vars('lila')}>
+        <img src="/img/patio/aromazen-lavanda-cbd.webp" alt="" />
+      </span>
       <p className="antetitulo">Error 404</p>
       <h1>
         Esta página aún no <em>brota</em>

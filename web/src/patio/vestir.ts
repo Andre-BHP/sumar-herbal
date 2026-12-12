@@ -1,0 +1,42 @@
+/** Colores y retratos de la muestra D, para cualquier componente (servidor o cliente). */
+import type { CSSProperties } from 'react'
+import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
+import OSC from './oscuro.json'
+import TAM from './tamanos.json'
+
+const PAL = PALETAS as Record<string, Record<string, string>>
+const OPAL = OSC.paletas as Record<string, Record<string, string>>
+
+export interface LineaPatio {
+  id: string
+  nombre: string
+  corto?: string
+  paleta: string
+  lema: string
+  inicial: string
+}
+export const LINEAS_PATIO = LINEAS as unknown as LineaPatio[]
+
+/** Variables de color de una paleta, con su contrario para el tema oscuro (--o-*). */
+export function vars(pal: string): CSSProperties {
+  const v: Record<string, string> = {}
+  for (const [k, x] of Object.entries(PAL[pal] ?? PAL.rojo)) v['--' + k] = x
+  for (const [k, x] of Object.entries(OPAL[pal] ?? OPAL.rojo)) v['--o-' + k] = x
+  return v as CSSProperties
+}
+
+const porNombre = new Map(LINEAS_PATIO.map((l) => [l.nombre, l]))
+const porSlug = new Map(
+  (PRODUCTOS as { slug: string; paleta: string }[]).map((p) => [p.slug, p.paleta]),
+)
+
+/** Paleta del producto: la suya si tiene envase en el patio; si no, la de su línea. */
+export const paletaDe = (slug: string, linea: string) =>
+  porSlug.get(slug) ?? porNombre.get(linea)?.paleta ?? 'rojo'
+export const lineaPatio = (linea: string) => porNombre.get(linea)
+
+/** Retrato 3D del producto (fondo transparente) si existe. */
+export function retrato(slug: string): { src: string; w: number; h: number } | null {
+  const t = (TAM as Record<string, number[]>)[slug]
+  return t ? { src: `/img/patio/${slug}.webp`, w: t[0], h: t[1] } : null
+}

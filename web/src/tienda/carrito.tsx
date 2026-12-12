@@ -16,13 +16,16 @@ export interface LineaCarrito {
 const CLAVE = 'sumar.carrito.v2'
 const MAX = 20
 
+/** Lo mínimo para agregar: sirve tanto la vista del catálogo como los datos del patio. */
+export type Agregable = Pick<ProductoVista, 'id' | 'slug' | 'nombre' | 'precioCentavos' | 'stock'> & { foto?: { chica: string } | null }
+
 interface Ctx {
   lineas: LineaCarrito[]
   piezas: number
   subtotal: number
   abierto: boolean
   abrir: (v: boolean) => void
-  agregar: (p: ProductoVista, cantidad?: number) => void
+  agregar: (p: Agregable, cantidad?: number) => void
   cambiar: (id: number, cantidad: number) => void
   quitar: (id: number) => void
   vaciar: () => void
@@ -55,7 +58,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
     }
   }, [lineas, listo])
 
-  const agregar = useCallback((p: ProductoVista, cantidad = 1) => {
+  const agregar = useCallback((p: Agregable, cantidad = 1) => {
     const limite = Math.min(MAX, p.stock)
     setLineas((ls) => {
       const i = ls.findIndex((l) => l.productoId === p.id)

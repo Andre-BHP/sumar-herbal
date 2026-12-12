@@ -1,0 +1,5 @@
+
+/* Agregado para la tienda real (scripts/patio-extra.css). */
+.enlace-ficha{display:inline-block;padding:.5rem 0;font-weight:600;color:var(--nombre,var(--fondo))}
+.boton[disabled]{opacity:.6;cursor:not-allowed;transform:none}
+.agotado{font-weight:600;color:var(--tinta2)}

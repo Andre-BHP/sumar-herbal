@@ -1,8 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { listarProductos } from '@/servicios/catalogo'
-import { FotoProducto } from '@/tienda/componentes/FotoProducto'
-import { Lamina } from '@/tienda/componentes/Lamina'
+import { retrato, vars } from '@/patio/vestir'
 import { INSTAGRAM, NEGOCIO, whatsapp } from '@/tienda/datos'
 import s from './nosotros.module.css'
 
@@ -14,7 +12,7 @@ export const metadata: Metadata = {
 }
 
 export default async function Nosotros() {
-  const foto = (await listarProductos()).find((p) => p.slug === 'revitalizador-13-1')?.foto ?? null
+  const r = retrato('revitalizador-13-1')
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(NEGOCIO).replace(/</g, '\\u003c') }} />
@@ -33,9 +31,13 @@ export default async function Nosotros() {
             Ver catálogo
           </Link>
         </div>
-        <div className={s.escena}>
-          <Lamina tipo="flor" className={s.lamina} />
-          <FotoProducto foto={foto} alt="Frasco de Revitalizador 13+1" sizes="(min-width: 900px) 360px, 70vw" estilo={{ position: 'relative', maxWidth: 340, marginInline: 'auto' }} />
+        <div className={`vitrina ${s.escena}`} style={vars('naranja')}>
+          {r && (
+            <>
+              <img className="sombra" src={r.src} alt="" width={r.w} height={r.h} />
+              <img src={r.src} alt="Frasco de Revitalizador 13+1" width={r.w} height={r.h} />
+            </>
+          )}
         </div>
       </section>
       <section className={`contenedor ${s.donde}`} id="donde" aria-labelledby="t-donde">

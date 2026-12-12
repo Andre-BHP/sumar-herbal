@@ -19,13 +19,14 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 - [x] **S1b** Next.js 16.4.6 con Payload 3.94.0 en `web/`: colecciones, SQL atómico, rutas `/api/tienda/*`, PayPal, Stripe, Resend y pruebas.
 - [x] **Backend completo y panel** (2026-12-12, `PLAN_BACKEND.md`): siete estados con historial, cupones, envío por zona, cuentas con direcciones, presentaciones, roles admin/ventas/almacén con bitácora, tablero, comprobante y etiqueta imprimibles, Excel, límite de peticiones y tema del panel claro y oscuro. Guía en `DESPLIEGUE.md`.
+- [x] **Diseño «El patio» en la tienda real** (2026-12-12): la muestra D (escena 3D con three.js, cinco patios con nichos, «Todos al sol», ficha que gira, bolsa, tema claro y oscuro con la gota de tintura) ahora es la portada de `web/`, con productos, precios y existencias de la base y el carrito real. Catálogo, ficha, pago, cuenta, rastreo, nosotros, legales y 404 usan la misma piel. `scripts/patio.py` copia los módulos de `muestras/_fuente/patio/` y convierte retratos, fotos y fuentes.
 - `backend/` y `frontend/` pasaron a `legado/` sin borrarse. Las fases S1 a S6 de abajo describen el legado.
 - Payload 3.94 exige Node 24.22.3 o más; en esta máquina se usa el Node portable de `%USERPROFILE%\.node\24.22.3`.
 - La base local ahora se llama `tienda` y se crea en UTF-8. La vieja `sumar` (WIN1252, estados anteriores) quedó intacta en el mismo clúster.
 
 ## Última subida
 
-Backend completo y panel, 2026-12-12.
+Diseño «El patio» en la tienda real, 2026-12-12.
 
 ## Qué sigue
 
@@ -68,6 +69,14 @@ S7: despliegue a Railway cuando André lo ordene. Guía en `DESPLIEGUE.md` (la d
 | S6 aviso de privacidad | [ver](capturas/s6/legal-privacidad-360.png) | [ver](capturas/s6/legal-privacidad-1440.png) |
 | S6 404 | [ver](capturas/s6/no-existe-360.png) | [ver](capturas/s6/no-existe-1440.png) |
 | S4 producto | [ver](capturas/s4/producto-microdosis-relax-360.png) | [ver](capturas/s4/producto-microdosis-relax-1440.png) |
+| Patio, portada claro | [ver](capturas/patio/portada-claro-360.png) | [ver](capturas/patio/portada-claro-1440.png) |
+| Patio, portada oscuro | [ver](capturas/patio/portada-oscuro-360.png) | [ver](capturas/patio/portada-oscuro-1440.png) |
+| Patio, microdosis | [ver](capturas/patio/patio-microdosis-claro-360.png) | [ver](capturas/patio/patio-microdosis-claro-1440.png) |
+| Patio, aromaterapia oscuro | [ver](capturas/patio/patio-aromaterapia-oscuro-360.png) | [ver](capturas/patio/patio-aromaterapia-oscuro-1440.png) |
+| Patio, todos al sol | [ver](capturas/patio/todos-al-sol-claro-360.png) | [ver](capturas/patio/todos-al-sol-claro-1440.png) |
+| Patio, catálogo completo | [ver](capturas/patio/catalogo-claro-360.png) | [ver](capturas/patio/catalogo-claro-1440.png) |
+| Patio, ficha de producto | [ver](capturas/patio/producto-claro-360.png) | [ver](capturas/patio/producto-claro-1440.png) |
+| Patio, pago oscuro | [ver](capturas/patio/checkout-oscuro-360.png) | [ver](capturas/patio/checkout-oscuro-1440.png) |
 | Backend, checkout con cupón | [ver](capturas/backend/01-checkout-cupon-360.png) | [ver](capturas/backend/01-checkout-cupon-1440.png) |
 | Backend, pago con tarjeta o PayPal | [ver](capturas/backend/02-checkout-pago-360.png) | [ver](capturas/backend/02-checkout-pago-1440.png) |
 | Backend, pedido pagado | [ver](capturas/backend/03-pedido-pagado-360.png) | [ver](capturas/backend/03-pedido-pagado-1440.png) |
@@ -84,6 +93,7 @@ S7: despliegue a Railway cuando André lo ordene. Guía en `DESPLIEGUE.md` (la d
 
 - 47 unitarias (totales, cupones, zonas, estados, permisos, límite de peticiones, Excel) y 22 de integración sobre PostgreSQL real (canje atómico de cupones, existencias, roles, bitácora, webhooks, tablero y Excel).
 - 40 de recorrido con Playwright a 1440 y 360 px: invitado con cupón y tarjeta (Stripe simulado), cliente con cuenta y PayPal simulado, panel con almacén, ventas y administración, axe en el tablero y el comprobante, sin desborde horizontal.
+- Con el diseño «El patio» (2026-12-12): las mismas 40 en verde, axe sin violaciones en las nueve páginas de la tienda y 28 capturas (claro y oscuro, 360 y 1440) sin desborde horizontal, con la escena 3D encendida. `tests/e2e/capturar-patio.mjs` las repite.
 
 ## Calidad (S6, local)
 

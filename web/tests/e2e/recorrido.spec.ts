@@ -16,7 +16,7 @@ test('comprar como invitado, pagar y rastrear', async ({ page }) => {
   const tarjeta = page.locator('article', { hasText: 'Microdosis Relax' })
   await expect(tarjeta).toBeVisible()
   await tarjeta.getByRole('button', { name: /Agregar Microdosis Relax/ }).click()
-  await page.getByRole('button', { name: /Abrir bolsa, 1 productos/ }).click()
+  await page.getByRole('button', { name: /Abrir bolsa, 1 producto\b/ }).click()
   await expect(page.getByRole('dialog')).toContainText('Microdosis Relax')
   await page.getByRole('button', { name: 'Continuar al pago' }).click()
 

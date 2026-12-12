@@ -1,39 +1,51 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { ICONOS } from '@/patio/cuerpo'
 import { CarritoProvider } from '@/tienda/carrito'
 import { CajonCarrito } from '@/tienda/componentes/CajonCarrito'
 import { Encabezado } from '@/tienda/componentes/Encabezado'
 import { Pie } from '@/tienda/componentes/Pie'
+import { TemaProvider } from '@/tienda/componentes/Tema'
 import { SITIO } from '@/tienda/datos'
+import '@/patio/patio.css'
 import './globales.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
-  title: { default: 'Sumar Herbal | Productos naturistas en Zapopan', template: '%s | Sumar Herbal' },
-  description: 'Microdosis, tinturas, CBD, aromaterapia y cuidado personal hechos en Zapopan, Jalisco. Envíos a todo México.',
+  title: { default: 'Sumar Herbal | Herbolaria de Zapopan', template: '%s | Sumar Herbal' },
+  description: 'Herbolaria de Zapopan en cinco patios: microdosis, tinturas, cuidado personal, CBD y aromaterapia. Envíos a todo México.',
   openGraph: { locale: 'es_MX', siteName: 'Sumar Herbal', type: 'website', images: ['/img/marca/icono-512.png'] },
-  icons: { apple: '/img/marca/icono-192.png' },
+  icons: { icon: '/img/patio/logo.webp', apple: '/img/marca/icono-192.png' },
 }
 
-export const viewport: Viewport = { themeColor: '#faf7ff', width: 'device-width', initialScale: 1, viewportFit: 'cover' }
+export const viewport: Viewport = { themeColor: '#fff5ea', width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' }
+
+// Antes de pintar: tema guardado o el del equipo, sin parpadeo.
+const ANTES = `try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}`
 
 export default function Raiz({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-MX">
+    <html lang="es-MX" suppressHydrationWarning>
       <head>
-        <link rel="preload" href="/fuentes/inter-tight.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fuentes/fraunces.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <script dangerouslySetInnerHTML={{ __html: ANTES }} />
+        <link rel="preload" href="/fuentes/archivo-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fuentes/young-serif-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
-        <CarritoProvider>
-          <a className="saltar" href="#contenido">Saltar al contenido</a>
-          <div className="marco">
+        <div dangerouslySetInnerHTML={{ __html: ICONOS }} />
+        <TemaProvider>
+          <CarritoProvider>
+            <a className="salto" href="#contenido">
+              Saltar al contenido
+            </a>
             <Encabezado />
-            <main id="contenido" tabIndex={-1}>{children}</main>
+            <main id="contenido" tabIndex={-1}>
+              {children}
+            </main>
             <Pie />
-          </div>
-          <CajonCarrito />
-        </CarritoProvider>
+            <CajonCarrito />
+          </CarritoProvider>
+        </TemaProvider>
       </body>
     </html>
   )

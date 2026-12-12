@@ -1,54 +1,55 @@
 'use client'
+/** Barra de la muestra D: tres piezas de vidrio (marca, patios y bolsa) más el gotero del tema. */
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { LINEAS_PATIO, vars } from '@/patio/vestir'
 import { useCarrito } from '../carrito'
-import s from './Encabezado.module.css'
-
-const ENLACES = [
-  { href: '/catalogo', texto: 'Catálogo' },
-  { href: '/nosotros', texto: 'Nosotros' },
-  { href: '/rastrear', texto: 'Rastrear pedido' },
-  { href: '/cuenta', texto: 'Mi cuenta' },
-]
+import { BotonTema } from './Tema'
 
 export function Encabezado() {
   const carrito = useCarrito()
   const ruta = usePathname()
-  const [menu, setMenu] = useState(false)
-  useEffect(() => setMenu(false), [ruta])
+  const n = carrito.piezas
   return (
-    <header className={s.barra}>
-      <div className={`contenedor ${s.fila}`}>
-        <Link href="/" className={s.marca} aria-label="Sumar Herbal, inicio">
-          <img src="/img/marca/logo-96.webp" alt="" width={40} height={40} />
-          <span>
-            Sumar <em>Herbal</em>
-          </span>
+    <header className="barra">
+      <Link className="marca" href="/" aria-label="Sumar Herbal, ir al inicio">
+        <img src="/img/patio/logo.webp" alt="" width={40} height={40} />
+        <span>Sumar Herbal</span>
+      </Link>
+      <nav className="ruta" aria-label="Patios">
+        {LINEAS_PATIO.map((l) => (
+          <Link key={l.id} href={`/#${l.id}`} style={vars(l.paleta)} data-patio={l.id}>
+            <span>{l.corto ?? l.nombre}</span>
+          </Link>
+        ))}
+      </nav>
+      <div className="enlaces">
+        <Link href="/catalogo" aria-current={ruta.startsWith('/catalogo') ? 'page' : undefined}>
+          <svg className="i" aria-hidden="true">
+            <use href="#i-busca" />
+          </svg>
+          Productos
         </Link>
-        <nav className={`${s.nav} ${menu ? s.abierta : ''}`} id="menu-principal" aria-label="Principal">
-          {ENLACES.map((e) => (
-            <Link key={e.href} href={e.href} className={ruta.startsWith(e.href) ? s.activo : undefined} aria-current={ruta.startsWith(e.href) ? 'page' : undefined}>
-              {e.texto}
-            </Link>
-          ))}
-        </nav>
-        <div className={s.acciones}>
-          <button type="button" className={s.icono} data-bolsa onClick={() => carrito.abrir(true)} aria-label={`Abrir bolsa, ${carrito.piezas} productos`}>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />
-              <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
-            </svg>
-            <span className={`${s.cuenta} ${carrito.piezas ? '' : s.vacia}`}>{carrito.piezas}</span>
-          </button>
-          <button type="button" className={`${s.icono} ${s.hamburguesa}`} onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="menu-principal">
-            <span className="solo-lectores">Menú</span>
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-              {menu ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 8h16M4 16h16" />}
-            </svg>
-          </button>
-        </div>
+        <Link href="/rastrear" aria-current={ruta.startsWith('/rastrear') ? 'page' : undefined}>
+          Rastrear
+        </Link>
+        <Link href="/cuenta" aria-current={ruta.startsWith('/cuenta') ? 'page' : undefined}>
+          Mi cuenta
+        </Link>
       </div>
+      <BotonTema />
+      <button
+        type="button"
+        className="boton abre"
+        data-bolsa
+        onClick={() => carrito.abrir(true)}
+        aria-label={`Abrir bolsa, ${n} ${n === 1 ? 'producto' : 'productos'}`}
+      >
+        <svg className="i" aria-hidden="true">
+          <use href="#i-bolsa" />
+        </svg>
+        <span>Bolsa</span> <b>{n}</b>
+      </button>
     </header>
   )
 }
