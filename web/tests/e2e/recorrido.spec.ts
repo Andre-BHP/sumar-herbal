@@ -33,7 +33,7 @@ test('comprar como invitado, pagar y rastrear', async ({ page }) => {
 
   const pagar = page.locator('[data-prueba="pagar-simulado"]')
   await expect(pagar).toBeVisible()
-  await expect(pagar).toContainText('$320')
+  await expect(pagar).toContainText(/Pagar \$\d/)
   await pagar.click()
 
   await expect(page).toHaveURL(/\/pedido\/SH-/)

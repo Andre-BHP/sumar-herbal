@@ -103,6 +103,7 @@ export function cotizar(lineas: LineaSolicitada[], productos: ProductoVenta[], e
     totalCentavos: total,
     cupon: c ? { id: c.id, codigo: c.codigo, tipo: c.tipo } : null,
     zona: zonaPara(envio, op.estado)?.nombre ?? null,
+    gratisDesdeCentavos: zonaPara(envio, op.estado)?.gratisDesdeCentavos ?? envio.gratisDesdeCentavos,
   }
 }
 

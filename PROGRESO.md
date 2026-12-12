@@ -1,6 +1,6 @@
 # Progreso de Sumar Herbal 2.0
 
-Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/sumar-herbal` (privado).
+Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/sumar-herbal` (público desde 2026-12-11; Pages solo publica la muestra de diseño).
 
 ## Fases
 
@@ -17,17 +17,19 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Cambio de stack (2026-11-18, ADR 0002)
 
-- [ ] **S1b** Next.js 16.4.6 con Payload 3.94.0 en `web/` (en curso). Hecho: plantilla oficial, núcleo de comercio portado a TypeScript en `web/src/comercio/` (reglas, casos de uso, puertos y almacén en memoria). Falta: pruebas Vitest portadas de S1, colecciones de Payload, adaptador con SQL atómico, rutas `/api/tienda/*`, PayPal, Stripe y Resend.
+- [x] **S1b** Next.js 16.4.6 con Payload 3.94.0 en `web/`: colecciones, SQL atómico, rutas `/api/tienda/*`, PayPal, Stripe, Resend y pruebas.
+- [x] **Backend completo y panel** (2026-12-12, `PLAN_BACKEND.md`): siete estados con historial, cupones, envío por zona, cuentas con direcciones, presentaciones, roles admin/ventas/almacén con bitácora, tablero, comprobante y etiqueta imprimibles, Excel, límite de peticiones y tema del panel claro y oscuro. Guía en `DESPLIEGUE.md`.
 - `backend/` y `frontend/` pasaron a `legado/` sin borrarse. Las fases S1 a S6 de abajo describen el legado.
-- Payload 3.94 exige Node 24.22.3 o más; en esta máquina hay 24.19.0.
+- Payload 3.94 exige Node 24.22.3 o más; en esta máquina se usa el Node portable de `%USERPROFILE%\.node\24.22.3`.
+- La base local ahora se llama `tienda` y se crea en UTF-8. La vieja `sumar` (WIN1252, estados anteriores) quedó intacta en el mismo clúster.
 
 ## Última subida
 
-S1b (avance), 2026-11-18.
+Backend completo y panel, 2026-12-12.
 
 ## Qué sigue
 
-S7: despliegue (Railway, Cloudflare Pages, dominio). Guía paso a paso en `docs/despliegue.md`. Bloqueado por cuentas y credenciales (ver abajo).
+S7: despliegue a Railway cuando André lo ordene. Guía en `DESPLIEGUE.md` (la de `docs/despliegue.md` es del legado). Bloqueado por cuentas y credenciales (ver abajo).
 
 ## Bloqueos y pendientes de André
 
@@ -40,7 +42,9 @@ S7: despliegue (Railway, Cloudflare Pages, dominio). Guía paso a paso en `docs/
    - Al abrir ambas cuentas, declara que vendes productos con CBD y pide confirmación por escrito (ver `docs/adr/0001-google-pay-con-stripe.md`).
 5. **Para S7:** cuentas de Railway y Cloudflare, el dominio (por ejemplo `sumarherbal.mx`, a nombre de tu mamá) y un correo para enviar avisos (SMTP).
 6. **Textos a confirmar:** la historia en `/nosotros` (redacté un borrador; confirma que es cierto), el aviso de privacidad, términos y envíos (borradores; conviene que los revise alguien con conocimiento legal) y los tiempos de entrega (puse 1 a 2 días de preparación y 2 a 5 de entrega).
-4. **Envíos:** costo y envío gratis desde qué monto. Por ahora: $120 fijo, sin envío gratis (se cambia en la administración).
+4. **Envíos:** costo general, zonas (por ejemplo, zona metropolitana de Guadalajara) y envío gratis desde qué monto. Se configuran en el panel, sección Envío.
+7. **Nombres que aluden a enfermedades:** Microdosis Hipertensión, Diabetes, Gastritis y Artritis. No los cambié (no hubo orden); conviene renombrarlos por el objetivo de bienestar antes de abrir la tienda.
+8. **Correo de la tienda y dominio** para Resend (`CORREO_REMITENTE` y `CORREO_TIENDA`).
 
 ## Decisiones
 
@@ -64,6 +68,22 @@ S7: despliegue (Railway, Cloudflare Pages, dominio). Guía paso a paso en `docs/
 | S6 aviso de privacidad | [ver](capturas/s6/legal-privacidad-360.png) | [ver](capturas/s6/legal-privacidad-1440.png) |
 | S6 404 | [ver](capturas/s6/no-existe-360.png) | [ver](capturas/s6/no-existe-1440.png) |
 | S4 producto | [ver](capturas/s4/producto-microdosis-relax-360.png) | [ver](capturas/s4/producto-microdosis-relax-1440.png) |
+| Backend, checkout con cupón | [ver](capturas/backend/01-checkout-cupon-360.png) | [ver](capturas/backend/01-checkout-cupon-1440.png) |
+| Backend, pago con tarjeta o PayPal | [ver](capturas/backend/02-checkout-pago-360.png) | [ver](capturas/backend/02-checkout-pago-1440.png) |
+| Backend, pedido pagado | [ver](capturas/backend/03-pedido-pagado-360.png) | [ver](capturas/backend/03-pedido-pagado-1440.png) |
+| Backend, cuenta con pedidos y direcciones | [ver](capturas/backend/04-cuenta-pedidos-direcciones-360.png) | [ver](capturas/backend/04-cuenta-pedidos-direcciones-1440.png) |
+| Panel, tablero (almacén) | [ver](capturas/backend/05-panel-tablero-almacen-360.png) | [ver](capturas/backend/05-panel-tablero-almacen-1440.png) |
+| Panel, pedido enviado | [ver](capturas/backend/06-panel-pedido-enviado-360.png) | [ver](capturas/backend/06-panel-pedido-enviado-1440.png) |
+| Panel, comprobante | [ver](capturas/backend/07-comprobante-360.png) | [ver](capturas/backend/07-comprobante-1440.png) |
+| Panel, etiqueta de envío | [ver](capturas/backend/08-etiqueta-envio-360.png) | [ver](capturas/backend/08-etiqueta-envio-1440.png) |
+| Panel, bitácora | [ver](capturas/backend/09-panel-bitacora-360.png) | [ver](capturas/backend/09-panel-bitacora-1440.png) |
+| Panel, tablero oscuro | [ver](capturas/backend/10-panel-tablero-oscuro-360.png) | [ver](capturas/backend/10-panel-tablero-oscuro-1440.png) |
+| Backend, rastreo de pedido enviado | [ver](capturas/backend/11-rastrear-enviado-360.png) | [ver](capturas/backend/11-rastrear-enviado-1440.png) |
+
+## Pruebas del backend (2026-12-12)
+
+- 47 unitarias (totales, cupones, zonas, estados, permisos, límite de peticiones, Excel) y 22 de integración sobre PostgreSQL real (canje atómico de cupones, existencias, roles, bitácora, webhooks, tablero y Excel).
+- 40 de recorrido con Playwright a 1440 y 360 px: invitado con cupón y tarjeta (Stripe simulado), cliente con cuenta y PayPal simulado, panel con almacén, ventas y administración, axe en el tablero y el comprobante, sin desborde horizontal.
 
 ## Calidad (S6, local)
 

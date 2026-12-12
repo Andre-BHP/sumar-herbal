@@ -73,6 +73,8 @@ export interface Cotizacion {
   totalCentavos: number
   cupon: { id: number; codigo: string; tipo: TipoCupon } | null
   zona: string | null
+  /** Desde qué subtotal (ya con descuento) el envío sale gratis en esta zona; null si nunca. */
+  gratisDesdeCentavos: number | null
 }
 
 export interface DatosCliente {

@@ -142,7 +142,8 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
   const stripePromesa = useMemo<Promise<Stripe | null> | null>(() => (pagos?.stripeLlavePublicable ? loadStripe(pagos.stripeLlavePublicable, { locale: 'es-419' }) : null), [pagos])
 
   const minutos = pedido?.apartadoHasta ? Math.min(15, Math.max(0, Math.ceil((new Date(pedido.apartadoHasta).getTime() - ahora) / 60000))) : 15
-  const falta = gratisDesde != null && cotizacion && cotizacion.envioCentavos > 0 ? gratisDesde - cotizacion.subtotalCentavos : null
+  const desde = cotizacion ? cotizacion.gratisDesdeCentavos : gratisDesde
+  const falta = desde != null && cotizacion && cotizacion.envioCentavos > 0 ? desde - (cotizacion.subtotalCentavos - cotizacion.descuentoCentavos) : null
 
   const enfocarError = () => setTimeout(() => document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(), 0)
 
@@ -170,7 +171,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
       const p = await api.crearPedido({ lineas: carrito.paraApi(), cliente: { nombre: datos.nombre, email: datos.email, telefono: datos.telefono }, envio: envio as never, cupon: cupon ?? undefined })
       recordarPedido(p.folio, datos.email.trim().toLowerCase())
       setPedido(p)
-      setCotizacion({ lineas: [], subtotalCentavos: p.subtotalCentavos, descuentoCentavos: p.descuentoCentavos, envioCentavos: p.envioCentavos, totalCentavos: p.totalCentavos, cupon: null, zona: null })
+      setCotizacion({ lineas: [], subtotalCentavos: p.subtotalCentavos, descuentoCentavos: p.descuentoCentavos, envioCentavos: p.envioCentavos, totalCentavos: p.totalCentavos, cupon: null, zona: null, gratisDesdeCentavos: null })
       if (usuario && guardar) {
         const nueva = { ...envio, alias: `Dirección ${guardadas.length + 1}`, predeterminada: guardadas.length === 0 }
         api.guardarDirecciones(usuario.id, [...guardadas, nueva as DireccionGuardada]).catch(() => {})

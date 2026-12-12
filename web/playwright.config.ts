@@ -11,7 +11,9 @@ export default defineConfig({
   timeout: 60_000,
   workers: 1,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:3000', channel: 'msedge', locale: 'es-MX', trace: 'retain-on-failure' },
+  // Payload solo acepta la cookie de sesión con Origin propio (CSRF); el navegador lo manda solo,
+  // el cliente de API de Playwright no.
+  use: { baseURL: 'http://localhost:3000', channel: 'msedge', locale: 'es-MX', trace: 'retain-on-failure', extraHTTPHeaders: { Origin: 'http://localhost:3000' } },
   projects: [
     { name: 'escritorio', use: { viewport: { width: 1440, height: 900 } } },
     { name: 'movil', use: { viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true } },

@@ -103,9 +103,10 @@ export function diferencias(
   return cambios
 }
 
+// Misma regla que servicios/limite.ts: la primera entrada de X-Forwarded-For la escribe el cliente.
 const ip = (req: Partial<PayloadRequest>) =>
-  (req.headers?.get?.('x-forwarded-for') ?? '').split(',')[0].trim() ||
-  req.headers?.get?.('x-real-ip') ||
+  req.headers?.get?.('x-real-ip')?.trim() ||
+  (req.headers?.get?.('x-forwarded-for') ?? '').split(',').at(-1)?.trim() ||
   null
 
 export async function registrar(

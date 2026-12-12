@@ -46,6 +46,11 @@ describe('límite de peticiones', () => {
       expect(() => limitar(req('1.1.1.1'), 'prueba', 3, 1000, 10)).toThrow(/Demasiados/)
       expect(() => limitar(req('2.2.2.2'), 'prueba', 3, 1000, 10)).not.toThrow()
       expect(() => limitar(req('1.1.1.1'), 'prueba', 3, 1000, 1001)).not.toThrow()
+      // Solo revisar no cuenta: la espera del pago no gasta intentos.
+      for (let i = 0; i < 10; i++) limitar(req('3.3.3.3'), 'fallos', 2, 1000, 0, true)
+      limitar(req('3.3.3.3'), 'fallos', 2, 1000, 0)
+      limitar(req('3.3.3.3'), 'fallos', 2, 1000, 0)
+      expect(() => limitar(req('3.3.3.3'), 'fallos', 2, 1000, 5, true)).toThrow(/Demasiados/)
     } finally {
       process.env.APP_ENTORNO = antes
     }
