@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumar Herbal, muestra A: Luz de ámbar</title>
+<!-- Los frascos del selector y la luz del fondo se adaptaron de iroFactory (frascos.js y buildLight), Copyright (c) 2026 RemLam (@RemiH06), licencia MIT. -->
+<style>
+@@FUENTES@@
+:root{--cacao:#2E1507;--cacao-2:#6B5446;--ambar:#E8A33D;--miel:#F2B85C;--lavanda:#7B5FC0;--lavanda-tinta:#56389A;--lavanda-clara:#CDBDF4;--niebla:#F1ECFA;--blanco:#FFFFFF;
+--margen:clamp(20px,5vw,72px);--titulo:'Young Serif',Georgia,serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--blanco);color:var(--cacao);font:400 1.0625rem/1.55 Figtree,system-ui,sans-serif}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+ul{list-style:none}
+img,svg{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--titulo);font-weight:400;line-height:1.08;text-wrap:balance}
+h2{font-size:clamp(2rem,4.2vw,3.5rem)}
+a{color:var(--lavanda-tinta);text-underline-offset:.2em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--lavanda);outline-offset:3px}
+[hidden]{display:none!important}
+.num{font-variant-numeric:tabular-nums}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border:0;border-radius:6px;background:var(--ambar);color:var(--cacao);font-weight:700;text-decoration:none}
+.boton:hover{background:var(--miel)}
+.pend{color:var(--cacao-2)}
+
+/* Portada: el frasco a contraluz llena la altura y se sale por abajo */
+.portada{position:relative;isolation:isolate;min-height:100svh;background:var(--cacao);color:var(--blanco);overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.portada canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-3}
+.barra{display:flex;align-items:center;gap:32px;padding:22px var(--margen)}
+.barra .nombre{display:flex;align-items:center;gap:12px;margin-right:auto;color:var(--blanco);text-decoration:none;font:400 1.3rem var(--titulo)}
+.barra .marca{width:46px;height:46px;padding:4px;border-radius:50%;background:var(--blanco)}
+.barra a:not(.nombre){color:var(--lavanda-clara);text-decoration:none;font-weight:500}
+.barra a:not(.nombre):hover{text-decoration:underline}
+.frasco{position:absolute;z-index:-2;top:5%;left:50%;height:122%;aspect-ratio:600/1200}
+.frasco svg{width:100%;height:100%;overflow:visible}
+.lema{align-self:end;padding:0 var(--margen) clamp(40px,8vh,88px);max-width:min(760px,56vw)}
+.lema h1{color:var(--miel);font-size:clamp(2.7rem,6.1vw,5.75rem);line-height:1.02;margin-bottom:34px}
+.portada :focus-visible{outline-color:var(--miel)}
+.provisional{position:absolute;right:var(--margen);bottom:26px;font-size:.875rem;color:var(--lavanda-clara)}
+/* La luz cruza el vidrio una vez: la sombra sale y el haz pasa delante de ella */
+.apagado{transform:translateX(900px);animation:salir 2.6s cubic-bezier(.6,0,.25,1) .35s backwards}
+.haz{transform:translateX(900px);opacity:0;animation:cruzar 2.6s cubic-bezier(.6,0,.25,1) .35s backwards}
+.halo{animation:prender 2.6s ease-out .35s backwards}
+.portada canvas{animation:prender 2.8s ease-out .35s backwards}
+@keyframes salir{from{transform:translateX(0)}to{transform:translateX(900px)}}
+@keyframes cruzar{0%{transform:translateX(0);opacity:0}12%{opacity:1}85%{opacity:1}100%{transform:translateX(900px);opacity:0}}
+@keyframes prender{from{opacity:.12}to{opacity:1}}
+
+/* Selector: cuatro goteros iguales; se enciende el elegido */
+.selector{display:grid;grid-template-columns:minmax(260px,5fr) 8fr;gap:clamp(24px,5vw,80px);align-items:end;padding:clamp(72px,11vw,150px) var(--margen) 0}
+.selector .texto{padding-bottom:56px}
+.selector .texto h2{color:var(--lavanda);min-height:1.1em}
+.selector .texto p{margin-top:16px;max-width:36ch}
+.selector #l-datos{color:var(--cacao-2)}
+.goteros{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:3px solid var(--cacao)}
+.goteros button{position:relative;background:none;border:0;padding:0 0 0;display:grid;justify-items:center}
+.goteros span{order:2;position:absolute;top:calc(100% + 16px);font-weight:600;white-space:nowrap}
+.goteros svg{width:min(100%,150px);overflow:visible}
+.goteros .vidrio{fill:#E4DCF3;stroke:var(--cacao);stroke-width:2}
+.goteros .tinta{fill:var(--cacao-2);transition:fill .5s}
+.goteros .goma{fill:var(--cacao)}
+.goteros .luz{opacity:0;transition:opacity .6s}
+.goteros .brillo{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;opacity:.7}
+.goteros [aria-pressed=true] .luz{opacity:1}
+.goteros [aria-pressed=true] .tinta{fill:#B4661B}
+.goteros [aria-pressed=true] .vidrio{fill:#FBE3BB}
+.goteros [aria-pressed=true] span{color:var(--lavanda-tinta);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.35em}
+.goteros .ola{animation:mecer 3s ease-in-out}
+@keyframes mecer{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}70%{transform:translateX(6px)}}
+
+/* Cuadrícula: la silueta de etiqueta de botica enmarca todos los frascos */
+.productos{padding:clamp(110px,12vw,170px) var(--margen) clamp(72px,9vw,130px)}
+.cabeza{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:44px}
+.cabeza button{background:none;border:0;padding:10px 0;color:var(--lavanda-tinta);text-decoration:underline;text-underline-offset:.2em;font-weight:600}
+.rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:56px clamp(16px,2.4vw,36px)}
+.etiqueta{--m:22px;background:var(--niebla);aspect-ratio:4/5;display:grid;place-items:end center;padding:9% 0 7%;
+-webkit-mask:radial-gradient(circle var(--m) at 0 0,#0000 98%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle var(--m) at 100% 0,#0000 98%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle var(--m) at 0 100%,#0000 98%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle var(--m) at 100% 100%,#0000 98%,#000) 100% 100%/51% 51% no-repeat;
+mask:radial-gradient(circle var(--m) at 0 0,#0000 98%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle var(--m) at 100% 0,#0000 98%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle var(--m) at 0 100%,#0000 98%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle var(--m) at 100% 100%,#0000 98%,#000) 100% 100%/51% 51% no-repeat}
+.etiqueta img{height:100%;width:auto;min-height:0;object-fit:contain;filter:drop-shadow(0 10px 9px rgb(46 21 7/.22))}
+.prod{display:grid;grid-template-rows:auto 1fr auto;gap:14px}
+.prod h3{font:600 1.0625rem/1.3 Figtree,sans-serif}
+.prod .fila{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prod .num{font-size:1.25rem;font-weight:600}
+.agregar{min-height:44px;padding:0 18px;background:none;border:1.5px solid var(--cacao);border-radius:6px;font-weight:600}
+.agregar:hover{background:var(--cacao);color:var(--blanco)}
+
+/* Vidrio: el mismo frasco, con el interruptor */
+.vidrio-s{background:var(--niebla);display:grid;grid-template-columns:1fr 1fr;align-items:center;overflow:hidden}
+.vidrio-s .texto{padding:clamp(56px,8vw,120px) var(--margen);max-width:640px}
+.vidrio-s p{margin-top:20px;max-width:44ch}
+.interruptor{display:inline-flex;margin-top:30px;border:1.5px solid var(--cacao);border-radius:6px;overflow:hidden;background:var(--blanco)}
+.interruptor button{min-height:48px;padding:0 22px;border:0;background:none;font-weight:600}
+.interruptor [aria-pressed=true]{background:var(--cacao);color:var(--blanco)}
+.interruptor button:focus-visible{outline-offset:-5px}
+.escena-luz{width:100%;height:100%;min-height:520px}
+.escena-luz *{transition:opacity .6s,fill .6s}
+.claro{opacity:0}
+.es-claro .claro{opacity:1}
+.es-claro .ambar{opacity:0}
+
+/* Ficha */
+.ficha{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:0 clamp(32px,6vw,96px);padding:clamp(72px,10vw,150px) var(--margen)}
+.ficha .foto{background:var(--niebla);height:min(78vh,720px);display:grid;place-items:center;padding:4% 0}
+.ficha .foto img{height:100%;max-height:100%;width:auto;min-height:0;object-fit:contain;filter:drop-shadow(0 22px 18px rgb(46 21 7/.28))}
+.ficha .compra{align-self:center}
+.ficha h2{margin-bottom:18px}
+.ficha .precio{font-size:2rem;font-weight:600;margin:26px 0 22px}
+.ficha .compra dl{margin-top:34px;border-top:1px solid #D9CFEE}
+.ficha .compra dl div{display:flex;justify-content:space-between;gap:20px;padding:12px 0;border-bottom:1px solid #D9CFEE}
+.ficha .compra dt{color:var(--cacao-2)}
+.respuestas{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:36px clamp(20px,3vw,48px);margin-top:clamp(48px,6vw,84px)}
+.respuestas h3{font-size:1.5rem;color:var(--lavanda);margin-bottom:12px}
+.leyenda{grid-column:1/-1;margin-top:44px;font-size:.9375rem;color:var(--cacao-2);max-width:74ch}
+
+/* Bolsa abierta: cajón pegado a la orilla derecha */
+.bolsa{background:var(--blanco);display:grid;grid-template-columns:1fr minmax(0,540px)}
+.bolsa .fondo{position:relative;overflow:hidden;min-height:120px;padding:44px var(--margen)}
+.bolsa .fondo .atras{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.bolsa .fondo .etiqueta{aspect-ratio:1/1.02}
+.bolsa .fondo::after{content:"";position:absolute;inset:0;background:rgb(46 21 7/.66)}
+.cajon{background:var(--blanco);padding:36px clamp(20px,3vw,40px) 40px;min-height:680px;display:flex;flex-direction:column}
+.cajon h2{font-size:2rem;margin-bottom:14px}
+#lineas{flex:1}
+#lineas li{display:grid;grid-template-columns:76px 1fr auto;gap:4px 18px;align-items:center;padding:20px 0;border-bottom:1px solid #D9CFEE}
+#lineas .vacia{display:block}
+.mini{grid-row:span 2;height:96px;background:var(--niebla);display:grid;place-items:center;padding:7px 0}
+.mini img{height:82px;width:auto}
+.que span{display:block;color:var(--cacao-2);font-size:.9375rem}
+.cant{display:inline-flex;align-items:center;grid-column:2;justify-self:start}
+.cant button{width:44px;height:44px;border:1.5px solid var(--cacao);background:none;border-radius:6px;font-size:1.2rem;line-height:1}
+.cant output{min-width:42px;text-align:center;font-weight:600}
+#lineas strong{grid-column:3;grid-row:1/span 2;font-size:1.125rem}
+.suma{margin:22px 0;display:grid;gap:8px}
+.suma div{display:flex;justify-content:space-between}
+.suma .total{font-size:1.375rem;font-weight:700}
+.cajon .boton{width:100%}
+
+footer{background:var(--cacao);color:var(--blanco);padding:clamp(56px,7vw,100px) var(--margen) 36px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px}
+footer h2{color:var(--miel);font-size:clamp(1.8rem,3vw,2.6rem);max-width:12ch}
+footer h3{font:600 1.0625rem Figtree,sans-serif;margin-bottom:12px}
+footer li{padding:5px 0}
+footer a{color:var(--lavanda-clara)}
+footer .leg{margin-top:56px;padding-top:24px;border-top:1px solid rgb(255 255 255/.2);font-size:.9375rem;max-width:none}
+footer .leg p{max-width:80ch}
+
+@media (max-width:860px){
+.barra{gap:20px;padding-block:16px}.barra .ocultar{display:none}
+.frasco{top:8%;left:50%;height:92%;transform:translateX(-50%)}
+.lema{max-width:none;padding-top:46svh}
+.lema h1{font-size:clamp(2.5rem,11.5vw,3.6rem);margin-bottom:26px}
+.portada::after{content:"";position:absolute;inset:38% 0 0;background:linear-gradient(transparent,var(--cacao) 62%);z-index:-1}
+.provisional{bottom:auto;top:84px;right:20px}
+.selector{grid-template-columns:1fr;align-items:start}.selector .texto{padding-bottom:0;min-height:190px}
+.goteros span{font-size:.875rem}
+.rejilla{grid-template-columns:1fr 1fr;gap:36px 14px}
+.etiqueta{--m:15px}
+.prod .fila{flex-wrap:wrap}.agregar{width:100%}
+.cabeza{flex-wrap:wrap;margin-bottom:28px}
+.vidrio-s{grid-template-columns:1fr}.vidrio-s .texto{padding-bottom:0}.escena-luz{min-height:0}
+.ficha{grid-template-columns:1fr}.ficha .foto{height:440px;margin-bottom:32px}
+.respuestas{grid-template-columns:1fr;gap:28px}
+.bolsa{grid-template-columns:1fr}.bolsa .fondo{height:150px}.cajon{min-height:0}
+footer .cols{grid-template-columns:1fr 1fr}footer .cols>:first-child{grid-column:1/-1}
+}
+@media (max-width:520px){.ficha .compra dl div{flex-wrap:wrap}.ficha .boton{width:100%}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="portada">
+  <canvas id="luz" aria-hidden="true"></canvas>
+  <nav class="barra" aria-label="Principal">
+    <a class="nombre" href="#">@@MARCA@@Sumar Herbal</a>
+    <a class="ocultar" href="#productos">Productos</a><a class="ocultar" href="#vidrio">El frasco</a><a class="ocultar" href="#pie">Contacto</a>
+    <a href="#bolsa">Bolsa (<span data-piezas>2</span>)</a>
+  </nav>
+  <div class="frasco" aria-hidden="true">
+    <svg viewBox="0 0 600 1200">
+      <defs>
+        <clipPath id="a-cuerpo"><path id="a-forma" d="M232 372H368V436C368 478 520 498 520 622V1120Q520 1178 462 1178H138Q80 1178 80 1120V622C80 498 232 478 232 436Z"/></clipPath>
+        <linearGradient id="a-vidrio" gradientUnits="userSpaceOnUse" x1="80" x2="520"><stop offset="0" stop-color="#2A0F03"/><stop offset=".07" stop-color="#7A3409"/><stop offset=".2" stop-color="#B85A12"/><stop offset=".46" stop-color="#F0A23A"/><stop offset=".62" stop-color="#FFC970"/><stop offset=".8" stop-color="#C9691A"/><stop offset=".93" stop-color="#74300A"/><stop offset="1" stop-color="#260D03"/></linearGradient>
+        <linearGradient id="a-liquido" x2="0" y2="1"><stop offset="0" stop-color="#8E3F0B" stop-opacity=".58"/><stop offset=".7" stop-color="#5A2306" stop-opacity=".72"/><stop offset="1" stop-color="#2E1002" stop-opacity=".92"/></linearGradient>
+        <radialGradient id="a-centro" cx=".62" cy=".42" r=".5"><stop offset="0" stop-color="#FFF1CF" stop-opacity=".95"/><stop offset=".35" stop-color="#FFD58A" stop-opacity=".55"/><stop offset="1" stop-color="#F0A23A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="a-goma"><stop offset="0" stop-color="#0E0502"/><stop offset=".28" stop-color="#3B2013"/><stop offset=".4" stop-color="#1A0A04"/><stop offset=".86" stop-color="#1A0A04"/><stop offset=".95" stop-color="#8A5426"/><stop offset="1" stop-color="#1A0A04"/></linearGradient>
+        <linearGradient id="a-sombra"><stop offset="0" stop-color="#1C0B03" stop-opacity="0"/><stop offset=".16" stop-color="#1C0B03" stop-opacity=".88"/><stop offset="1" stop-color="#1C0B03" stop-opacity=".88"/></linearGradient>
+        <linearGradient id="a-haz"><stop offset="0" stop-color="#FFF4DC" stop-opacity="0"/><stop offset=".5" stop-color="#FFF4DC" stop-opacity=".85"/><stop offset="1" stop-color="#FFF4DC" stop-opacity="0"/></linearGradient>
+        <radialGradient id="a-halo"><stop offset="0" stop-color="#FFC36A" stop-opacity=".85"/><stop offset=".45" stop-color="#E08A2C" stop-opacity=".34"/><stop offset="1" stop-color="#E08A2C" stop-opacity="0"/></radialGradient>
+        <filter id="a-b6" filterUnits="userSpaceOnUse" x="0" y="0" width="600" height="1200"><feGaussianBlur stdDeviation="6"/></filter><filter id="a-b16" filterUnits="userSpaceOnUse" x="-400" y="200" width="1500" height="1100"><feGaussianBlur stdDeviation="16"/></filter>
+      </defs>
+      <ellipse class="halo" cx="345" cy="690" rx="640" ry="680" fill="url(#a-halo)"/>
+      <g clip-path="url(#a-cuerpo)">
+        <rect width="600" height="1200" fill="url(#a-vidrio)"/>
+        <rect x="80" y="430" width="440" height="760" fill="url(#a-centro)"/>
+        <path d="M60 706Q300 742 540 706V1190H60Z" fill="url(#a-liquido)"/>
+        <ellipse cx="300" cy="708" rx="222" ry="20" fill="#FFDFA3" opacity=".5"/>
+        <ellipse cx="300" cy="712" rx="218" ry="15" fill="#A34F10" opacity=".75"/>
+        <ellipse cx="372" cy="905" rx="118" ry="190" fill="#FFB44E" opacity=".5" filter="url(#a-b16)"/>
+        <!-- pipeta: arriba en el aire, abajo desplazada por el líquido -->
+        <path d="M276 372H324V706H276Z" fill="#FFE9BF" opacity=".34"/><path d="M276 372V706M324 372V706" stroke="#5A2306" stroke-width="5" opacity=".65"/>
+        <path d="M268 712H332V986L312 1052H288L268 986Z" fill="#FFD58A" opacity=".24"/><path d="M268 712V986L288 1052H312L332 986V712" fill="none" stroke="#3A1503" stroke-width="5" opacity=".6"/>
+        <path d="M280 690V968" stroke="#FFF4DC" stroke-width="6" opacity=".55"/>
+        <path d="M80 1096Q300 1140 520 1096V1200H80Z" fill="#1F0A02" opacity=".75"/>
+        <path d="M150 1140Q300 1166 450 1140" stroke="#FFB44E" stroke-width="9" fill="none" opacity=".75" filter="url(#a-b6)"/>
+        <path d="M112 640C112 560 168 528 214 506" stroke="#FFE7BD" stroke-width="15" fill="none" stroke-linecap="round" opacity=".72" filter="url(#a-b6)"/>
+        <path d="M112 668V1050" stroke="#FFE7BD" stroke-width="12" stroke-linecap="round" opacity=".5" filter="url(#a-b6)"/>
+        <path d="M489 640V1080" stroke="#FFD58A" stroke-width="7" stroke-linecap="round" opacity=".8" filter="url(#a-b6)"/>
+        <g class="apagado"><rect x="-110" y="300" width="1100" height="920" fill="url(#a-sombra)"/></g>
+        <g class="haz"><path d="M-190 300H-20L-120 1220H-290Z" fill="url(#a-haz)" filter="url(#a-b16)"/></g>
+      </g>
+      <use href="#a-forma" fill="none" stroke="#FFC970" stroke-opacity=".4" stroke-width="3"/>
+      <path d="M248 214V92Q248 24 300 24T352 92V214Z" fill="url(#a-goma)"/>
+      <path d="M220 206H380L386 232H214Z" fill="#1A0A04"/>
+      <rect x="204" y="228" width="192" height="150" rx="9" fill="url(#a-goma)"/>
+      <path d="M218 240V368M232 240V368M246 240V368M260 240V368M274 240V368M288 240V368M302 240V368M316 240V368M330 240V368M344 240V368M358 240V368M372 240V368M386 240V368" stroke="#000" stroke-opacity=".5" stroke-width="5"/>
+      <path d="M386 238V368" stroke="#E79B45" stroke-width="3" opacity=".8"/><path d="M345 92V204" stroke="#E79B45" stroke-width="3.5" opacity=".75" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="lema">
+    <h1>Herbolaria de Zapopan, en frasco ámbar.</h1>
+    <a class="boton" href="#productos">Ver productos</a>
+  </div>
+  <p class="provisional">foto provisional</p>
+</header>
+
+<main>
+<section class="selector" aria-labelledby="l-nombre">
+  <div class="texto" aria-live="polite">
+    <h2 id="l-nombre">Microdosis</h2>
+    <p id="l-texto">@@L_Microdosis_t@@</p>
+    <p id="l-datos" class="num">@@L_Microdosis_c@@ productos, @@L_Microdosis_r@@</p>
+  </div>
+  <div class="goteros" id="goteros" role="group" aria-label="Elige una línea"></div>
+</section>
+
+<section class="productos" id="productos">
+  <div class="cabeza"><h2>Productos</h2><button type="button" id="todo" hidden>Ver las cuatro líneas</button></div>
+  <div class="rejilla" id="rejilla"></div>
+</section>
+
+<section class="vidrio-s" id="vidrio">
+  <div class="texto">
+    <h2>El color del vidrio tiene un trabajo</h2>
+    <p>Vidrio ámbar: filtra parte de la luz. Guárdalo cerrado, en un lugar fresco.</p>
+    <div class="interruptor" role="group" aria-label="Tipo de vidrio"><button type="button" aria-pressed="true" data-vidrio="ambar">Ámbar</button><button type="button" aria-pressed="false" data-vidrio="claro">Transparente</button></div>
+    <p class="pend">Por confirmar: en qué productos aplica.</p>
+  </div>
+  <svg class="escena-luz" viewBox="0 0 760 620" preserveAspectRatio="xMidYMid slice" role="img" aria-label="La luz entra por la izquierda del frasco; con vidrio ámbar sale menos luz del otro lado">
+    <defs>
+      <linearGradient id="v-entra"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <linearGradient id="v-sale"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".55"/></linearGradient>
+      <linearGradient id="v-ambar"><stop offset="0" stop-color="#A4591C" stop-opacity=".55"/><stop offset="1" stop-color="#A4591C" stop-opacity="0"/></linearGradient>
+      <linearGradient id="v-cuerpo"><stop offset="0" stop-color="#F3B45C"/><stop offset=".35" stop-color="#B4661B"/><stop offset="1" stop-color="#5E2A0A"/></linearGradient>
+    </defs>
+    <path d="M0 120L300 270V520L0 620Z" fill="url(#v-entra)"/>
+    <path class="claro" d="M460 270L760 150V620L460 520Z" fill="url(#v-sale)"/>
+    <path class="ambar" d="M460 300L760 250V540L460 500Z" fill="url(#v-ambar)" opacity=".55"/>
+    <g transform="translate(280 60)">
+      <g id="v-f"><path class="claro" d="M72 172H128V196C128 212 190 220 190 270V478Q190 500 168 500H32Q10 500 10 478V270C10 220 72 212 72 196Z" fill="#fff" stroke="#2E1507" stroke-width="3"/>
+      <path class="claro" d="M11 310H189V478Q189 499 168 499H32Q11 499 11 478Z" fill="#CDBDF4" opacity=".6"/>
+      <path class="ambar" d="M72 172H128V196C128 212 190 220 190 270V478Q190 500 168 500H32Q10 500 10 478V270C10 220 72 212 72 196Z" fill="url(#v-cuerpo)" stroke="#2E1507" stroke-width="3"/>
+      <path class="ambar" d="M12 310H188V478Q188 498 168 498H32Q12 498 12 478Z" fill="#3A1503" opacity=".38"/></g>
+      <path d="M90 180H110V420L104 440H96L90 420Z" fill="#fff" fill-opacity=".28" stroke="#2E1507" stroke-width="2"/>
+      <path d="M28 282V466" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+      <path d="M78 96V44Q78 10 100 10T122 44V96Z" fill="#2E1507"/><rect x="60" y="94" width="80" height="80" rx="5" fill="#2E1507"/><path d="M72 104V164M86 104V164M100 104V164M114 104V164M128 104V164" stroke="#6B5446" stroke-width="3"/>
+    </g>
+  </svg>
+</section>
+
+<section class="ficha" id="ficha">
+  <figure class="foto"><img src="@@IMG_aromazen-lavanda@@" alt="Frasco de @@F_NOMBRE@@"></figure>
+  <div class="compra">
+    <h2>@@F_NOMBRE@@</h2>
+    <p>@@F_DESC@@</p>
+    <p class="precio num">$@@F_PRECIO@@</p>
+    <button class="boton" type="button" data-agregar="aromazen-lavanda">Agregar a la bolsa</button>
+    <dl>
+      <div><dt>Línea</dt><dd>Aromaterapia</dd></div>
+      <div><dt>Presentación</dt><dd class="pend">Por confirmar</dd></div>
+      <div><dt>Envío</dt><dd class="pend">Por confirmar</dd></div>
+    </dl>
+  </div>
+  <div class="respuestas">
+    <div><h3>Qué es</h3><p>Un roll-on de aromaterapia para la piel.</p></div>
+    <div><h3>Qué lleva</h3><p>El nombre dice lavanda y CBD. La lista completa de ingredientes está <span class="pend">Por confirmar</span>.</p></div>
+    <div><h3>Cómo se usa</h3><p>@@F_USO@@</p></div>
+    <div><h3>Qué cuidar</h3><p>Precauciones y prueba en la piel: <span class="pend">Por confirmar</span>.</p></div>
+  </div>
+  <p class="leyenda">@@LEYENDA@@</p>
+</section>
+
+<section class="bolsa" id="bolsa" aria-label="Bolsa abierta">
+  <div class="fondo" aria-hidden="true"><div class="atras" id="atras"></div></div>
+  <div class="cajon">
+    <h2>Tu bolsa</h2>
+    <ul id="lineas"></ul>
+    <div class="suma num"><div><span>Envío</span><span class="pend">Por confirmar</span></div><div class="total"><span>Subtotal</span><span data-total></span></div></div>
+    <button class="boton" type="button">Continuar al pago</button>
+  </div>
+</section>
+</main>
+
+<footer id="pie">
+  <div class="cols">
+    <h2>Sumar Herbal, hecho en Zapopan</h2>
+    <div><h3>Visítanos</h3><ul><li>Zapopan, Jalisco</li><li>Dirección: Por confirmar</li><li>Horario: Por confirmar</li></ul></div>
+    <div><h3>Contacto</h3><ul><li><a href="https://wa.me/523316160675">WhatsApp 33 1616 0675</a></li><li><a href="mailto:sumar.natural@gmail.com">Correo</a></li><li><a href="https://www.instagram.com/sumar.herbal/">Instagram</a></li></ul></div>
+    <div><h3>Comprar</h3><ul><li><a href="#pie">Envíos y devoluciones</a></li><li><a href="#pie">Aviso de privacidad</a></li><li><a href="#pie">Términos</a></li></ul></div>
+  </div>
+  <div class="leg"><p>@@LEYENDA@@</p></div>
+</footer>
+
+<script>
+@@BOLSA@@
+// Goteros del selector, adaptados de frascos.js (iroFactory, MIT): cuello y gotero nuevos, id propio por recorte y un solo vaivén.
+$('#goteros').innerHTML = Object.keys(L).map((l, i) => {
+  const alto = [128, 112, 140, 120][i];
+  return `<button type="button" data-linea="${l}" aria-pressed="${!i}"><span>${l}</span>
+  <svg viewBox="0 0 120 236" aria-hidden="true"><defs><clipPath id="got-a-${i}"><path d="M46 78H74V90C74 98 106 102 106 126V224Q106 234 96 234H24Q14 234 14 224V126C14 102 46 98 46 90Z"/></clipPath>
+  <radialGradient id="luz-a-${i}"><stop offset="0" stop-color="#F2B85C" stop-opacity=".75"/><stop offset="1" stop-color="#F2B85C" stop-opacity="0"/></radialGradient></defs>
+  <ellipse class="luz" cx="60" cy="150" rx="112" ry="130" fill="url(#luz-a-${i})"/>
+  <path class="vidrio" d="M46 78H74V90C74 98 106 102 106 126V224Q106 234 96 234H24Q14 234 14 224V126C14 102 46 98 46 90Z"/>
+  <g clip-path="url(#got-a-${i})"><path class="tinta ola" d="M-40 ${alto}q15 -5 30 0t30 0t30 0t30 0t30 0t30 0t30 0V240H-40Z"/></g>
+  <path d="M56 80V196L58 206H62L64 196V80Z" fill="#fff" fill-opacity=".3" stroke="#2E1507" stroke-width="1.4"/>
+  <path class="brillo" d="M24 132V214"/><path class="goma" d="M49 40V18Q49 4 60 4T71 18V40Z"/><rect class="goma" x="40" y="38" width="40" height="42" rx="3"/></svg></button>`;
+}).join('');
+$('#rejilla').innerHTML = Object.entries(P).map(([id, p]) => `<article class="prod" data-de="${p.l}"><div class="etiqueta"><img src="${p.img}" alt="Frasco de ${p.n}"></div><h3>${p.n}</h3>
+  <div class="fila"><span class="num">${pesos(p.p)}</span><button type="button" class="agregar" data-agregar="${id}" aria-label="Agregar ${p.n}">Agregar</button></div></article>`).join('');
+$('#atras').innerHTML = ['revitalizador', 'antioxidante', 'cbd-100', 'cbd-1000'].map((i) => `<div class="etiqueta"><img src="${P[i].img}" alt=""></div>`).join('');
+pintarBolsa();
+$$('[data-vidrio]').forEach((b) => b.addEventListener('click', () => {
+  $$('[data-vidrio]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  $('#vidrio').classList.toggle('es-claro', b.dataset.vidrio === 'claro');
+}));
+// Manchas de luz detrás del frasco: método de buildLight() (iroFactory, MIT), dibujadas una sola vez por tamaño.
+const cv = $('#luz'), cx = cv.getContext('2d');
+function luz() {
+  const W = (cv.width = cv.clientWidth), H = (cv.height = cv.clientHeight), m = W < 860;
+  [{ x: m ? .5 : .7, y: m ? .34 : .5, r: m ? .95 : .85, a: .62, rgb: '196,104,28' }, { x: m ? .62 : .78, y: .3, r: .5, a: .4, rgb: '242,184,92' }, { x: .98, y: .86, r: .5, a: .3, rgb: '150,70,16' }, { x: .12, y: .06, r: .45, a: .16, rgb: '123,95,192' }]
+    .forEach(({ x, y, r, a, rgb }) => {
+      const X = x * W, Y = y * H, R = r * Math.max(Math.min(W, H), 600), g = cx.createRadialGradient(X, Y, 0, X, Y, R);
+      g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.5, `rgba(${rgb},${a * .3})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    });
+}
+luz(); addEventListener('resize', luz);
+</script>
+</body>
+</html>

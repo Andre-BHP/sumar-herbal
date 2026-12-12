@@ -1,0 +1,35 @@
+# Publica las muestras de diseño (HTML estático) en GitHub Pages. No despliega la tienda ni usa secretos.
+name: Pages
+on:
+  push:
+    branches: [main]
+    paths: ['muestras/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar el sitio
+        run: |
+          mkdir -p sitio/muestras/_fuente/patio sitio/fotos/originales
+          cp -r muestras/*.html muestras/capturas muestras/img sitio/muestras/
+          cp -r muestras/_fuente/patio/quietas muestras/_fuente/patio/retratos sitio/muestras/_fuente/patio/
+          cp fotos/originales/logo.png sitio/fotos/originales/
+          printf '<!doctype html><meta charset="utf-8"><title>Sumar Herbal, muestras</title><meta http-equiv="refresh" content="0; url=muestras/"><a href="muestras/">Ver las muestras de diseño</a>\n' > sitio/index.html
+          touch sitio/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+      - id: despliegue
+        uses: actions/deploy-pages@v4

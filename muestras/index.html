@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sumar Herbal: direcciones de diseño</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#E9E9E9;color:#1F1F1F;font:400 1.0625rem/1.5 "Segoe UI",system-ui,sans-serif;padding:clamp(20px,3vw,44px)}
+h1{font-size:1.75rem;font-weight:600;margin:0 0 4px}
+p{margin:0}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,32px);margin-top:28px}
+a{display:block;color:inherit;text-decoration:none}
+.ventana{height:min(64vh,640px);overflow:hidden;background:#fff;outline:1px solid #B9B9B9}
+img{display:block;width:100%}
+a:hover .ventana,a:focus-visible .ventana{outline:4px solid #1F1F1F}
+a:focus-visible{outline:0}
+h2{font-size:1.25rem;font-weight:600;margin:14px 0 2px}
+a u{display:inline-block;margin-top:8px;font-weight:600;text-underline-offset:.2em}
+.grande{margin-top:28px}.grande .ventana{height:auto;max-height:78vh}.antes{margin-top:44px;font-size:1.25rem;font-weight:600}.antes+main{margin-top:14px}
+.notas{margin-top:34px;max-width:78ch}
+@media (max-width:760px){main{grid-template-columns:1fr}.ventana{height:300px}}
+</style>
+</head>
+<body>
+<h1>Sumar Herbal</h1>
+<p>La propuesta nueva es la D. Baja con el scroll: la cámara entra a cada patio.</p>
+<a class="grande" href="d.html"><div class="ventana"><img src="capturas/d-portada.png" alt="Vista previa de la dirección D"></div><h2>D: El patio</h2><p>Cinco patios de muros de color, uno por línea. Cada patio muestra su línea completa en 3D sobre un graderío; el producto que tocas sale al pedestal. Tema claro y oscuro (los colores se invierten; los productos no cambian) con una gota de extracto al cambiar.</p><u>Abrir la muestra D</u></a>
+<p class="antes">Las tres anteriores</p>
+<main>
+<a href="a.html"><div class="ventana"><img src="capturas/a-completa-escritorio.png" alt="Vista previa de la dirección A"></div><h2>A: Luz de ámbar</h2><p>La tienda vista a través del vidrio.</p><u>Abrir la muestra A</u></a>
+<a href="b.html"><div class="ventana"><img src="capturas/b-completa-escritorio.png" alt="Vista previa de la dirección B"></div><h2>B: Herbario</h2><p>Una lámina por planta.</p><u>Abrir la muestra B</u></a>
+<a href="c.html"><div class="ventana"><img src="capturas/c-completa-escritorio.png" alt="Vista previa de la dirección C"></div><h2>C: Cuatro hojas</h2><p>Cada hoja del logo es una línea.</p><u>Abrir la muestra C</u></a>
+</main>
+<p class="notas">Nombres, precios y modo de uso salen de productos.csv. Lo que falta dice «Por confirmar». El frasco de la portada A es un dibujo provisional. En D, los envases y etiquetas 3D están redibujados a partir de las fotos.</p>
+</body>
+</html>

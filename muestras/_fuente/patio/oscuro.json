@@ -1,0 +1,128 @@
+{
+ "raiz": {
+  "papel": "#0e141c",
+  "papel2": "#101c26",
+  "tinta": "#8bc2b8",
+  "tinta2": "#579489",
+  "cielo": "#022c3a",
+  "tarjeta": "#0f1012",
+  "pie": "#b17c77",
+  "pie2": "#96514f",
+  "pietexto": "#000000",
+  "pieacento": "#0a1277",
+  "pieboton": "#520a25",
+  "piebtinta": "#c09da2"
+ },
+ "paletas": {
+  "rojo": {
+   "muro": "#0a838e",
+   "fondo": "#0b9eab",
+   "texto": "#0c171e",
+   "boton": "#0a1277",
+   "canto": "#004e98",
+   "btinta": "#78c4c7"
+  },
+  "agua": {
+   "muro": "#96514f",
+   "fondo": "#b17c77",
+   "texto": "#181114",
+   "boton": "#034253",
+   "canto": "#046d83",
+   "btinta": "#7fc0ce"
+  },
+  "rosa": {
+   "muro": "#007167",
+   "fondo": "#04998a",
+   "texto": "#0c1815",
+   "boton": "#30015d",
+   "canto": "#613296",
+   "btinta": "#af9fc7"
+  },
+  "sol": {
+   "muro": "#0b2084",
+   "fondo": "#100f68",
+   "texto": "#87afd0",
+   "boton": "#598e05",
+   "canto": "#82ad50",
+   "btinta": "#0f0f0f"
+  },
+  "lila": {
+   "muro": "#38731f",
+   "fondo": "#71a34f",
+   "texto": "#0e170d",
+   "boton": "#520a25",
+   "canto": "#843c50",
+   "btinta": "#c09da2"
+  },
+  "naranja": {
+   "muro": "#07768f",
+   "fondo": "#0491b0",
+   "texto": "#0c161f",
+   "boton": "#100d6f",
+   "canto": "#034697",
+   "btinta": "#84bad1"
+  },
+  "miel": {
+   "muro": "#035788",
+   "fondo": "#2f85b7",
+   "texto": "#000000",
+   "boton": "#0e1452",
+   "canto": "#16408d",
+   "btinta": "#8db1d1"
+  },
+  "hoja": {
+   "muro": "#8a3f9a",
+   "fondo": "#a770b4",
+   "texto": "#120a17",
+   "boton": "#002961",
+   "canto": "#03548c",
+   "btinta": "#99b2ca"
+  },
+  "morado": {
+   "muro": "#588423",
+   "fondo": "#83a85d",
+   "texto": "#10170d",
+   "boton": "#100d6f",
+   "canto": "#034697",
+   "btinta": "#91bccc"
+  },
+  "oliva": {
+   "muro": "#6c5da9",
+   "fondo": "#8c82bc",
+   "texto": "#110f1e",
+   "boton": "#100d6f",
+   "canto": "#144798",
+   "btinta": "#9bafca"
+  },
+  "menta": {
+   "muro": "#9a5790",
+   "fondo": "#af7aa4",
+   "texto": "#190e16",
+   "boton": "#02372f",
+   "canto": "#02655d",
+   "btinta": "#71c3b9"
+  },
+  "canela": {
+   "muro": "#0287a0",
+   "fondo": "#34a3bd",
+   "texto": "#0c171d",
+   "boton": "#012640",
+   "canto": "#035175",
+   "btinta": "#83bbcd"
+  }
+ },
+ "cielos": {
+  "microdosis": "#023539",
+  "tinturas": "#371e19",
+  "cuidado": "#301c13",
+  "cbd": "#36220b",
+  "aromaterapia": "#022e26"
+ },
+ "pinturas": {
+  "microdosis": "#0f0f0f",
+  "tinturas": "#0f0f0f",
+  "cuidado": "#0f0f0f",
+  "cbd": "#78a5cb",
+  "aromaterapia": "#0f0f0f"
+ }
+}

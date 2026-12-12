@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sumar Herbal: tres estilos de interfaz sobre el patio</title>
+<style>
+@font-face{font-family:Archivo;src:url(_fuente/fuentes/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:"Young Serif";src:url(_fuente/fuentes/young-serif-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Gabarito;src:url(_fuente/fuentes/gabarito-500_900.woff2) format("woff2");font-weight:500 900}
+*{box-sizing:border-box}
+html{font-size:clamp(100%,.55rem + .25vw + .65vh,200%)}
+body{margin:0;background:#fff5ea;color:#34101c;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+button,a{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-decoration:none}
+img{display:block;max-width:100%}
+.i{width:1.3em;height:1.3em;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rojo{--muro:#bd1420;--fondo:#8a0d17;--texto:#fff1e6;--boton:#ffc933;--btinta:#3b0a10}
+.agua{--muro:#0e848c;--fondo:#07545b;--texto:#effbf7;--boton:#ff9468;--btinta:#3a1008}
+.lila{--muro:#9c60ae;--fondo:#5a2870;--texto:#fdf0ff;--boton:#74e3d5;--btinta:#0d3330}
+.sol{--muro:#f2b90a;--fondo:#ffd65c;--texto:#3f2100;--boton:#7a35a0;--btinta:#fff}
+.nombre-estilo{position:absolute;z-index:5;left:50%;bottom:1.2rem;translate:-50% 0;background:#fff;color:#1f1f1f;font:600 1rem/1 system-ui,sans-serif;padding:.7rem 1.1rem;border-radius:.5rem}
+.s{position:relative;height:100vh;overflow:hidden}
+.s>img.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.barra{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem clamp(1rem,3vw,3rem)}
+.marca{display:flex;align-items:center;gap:.6rem}.marca img{width:2.3rem}
+.ruta{display:flex;gap:.3rem;align-items:center}
+.ruta span{display:block;width:.8rem;height:.8rem;border-radius:50%}
+.panel{position:absolute;z-index:2;right:clamp(1rem,4vw,5rem);top:50%;translate:0 -46%;width:min(40vw,35rem)}
+.fila{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.nichos{display:flex;gap:.55rem;margin-top:1.6rem}
+.nichos span{width:3.5rem;height:4.3rem;display:grid;place-items:end center;overflow:hidden}.nichos img{height:84%}
+.cat{background:#fff5ea;padding:3rem clamp(1rem,4vw,5rem) 4rem;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem}
+.cat article{display:flex;flex-direction:column}.cat .vit{position:relative;flex:none}.cat .vit img{position:absolute;left:50%;bottom:9%;translate:-50% 0;width:auto;max-width:none}
+
+/* ============ A. Vidrio de color ============ */
+.A{font-family:Archivo,sans-serif}
+.A .barra>*{background:rgba(255,245,234,.62);backdrop-filter:blur(18px) saturate(1.5);border:1px solid rgba(255,255,255,.7);border-radius:99rem;min-height:3rem;padding:.35rem 1rem .35rem .45rem;box-shadow:0 .6rem 2rem rgba(60,0,10,.18)}
+.A .marca{font:400 1.3rem/1 "Young Serif",serif}
+.A .ruta{padding:.35rem .9rem}.A .ruta b{font-weight:600;font-size:1rem;padding:.45rem .9rem;border-radius:99rem;background:#8a0d17;color:#fff1e6;display:flex;gap:.45rem;align-items:center}.A .ruta b::before{content:"";width:.7rem;height:.7rem;border-radius:50%;background:#ffc933}
+.A .bolsa{display:flex;gap:.5rem;align-items:center;font-weight:600;padding-right:.5rem!important}.A .bolsa b{background:#34101c;color:#fff;border-radius:99rem;min-width:1.7rem;height:1.7rem;display:grid;place-items:center;font-size:.9rem}
+.A .panel{color:var(--texto);background:color-mix(in srgb,var(--fondo) 58%,transparent);backdrop-filter:blur(26px) saturate(1.6);border:1px solid rgba(255,255,255,.28);border-radius:2.2rem;padding:2.2rem 2.4rem 2.4rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2.5rem 5rem -1rem rgba(50,0,10,.45)}
+.A .lugar{font-weight:500;opacity:.85}
+.A h2{font:400 clamp(2.4rem,3.6vw,3.6rem)/1.02 "Young Serif",serif;margin:.9rem 0 .8rem;letter-spacing:-.01em}
+.A .desc{font-size:1.125rem;line-height:1.55;max-width:38ch;opacity:.92}
+.A .precio{font:400 2.4rem/1 "Young Serif",serif;margin-right:.6rem}
+.A .compra{margin-top:1.7rem}
+.A .pri{background:var(--texto);color:var(--fondo);font-weight:650;font-size:1.0625rem;min-height:3.3rem;padding:0 1.6rem;border-radius:99rem;display:inline-flex;align-items:center;gap:.6rem;box-shadow:0 .5rem 1.4rem rgba(0,0,0,.2)}
+.A .sec{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);font-weight:600;font-size:1.0625rem;min-height:3.3rem;padding:0 1.3rem;border-radius:99rem;display:inline-flex;align-items:center;gap:.55rem}
+.A .flechas button{width:2.8rem;height:2.8rem;border-radius:50%;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.A .nichos span{border-radius:1rem;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}.A .nichos span.si{background:rgba(255,255,255,.3);border-color:#fff}
+.A .cat article{border-radius:1.8rem;background:#fff;box-shadow:0 1.2rem 2.4rem -1rem rgba(70,10,20,.25);overflow:hidden}
+.A .cat .vit{height:15rem;background:radial-gradient(120% 90% at 50% 100%,var(--muro),var(--fondo));display:grid;place-items:end center;padding-bottom:1.2rem}.A .cat .vit img{height:82%}
+.A .cat .ab{padding:1.1rem 1.2rem 1.3rem;display:grid;gap:.8rem}
+.A .cat h3{font:400 1.35rem/1.1 "Young Serif",serif}.A .cat .fila{justify-content:space-between}
+.A .cat .p{font:400 1.5rem/1 "Young Serif",serif}.A .cat .pri{background:var(--fondo);color:var(--texto);min-height:2.75rem;padding:0 1.1rem;font-size:1rem}
+
+/* ============ B. Revista ============ */
+.B{font-family:Archivo,sans-serif}
+.B .barra{color:#fff1e6}
+.B .marca{font:800 1.2rem/1 Archivo;font-stretch:112%}.B .marca img{background:#fff1e6;border-radius:50%;padding:.15rem}
+.B .ruta{gap:1.6rem;font-weight:600;font-size:1rem}.B .ruta a{padding:.3rem 0;border-bottom:.16rem solid transparent}.B .ruta a.si{border-color:#ffc933}
+.B .bolsa{background:#fff1e6;color:#34101c;font-weight:800;font-stretch:112%;padding:.85rem 1.2rem;border-radius:.3rem;display:flex;gap:.6rem;align-items:center}
+.B .panel{color:var(--texto);width:min(44vw,40rem);right:clamp(1rem,4.5vw,6rem);text-shadow:0 .1rem 1.4rem rgba(60,0,10,.35)}
+.B .lugar{font-weight:700;font-size:1rem;display:flex;gap:1rem;align-items:center}.B .lugar::after{content:"";flex:1;height:.12rem;background:currentColor;opacity:.5}
+.B h2{font:900 clamp(3.6rem,7vw,7.6rem)/.86 Archivo;font-stretch:62%;letter-spacing:-.01em;margin:1.1rem 0 1.2rem}
+.B .desc{font-size:1.25rem;line-height:1.5;max-width:34ch}
+.B .compra{margin-top:2rem;gap:1.2rem}
+.B .precio{font:300 3.2rem/1 Archivo;font-stretch:125%;margin-right:.6rem}
+.B .pri{background:var(--boton);color:var(--btinta);font-weight:800;font-stretch:118%;font-size:1.0625rem;min-height:3.6rem;padding:0 1.7rem;border-radius:.3rem;display:inline-flex;align-items:center;gap:.7rem;text-shadow:none}
+.B .sec{font-weight:700;font-size:1.0625rem;min-height:3.6rem;display:inline-flex;align-items:center;gap:.5rem;text-decoration:underline;text-decoration-thickness:.12rem;text-underline-offset:.35rem}
+.B .flechas{gap:0}.B .flechas button{width:2.9rem;height:2.9rem;border:.12rem solid currentColor;display:grid;place-items:center;border-radius:.3rem}.B .flechas button+button{margin-left:-.12rem}
+.B .nichos span{border-bottom:.16rem solid transparent;opacity:.75}.B .nichos span.si{border-color:#ffc933;opacity:1}
+.B .cat{gap:2.4rem 1.6rem}.B .cat .vit{aspect-ratio:4/5;background:var(--muro);display:grid;place-items:end center;padding-bottom:8%}.B .cat .vit img{height:78%}
+.B .cat .ab{padding-top:1rem;display:grid;gap:.7rem;border-top:.14rem solid #34101c;margin-top:1rem}
+.B .cat h3{font:900 1.9rem/.9 Archivo;font-stretch:62%}.B .cat .fila{justify-content:space-between}.B .cat .p{font:300 1.5rem/1 Archivo;font-stretch:125%}
+.B .cat .pri{background:#34101c;color:#fff5ea;min-height:2.9rem;padding:0 1rem;font-size:.95rem}
+
+/* ============ C. Arcilla ============ */
+.C{font-family:Gabarito,sans-serif}
+.C .barra>*{background:#fff5ea;border-radius:99rem;min-height:3.1rem;padding:.35rem 1.1rem .35rem .5rem;box-shadow:inset 0 -.25rem .5rem rgba(120,60,40,.14),inset 0 .2rem .2rem #fff,0 .8rem 1.6rem -.6rem rgba(70,10,20,.35)}
+.C .marca{font:800 1.3rem/1 Gabarito}
+.C .ruta{gap:.35rem;padding:.35rem .5rem}.C .ruta span{width:1.5rem;height:1.5rem;box-shadow:inset 0 -.2rem .3rem rgba(0,0,0,.25),inset 0 .15rem .15rem rgba(255,255,255,.55)}
+.C .ruta b{font-weight:700;font-size:1rem;padding:.5rem 1rem;border-radius:99rem;background:linear-gradient(#c2182a,#8a0d17);color:#fff1e6;box-shadow:inset 0 .15rem .15rem rgba(255,255,255,.35),inset 0 -.2rem .4rem rgba(0,0,0,.3)}
+.C .bolsa{display:flex;gap:.5rem;align-items:center;font-weight:700;padding-right:.5rem!important}.C .bolsa b{background:linear-gradient(#ffd85c,#f0b200);color:#3b0a10;border-radius:99rem;min-width:1.8rem;height:1.8rem;display:grid;place-items:center;box-shadow:inset 0 -.15rem .25rem rgba(0,0,0,.2)}
+.C .panel{color:var(--texto);background:linear-gradient(160deg,color-mix(in srgb,var(--fondo) 88%,#fff),var(--fondo) 40%);border-radius:2.6rem;padding:2.2rem 2.4rem 2.4rem;box-shadow:inset 0 .25rem .3rem rgba(255,255,255,.22),inset 0 -.6rem 1.2rem rgba(0,0,0,.22),0 2.4rem 4rem -1.2rem rgba(50,0,10,.55)}
+.C .lugar{font-weight:600;font-size:1rem;background:rgba(255,255,255,.14);padding:.35rem .8rem;border-radius:99rem}
+.C h2{font:800 clamp(2.4rem,3.6vw,3.6rem)/1 Gabarito;letter-spacing:-.025em;margin:.9rem 0 .7rem}
+.C .desc{font-size:1.1875rem;line-height:1.5;font-weight:500;max-width:36ch;opacity:.95}
+.C .compra{margin-top:1.6rem}
+.C .precio{font:800 2.5rem/1 Gabarito;margin-right:.5rem}
+.C .pri,.C .cat .pri{background:linear-gradient(color-mix(in srgb,var(--boton) 70%,#fff),var(--boton) 55%);color:var(--btinta);font-weight:800;font-size:1.125rem;min-height:3.5rem;padding:0 1.6rem;border-radius:99rem;display:inline-flex;align-items:center;gap:.6rem;box-shadow:inset 0 .2rem .2rem rgba(255,255,255,.7),inset 0 -.35rem .5rem color-mix(in srgb,var(--boton) 60%,#6a3000),0 .8rem 1.4rem -.4rem rgba(40,0,10,.5)}
+.C .sec{background:rgba(255,255,255,.14);font-weight:700;font-size:1.125rem;min-height:3.5rem;padding:0 1.3rem;border-radius:99rem;display:inline-flex;align-items:center;gap:.5rem;box-shadow:inset 0 .15rem .15rem rgba(255,255,255,.25),inset 0 -.3rem .5rem rgba(0,0,0,.2)}
+.C .flechas button{width:2.9rem;height:2.9rem;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);box-shadow:inset 0 .15rem .15rem rgba(255,255,255,.25),inset 0 -.3rem .5rem rgba(0,0,0,.2)}
+.C .nichos span{border-radius:1.2rem;background:rgba(255,255,255,.1);box-shadow:inset 0 -.25rem .4rem rgba(0,0,0,.2)}.C .nichos span.si{background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 .18rem var(--boton)}
+.C .cat article{border-radius:2.2rem;background:linear-gradient(170deg,color-mix(in srgb,var(--muro) 80%,#fff),var(--muro) 45%,var(--fondo));color:var(--texto);padding:.8rem;box-shadow:inset 0 .25rem .3rem rgba(255,255,255,.3),inset 0 -.5rem 1rem rgba(0,0,0,.22),0 1.2rem 2rem -1rem rgba(60,10,20,.5)}
+.C .cat .vit{height:14rem;border-radius:1.6rem;background:radial-gradient(70% 60% at 50% 60%,rgba(255,255,255,.35),transparent);display:grid;place-items:end center;padding-bottom:.6rem}.C .cat .vit img{height:88%}
+.C .cat .ab{padding:.8rem .6rem .5rem;display:grid;gap:.8rem}.C .cat h3{font:800 1.4rem/1.05 Gabarito}.C .cat .fila{justify-content:space-between}.C .cat .p{font:800 1.5rem/1 Gabarito}.C .cat .pri{min-height:2.9rem;padding:0 1rem;font-size:1rem}
+
+@media (max-aspect-ratio:19/20){
+ .s>img.fondo{object-position:22% 50%}
+ .ruta,.B .ruta{display:none}
+ .panel,.B .panel{right:0;left:0;top:auto;bottom:0;translate:none;width:auto;border-radius:2.2rem 2.2rem 0 0;padding:1.5rem 1.3rem 4.6rem}
+ .B .panel{background:linear-gradient(transparent,rgba(70,0,12,.75) 30%);padding-top:6rem}
+ .nichos{display:none}
+ .cat{grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+ .B .cat{gap:1.6rem 1rem}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="b" viewBox="0 0 24 24"><path d="M5 8.5h14l1 11.2a1.4 1.4 0 0 1-1.4 1.5H5.4A1.4 1.4 0 0 1 4 19.7zM8.5 11V7a3.5 3.5 0 0 1 7 0v4"/></symbol>
+<symbol id="g" viewBox="0 0 24 24"><path d="M4 12c0-2.6 3.6-4.6 8-4.6s8 2 8 4.6-3.6 4.6-8 4.6"/><path d="m14.5 13.4-3 3.2 3 3.2"/></symbol>
+<symbol id="iz" viewBox="0 0 24 24"><path d="m14.5 5-7 7 7 7"/></symbol><symbol id="de" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+</svg>
+<main id="todo"></main>
+<template id="t">
+<section class="s rojo"><img class="fondo" src="_fuente/patio/quietas/1.png" alt="">
+  <header class="barra"><a class="marca"><img src="../fotos/originales/logo.png" alt=""><span>Sumar Herbal</span></a>
+    <nav class="ruta">RUTA</nav><a class="bolsa"><svg class="i"><use href="#b"/></svg>Bolsa <b>2</b></a></header>
+  <div class="panel"><div class="fila" style="justify-content:space-between"><span class="lugar">1 de 13</span><span class="fila flechas"><button><svg class="i"><use href="#iz"/></svg></button><button><svg class="i"><use href="#de"/></svg></button></span></div>
+    <h2>Microdosis Relax</h2><p class="desc">Fórmula herbal en microdosis para acompañar momentos de calma y una rutina de descanso.</p>
+    <div class="fila compra"><span class="precio">$200</span><a class="pri"><svg class="i"><use href="#b"/></svg>Agregar</a><a class="sec"><svg class="i"><use href="#g"/></svg>Ver de cerca</a></div>
+    <div class="nichos"><span class="si"><img src="_fuente/patio/retratos/microdosis-relax.png" alt=""></span><span><img src="_fuente/patio/retratos/ciclo-menstrual.png" alt=""></span><span><img src="_fuente/patio/retratos/revitasex.png" alt=""></span><span><img src="_fuente/patio/retratos/vias-respiratorias.png" alt=""></span><span><img src="_fuente/patio/retratos/varices-circulacion.png" alt=""></span><span><img src="_fuente/patio/retratos/propoleo-natural.png" alt=""></span></div>
+  </div>
+  <p class="nombre-estilo">NOMBRE</p>
+</section>
+<section class="cat">
+  <article class="rojo"><div class="vit"><img src="_fuente/patio/retratos/microdosis-relax.png" alt=""></div><div class="ab"><h3>Microdosis Relax</h3><div class="fila"><span class="p">$200</span><a class="pri"><svg class="i"><use href="#b"/></svg>Agregar</a></div></div></article>
+  <article class="agua"><div class="vit"><img src="_fuente/patio/retratos/antioxidante-13-1.png" alt=""></div><div class="ab"><h3>Antioxidante 13+1</h3><div class="fila"><span class="p">$350</span><a class="pri"><svg class="i"><use href="#b"/></svg>Agregar</a></div></div></article>
+  <article class="sol"><div class="vit"><img src="_fuente/patio/retratos/cannabidiol-full-spectrum-100mg.png" alt=""></div><div class="ab"><h3>Cannabidiol 100 mg</h3><div class="fila"><span class="p">$450</span><a class="pri"><svg class="i"><use href="#b"/></svg>Agregar</a></div></div></article>
+  <article class="lila"><div class="vit"><img src="_fuente/patio/retratos/aromazen-lavanda-cbd.png" alt=""></div><div class="ab"><h3>Aromazen Lavanda</h3><div class="fila"><span class="p">$180</span><a class="pri"><svg class="i"><use href="#b"/></svg>Agregar</a></div></div></article>
+</section>
+</template>
+<script>
+const nombres = { A: 'A. Vidrio de color', B: 'B. Revista', C: 'C. Arcilla' }
+const rutas = {
+  A: '<b>Microdosis</b><span style="background:#0e848c"></span><span style="background:#d8316f"></span><span style="background:#f2b90a"></span><span style="background:#9c60ae"></span>',
+  B: '<a class="si">Microdosis</a><a>Tinturas</a><a>Cuidado personal</a><a>CBD</a><a>Aromaterapia</a>',
+  C: '<b>Microdosis</b><span style="background:#0e848c"></span><span style="background:#d8316f"></span><span style="background:#f2b90a"></span><span style="background:#9c60ae"></span>',
+}
+for (const k of 'ABC') {
+  const d = document.createElement('div'); d.className = k; d.id = k
+  d.innerHTML = document.querySelector('#t').innerHTML.replace('RUTA', rutas[k]).replace('NOMBRE', nombres[k])
+  document.querySelector('#todo').append(d)
+}
+</script>
+</body>
+</html>
