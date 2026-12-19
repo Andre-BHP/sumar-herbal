@@ -41,7 +41,9 @@ e = e.replace(viejo, 'relM = relieve.clone(), tono = manchas(), piedra = losas()
 e = e.replace('fijar: v => { fijo = v; medir() },', "destruir() { activo = false; cancelAnimationFrame(id); removeEventListener('resize', medir); renderer.dispose(); renderer.forceContextLoss() }, fijar: v => { fijo = v; medir() },")
 # Rendimiento (2026-12-18): resolución y sombras más baratas; la escena ya baja la escala sola si va lenta.
 for a, b in [("Math.min(devicePixelRatio || 1, movil ? 1.6 : 1.75)", "Math.min(devicePixelRatio || 1, movil ? 1.25 : 1.5)"),
-             ("sol.shadow.mapSize.set(movil ? 2048 : 4096, movil ? 2048 : 4096)", "sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048)")]:
+             ("sol.shadow.mapSize.set(movil ? 2048 : 4096, movil ? 2048 : 4096)", "sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048)"),
+             # Meta de fluidez: 30 cuadros en celular y 55 en escritorio. Si no llega, baja la resolución (hasta 0.6).
+             ("lento > 1 / 34 && escala > 0.62", "lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62")]:
     assert a in e, a
     e = e.replace(a, b)
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')

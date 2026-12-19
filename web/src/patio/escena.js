@@ -351,7 +351,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
     cuartos.forEach((c, i) => { const ver = s < 1.02 || Math.abs(s - 1 - i) < 1.6; c.gr.visible = ver; for (const p of c.plantas) p.o.visible = ver })
     cuadros++; renderer.shadowMap.needsUpdate = sucio || (Math.abs(sMeta - s) > 0.004 && (!movil || cuadros % 2 === 0)) || cuadros % 4 === 0; sucio = false
     dibujar(t)
-    if (!quieto && !fijo && entrada >= 1 && quietud < 14) { lento += (dt - lento) * 0.06; if (++muestras > 24 && lento > 1 / 34 && escala > 0.62) { escala = Math.max(0.6, escala * 0.85); muestras = 0; medir() } }
+    if (!quieto && !fijo && entrada >= 1 && quietud < 14) { lento += (dt - lento) * 0.06; if (++muestras > 24 && lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62) { escala = Math.max(0.6, escala * 0.85); muestras = 0; medir() } }
   }
   // En movimiento manda la fluidez; en reposo, la nitidez (la mitad de cuadros, más resolución).
   let par = 0
