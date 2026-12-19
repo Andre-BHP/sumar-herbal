@@ -26,7 +26,29 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
-Diseño «El patio» en la tienda real, 2026-12-12.
+Pages con la tienda «El patio» (demostración estática) y optimización, 2026-12-19 (commit `eba378f`, desplegado 20:33 UTC).
+
+## Pages: demostración y rendimiento (2026-12-19)
+
+https://andre-bhp.github.io/sumar-herbal/ abre la tienda; las muestras A, B y C están en `archivo/muestras/`. Se construye con `web/scripts/demo-pages.mjs` en cada push a `main` que toque `web/`.
+
+Medido en la página publicada (Lighthouse 12.8 local, Edge; `capturas/optimizacion/pub*.json`):
+
+| | Antes (muestra d) | Ahora |
+|---|---|---|
+| Celular, puntaje | 25 | 82 (mediana de 3, equipo a ritmo normal); 68 con el equipo a la mitad de velocidad |
+| Celular, LCP simulado | 12.1 s | 3.4 s (en el navegador real, 0.3 a 0.6 s) |
+| Celular, TBT | 21.2 s | 0.46 s |
+| CLS | 0 | 0.001 |
+| Escritorio, puntaje | 38 | 98 a 100 (LCP 0.7 s, TBT 50 a 110 ms) |
+| 3D celular, CPU 4x | sin medir | 38 a 46 cuadros |
+| 3D escritorio (Intel UHD) | sin medir | 54 en movimiento tras ajustarse; 43 en reposo (más nitidez, mitad de cuadros) |
+
+Sin cumplir: celular 90 o más y LCP simulado menor de 2.5 s. El cuello es el arranque de React y Next (unos 450 ms de script con CPU 4x) y el estilo de una página de 1 300 elementos.
+
+Verificado en la publicada (360 y 1440 px, claro y oscuro, con y sin movimiento reducido): consola sin errores, ningún 404, axe WCAG 2 AA sin violaciones, sin scroll horizontal, ninguna llave en el HTML ni en los scripts. Capturas en `capturas/publicada/`.
+
+Cartas: dis-140 (guardar, pagar, cantidad, tema de tres, buscar), dis-053 (logo al inicio) y dis-059 (bolsa que cae, filtros, número que rueda) hechas; dis-152 (semitono) y dis-153 (curvas de nivel) hechas como código propio; dis-147 es herramienta de React Bits (no se instaló: se adaptan ideas sin librerías); dis-148, dis-149, dis-150 y dis-151 sin hacer.
 
 ## Qué sigue
 
@@ -52,6 +74,8 @@ S7: despliegue a Railway cuando André lo ordene. Guía en `DESPLIEGUE.md` (la d
 - [ADR 0001](docs/adr/0001-google-pay-con-stripe.md): PayPal no ofrece Google Pay a cuentas de México; Google Pay va con Stripe (ruta B) y PayPal con Orders v2.
 
 ## Capturas
+
+Pages publicada: `capturas/publicada/{360,1440}-{claro,oscuro}[-reducido]-{inicio,3d,catalogo}.png`.
 
 | Fase | 360 px | 1440 px |
 |---|---|---|
