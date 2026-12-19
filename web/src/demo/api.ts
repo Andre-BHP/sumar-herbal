@@ -28,7 +28,7 @@ export interface DatosPedidoNav {
 const CUPONES: Record<string, Cupon> = {
   BIENVENIDA: { id: 1, codigo: 'BIENVENIDA', tipo: 'porcentaje', valor: 10, minimoCentavos: 0, desde: null, hasta: null, usosMaximos: null, usos: 0, usosPorCliente: null, activo: true } as Cupon,
 }
-const SIN_CUENTAS = 'En esta demostración no hay cuentas. En la tienda real sí puedes crear la tuya.'
+const SIN_CUENTAS = 'Por ahora atendemos los pedidos por WhatsApp. Escríbenos y te ayudamos con gusto.'
 const CLAVE = 'sumar.demo.pedidos'
 
 const espera = <T>(v: T, ms = 350) => new Promise<T>((r) => setTimeout(() => r(v), ms))
@@ -103,7 +103,7 @@ export const api = {
   },
   rastrear: async (folio: string, email: string): Promise<VistaPedido> => {
     const p = guardados()[folio.trim().toUpperCase()]
-    if (!p || p.email !== email.trim().toLowerCase()) throw new ErrorApi(404, 'No encontramos un pedido con ese folio y correo en este navegador. En la demostración solo se guardan aquí.')
+    if (!p || p.email !== email.trim().toLowerCase()) throw new ErrorApi(404, 'No encontramos un pedido con ese folio y correo.')
     return espera(sinEmail(p))
   },
   configPagos: async () => ({ paypalClientId: null as string | null, stripeLlavePublicable: null as string | null }),

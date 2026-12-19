@@ -18,8 +18,7 @@ export default function PaginaPanel() {
     <section className="contenedor panel-demo">
       <h1>Panel de la tienda</h1>
       <p>
-        Aquí se surten los pedidos, se cambian precios y existencias, se crean cupones y se descarga el Excel de ventas. Necesita servidor y cuenta, así que en esta demostración lo ves en
-        capturas.
+        Desde aquí se surten los pedidos, se cambian precios y existencias, se crean cupones y se descarga el Excel de ventas.
       </p>
       {VISTAS.map(([archivo, texto]) => (
         <figure key={archivo}>

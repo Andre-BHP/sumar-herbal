@@ -251,7 +251,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   const ALTO = 0.62, CHICO = 0.4, TAN = Math.tan(MED), HUECO = 0.62, SEP = 0.78
   const FILAS = [{ z: 4.55, h: 0.3 }, { z: 3.75, h: 0.62 }, { z: 2.95, h: 0.94 }]
   const lugares = n => { const r = []; for (const f of FILAS) { const w = TAN * f.z - GRUESO / 2 - 0.35, m = Math.max(1, Math.floor((w - HUECO - SEP / 2) / SEP) + 1); for (let k = 0; k < m; k++) for (const lado of [-1, 1]) r.push({ x: lado * (HUECO + SEP / 2 + k * SEP), y: f.h, z: f.z }) } return r.slice(0, n).map((s, n) => ({ ...s, n })) }
-  const vistazo = (it, grande) => { it.grande = grande; it.f.userData.etiqueta.map = etiqueta(it.p, it.f.userData.aspecto, logo, grande ? 1 : (movil ? 0.32 : 0.42)); it.f.userData.etiqueta.needsUpdate = true }
+  const vistazo = (it, grande) => { it.grande = grande; it.f.userData.etiqueta.map = etiqueta(it.p, it.f.userData.aspecto, logo, grande ? 1 : (0.42)); it.f.userData.etiqueta.needsUpdate = true }
   cuartos.forEach((c, i) => {
     FILAS.forEach(f => { const w = TAN * f.z - GRUESO / 2 + 0.06, o = new T.Mesh(caja(w * 2, f.h, 0.8), c.canto); o.position.set(0, f.h / 2, f.z); o.castShadow = o.receiveShadow = true; c.g.add(o) })
     const ps = productos.filter(p => p.linea === c.l.id), sitios = lugares(ps.length - 1); let k = 0
@@ -289,8 +289,8 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   }
 
   // Salida
-  const PUNTOS = movil ? 14 : 22
-  const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }); rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType)
+  const PUNTOS = movil ? 10 : 22
+  const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: movil ? 0 : 4 }); rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType)
   const rtAo = new T.WebGLRenderTarget(4, 4)
   const u = { img: { value: rt.texture }, prof: { value: rt.depthTexture }, ao: { value: rtAo.texture }, px: { value: new T.Vector2() }, cerca: { value: cam.near }, lejos: { value: cam.far }, tanf: { value: 1 }, asp: { value: 1 }, foco: { value: 9 }, apert: { value: 1 }, t: { value: 0 }, velo: { value: 0 }, sol: { value: new T.Vector3() } }
   const mAo = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: OCLUSION, uniforms: u, depthTest: false, depthWrite: false })
@@ -299,7 +299,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
 
   let W = 1, A = 1, vertical = false, escala = 1, reposo = false, quietud = 0, fijo = 0
   const medir = () => {
-    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 1.25 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setPixelRatio(q); renderer.setSize(W, A, false)
+    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setPixelRatio(q); renderer.setSize(W, A, false)
     const w = Math.round(W * q), h = Math.round(A * q); rt.setSize(w, h); rtAo.setSize(w >> 1, h >> 1); u.px.value.set(1 / w, 1 / h); u.asp.value = W / A; cam.aspect = W / A; vertical = W / A < 0.95 || (W <= 820 && W / A < 1.3); cuartos.forEach(c => c.acomoda(vertical)); cam.updateProjectionMatrix(); sucio = true
   }
 

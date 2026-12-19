@@ -98,7 +98,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     $$<HTMLImageElement>('.frascos img').forEach((i) => {
       i.loading = 'lazy'
       i.decoding = 'async'
-      i.src = D.fotos[i.dataset.de!]
+      i.srcset = `${D.fotos[i.dataset.de!]} 1x, ${D.fotos[i.dataset.de!].replace(/\.webp$/, '-hd.webp')} 2x`
+        i.src = D.fotos[i.dataset.de!]
     })
     const ficha = $<HTMLDialogElement>('#ficha', caja)
     const todos = $('#todos', caja)
@@ -527,6 +528,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       $$<HTMLImageElement>('.piezas .frascos img').forEach((i) => {
         i.loading = 'lazy'
         i.decoding = 'async'
+        i.srcset = `${D.fotos[i.dataset.de!]} 1x, ${D.fotos[i.dataset.de!].replace(/\.webp$/, '-hd.webp')} 2x`
         i.src = D.fotos[i.dataset.de!]
       })
       filtra()

@@ -50,7 +50,13 @@ assert viejo in e
 e = e.replace(viejo, 'relM = relieve.clone(), tono = manchas(), piedra = losas(); relM.repeat.set(0.16, 0.16)')
 e = e.replace('fijar: v => { fijo = v; medir() },', "destruir() { activo = false; cancelAnimationFrame(id); removeEventListener('resize', medir); renderer.dispose(); renderer.forceContextLoss() }, fijar: v => { fijo = v; medir() },")
 # Rendimiento (2026-12-18): resolución y sombras más baratas; la escena ya baja la escala sola si va lenta.
-for a, b in [("Math.min(devicePixelRatio || 1, movil ? 1.6 : 1.75)", "Math.min(devicePixelRatio || 1, movil ? 1.25 : 1.5)"),
+# Celular (2026-12-19): nitidez antes que efectos. Resolución hasta 2x (antes 1.25, se veía borroso en pantallas
+# de 2.6x), sin MSAA (a esa densidad casi no se notan los dientes y es lo más caro en GPU de celular), desenfoque
+# de profundidad con 10 muestras (antes 14) y etiquetas de los frascos a la misma resolución que en escritorio.
+for a, b in [("Math.min(devicePixelRatio || 1, movil ? 1.6 : 1.75)", "Math.min(devicePixelRatio || 1, movil ? 2 : 1.5)"),
+             ("{ type: T.HalfFloatType, samples: 4 }", "{ type: T.HalfFloatType, samples: movil ? 0 : 4 }"),
+             ("const PUNTOS = movil ? 14 : 22", "const PUNTOS = movil ? 10 : 22"),
+             ("movil ? 0.32 : 0.42", "0.42"),
              ("sol.shadow.mapSize.set(movil ? 2048 : 4096, movil ? 2048 : 4096)", "sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048)"),
              # Meta de fluidez: 30 cuadros en celular y 55 en escritorio. Si no llega, baja la resolución (hasta 0.6).
              ("lento > 1 / 34 && escala > 0.62", "lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62")]:
@@ -68,6 +74,9 @@ tam = {}
 for f in sorted((SRC / 'retratos').glob('*.png')):
     im = Image.open(f).convert('RGBA')
     im = im.crop(im.getchannel('A').point(lambda v: 255 * (v > 24)).getbbox())
+    # Versión para pantallas de 2x y más (catálogo y ficha en celular): el doble, hasta donde da el original.
+    hd = im.copy(); hd.thumbnail((920, 1120), Image.LANCZOS)
+    hd.save(PUB / f'{f.stem}-hd.webp', 'WEBP', quality=80, method=6)
     im.thumbnail((460, 560), Image.LANCZOS)
     im.save(PUB / f'{f.stem}.webp', 'WEBP', quality=82, method=6)
     tam[f.stem] = list(im.size)

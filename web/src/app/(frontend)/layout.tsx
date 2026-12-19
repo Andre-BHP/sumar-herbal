@@ -6,10 +6,10 @@ import { CajonCarrito } from '@/tienda/componentes/CajonCarrito'
 import { Encabezado } from '@/tienda/componentes/Encabezado'
 import { Pie } from '@/tienda/componentes/Pie'
 import { TemaProvider } from '@/tienda/componentes/Tema'
-import { SITIO, whatsapp } from '@/tienda/datos'
+import { SITIO } from '@/tienda/datos'
 import '@/patio/patio.css'
 import './globales.css'
-import { BASE, DEMO, pub } from '@/tienda/ruta'
+import { BASE, pub } from '@/tienda/ruta'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
@@ -49,11 +49,6 @@ export default function Raiz({ children }: { children: ReactNode }) {
             </main>
             <Pie />
             <CajonCarrito />
-            {DEMO && (
-              <p className="aviso-demo">
-                Demostración: precios reales, pero no se cobra nada. <a href={whatsapp('Hola, vi la tienda en línea y quiero hacer un pedido.')}>Pide por WhatsApp</a>
-              </p>
-            )}
           </CarritoProvider>
         </TemaProvider>
       </body>

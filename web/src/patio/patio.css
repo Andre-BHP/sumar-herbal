@@ -300,8 +300,6 @@ html.oscuro .relieve{color:color-mix(in srgb,var(--tinta) 80%,var(--papel))}
 html.oscuro .escena img.dia,html:not(.oscuro) .escena img.noche{display:none}
 
 /* Aviso de la demostración estática (GitHub Pages). */
-.aviso-demo{position:fixed;left:.8rem;bottom:.8rem;z-index:40;max-width:calc(100vw - 1.6rem);margin:0;padding:.5rem .9rem;border-radius:99rem;background:var(--tinta);color:var(--papel);font-size:.82rem;font-weight:600;line-height:1.3;box-shadow:0 .4rem 1.2rem var(--sombra)}
-.aviso-demo a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
 .panel-demo{display:grid;gap:1.4rem;max-width:72rem}
 .panel-demo>p{max-width:60ch}
 .panel-demo figure{margin:0;display:grid;gap:.6rem}

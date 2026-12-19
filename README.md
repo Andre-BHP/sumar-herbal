@@ -1,31 +1,96 @@
 # Sumar Herbal
 
-Tienda en línea de productos naturistas de Sumar Herbal (Zapopan, Jalisco).
+Tienda en línea de productos naturistas de Sumar Herbal (Zapopan, Jalisco): microdosis, tinturas, cuidado personal, CBD y aromaterapia.
+
+**Ver la tienda:** https://andre-bhp.github.io/sumar-herbal/
+
+La versión de GitHub Pages es la tienda real compilada como sitio estático: mismo diseño, mismo catálogo y mismos precios. Como Pages no tiene servidor, ahí los pedidos se cierran por WhatsApp y el panel de administración se muestra con capturas (`/panel/`). La tienda completa, con cuentas, pagos y panel, corre con el servidor de `web/`.
+
+Avance, mediciones y pendientes: [`PROGRESO.md`](PROGRESO.md). Despliegue: [`DESPLIEGUE.md`](DESPLIEGUE.md). Sistema de diseño: [`DESIGN.md`](DESIGN.md).
+
+## Qué tiene
+
+**Tienda**
+- Portada «El patio»: cinco patios en 3D (three.js), uno por línea, con los frascos de cada producto. El recorrido se hace con el scroll; cada producto se puede girar y ver de cerca.
+- Catálogo con búsqueda sin acentos y filtros por línea; ficha de producto con descripción, presentación, ingredientes y modo de uso.
+- Bolsa, cupones, envío con costo fijo y envío gratis desde cierto monto (editable en el panel).
+- Pago con PayPal (Orders v2) y con Stripe (tarjeta, Google Pay, Apple Pay y OXXO). Los totales siempre se recalculan en el servidor y el stock se aparta mientras se paga.
+- Cuenta de cliente con pedidos y direcciones; rastreo de pedido por folio y correo.
+- Tema claro y oscuro. El cambio es una gota del color del producto que se está viendo.
+- Páginas legales, SEO local (datos estructurados, sitemap y robots), PWA y accesibilidad AA.
+
+**Panel de administración** (Payload CMS, en `/admin`)
+- Productos con fotos que se recortan y redimensionan solas, existencias y precios.
+- Pedidos: estado, historial, paquetería y número de guía; comprobante imprimible y etiqueta de envío.
+- Clientes, cupones, reglas de envío y bitácora de cambios (quién cambió qué y cuándo).
+- Tablero con ventas del día, pedidos por surtir y existencias bajas; exportación de ventas a Excel.
+- Usuarios con roles.
+
+## Estructura
 
 | Carpeta | Qué contiene |
 |---|---|
-| `backend/` | API en FastAPI con arquitectura hexagonal |
-| `frontend/` | Sitio en Angular |
-| `datos/` | Inventario de productos (`productos.csv`) y su generador |
+| `web/` | La aplicación: Next.js 16 con Payload CMS 3 y PostgreSQL, en TypeScript |
+| `web/src/app/` | Páginas de la tienda, rutas de la API (`(tienda)/api`), panel y Payload |
+| `web/src/patio/` | Portada «El patio»: escena 3D, frascos, plantas, fondos y cambio de tema |
+| `web/src/comercio/` | Reglas de negocio puras: cotización, cupones, envío, estados del pedido |
+| `web/src/servicios/` | Catálogo, pagos, correos, exportación a Excel |
+| `web/src/demo/` | Piezas que reemplazan al servidor en la versión estática de GitHub Pages |
+| `web/scripts/` | Carga de productos, generación de imágenes del patio y armado de la demostración |
+| `web/tests/` | Pruebas unitarias, de integración y de recorrido (Playwright) |
+| `datos/` | Inventario de productos (`productos.csv`) |
 | `fotos/` | Fotos originales de producto y sus versiones procesadas |
+| `muestras/` | Muestra D, fuente del diseño «El patio» (`muestras/_fuente/patio/`) |
+| `archivo/muestras/` | Propuestas de diseño A, B y C (no se publican) |
+| `capturas/` | Capturas de la tienda publicada, del backend y mediciones de rendimiento |
 | `docs/adr/` | Decisiones de arquitectura |
+| `legado/` | Versión anterior (FastAPI y Angular), solo de consulta |
 
-Avance y pendientes: [`PROGRESO.md`](PROGRESO.md).
+## Correr en local
 
-## Muestras de diseño
+Requisitos: Node 24 y Python 3 con Pillow (solo para regenerar imágenes del patio).
 
-`muestras/` tiene las propuestas de diseño en HTML estático. La elegida es la D, «El patio» (`muestras/d.html`): cinco patios en 3D, uno por línea, con tema claro y oscuro. Se publica en GitHub Pages en modo demostración: no hay pago ni servidor, y el botón de pago solo muestra un aviso.
+```bash
+cd web
+npm ci
+cp .env.example .env      # llenar los valores; .env nunca va al repositorio
+npm run pg                # PostgreSQL local en el puerto 54329 (otra terminal)
+npm run cargar            # carga el catálogo
+npm run dev               # http://localhost:3000
+```
 
-- Fuente: `muestras/_fuente/patio/` (`python construir.py` arma `muestras/d.html`; `node probar.mjs` corre las pruebas de recorrido).
-- Contrastes de los dos temas: `muestras/_fuente/patio/contrastes-oscuro.md`.
-- Capturas y videos: `muestras/capturas/`.
+Con `PAGOS_SIMULADOS=1` en `.env` se prueban los pagos sin llaves (solo en desarrollo).
+
+## Pruebas
+
+```bash
+npm test                  # unitarias e integración (Vitest)
+npm run build && npm start
+npm run test:e2e          # recorridos: comprar, pagar, rastrear y administrar (Playwright)
+```
+
+## GitHub Pages
+
+Cada push a `main` que toca `web/` corre `.github/workflows/pages.yml`, que arma la versión estática con:
+
+```bash
+node scripts/demo-pages.mjs ../sitio /sumar-herbal
+```
+
+El script copia `web/`, cambia el servidor por las piezas de `web/src/demo/` (catálogo exportado y pedidos guardados en el navegador), compila con `output: 'export'` y deja el sitio en `sitio/`. No usa secretos.
+
+## Pagos y secretos
+
+Las llaves de PayPal, Stripe, Resend y R2 viven solo en `web/.env` en local y en el panel del hosting en producción; `web/.env.example` lleva los nombres sin valores. Primero se prueba en sandbox y después se pasa a modo *live*.
 
 ## Herramientas y créditos
 
-- **three.js** (MIT, Copyright © 2010-2026 three.js authors): escena 3D de la muestra D, empaquetada dentro de `d.html`.
-- **Tipografías** con licencia SIL Open Font License 1.1, autoalojadas: Young Serif, Archivo, Sansita y Sansita Swashed, Alegreya y Alegreya Sans, Atkinson Hyperlegible Next, Figtree y Gabarito.
-- **iroFactory**, por RemiH06 (MIT): https://github.com/RemiH06/iroFactory. La luz entre hojas del catálogo y del pie toma la idea de `iro-012` (`shared/components/bookworm/greenhouse.js`). El dibujo y el código son propios; no se copió código.
-- **React Bits**, por David Haz (MIT + Commons Clause): https://reactbits.dev. Las curvas de nivel del catálogo toman la idea de *Topography* y el semitono de los frascos, la de *Halftone Reveal*. Se escribieron desde cero en `muestras/_fuente/patio/fondos.js`. No se copió ni se redistribuye código de React Bits, porque su cláusula Commons Clause no permite redistribuir sus componentes ni versiones portadas.
-- **Memoires**: el cambio de tema con mancha de tinta se adaptó como una gota de extracto (`muestras/_fuente/patio/tema.js`).
+- **Next.js**, **Payload CMS**, **PostgreSQL**, **three.js** (MIT, Copyright © 2010-2026 three.js authors).
+- **Tipografías** con licencia SIL Open Font License 1.1, autoalojadas: Young Serif, Archivo, Sansita Swashed.
+- **iroFactory**, por RemiH06 (MIT): https://github.com/RemiH06/iroFactory. La luz entre hojas del catálogo y del pie toma la idea de `iro-012`. El dibujo y el código son propios.
+- **React Bits**, por David Haz (MIT + Commons Clause): https://reactbits.dev. Las curvas de nivel del catálogo (*Topography*), el semitono de los frascos (*Halftone Reveal*) y las letras que se vuelven trazo (*Tech Text*) toman sus ideas y se escribieron desde cero. No se copia ni se redistribuye código de React Bits.
+- **Memoires**: el cambio de tema con mancha de tinta se adaptó como una gota de extracto.
 - **Fotos de producto**: propiedad de Sumar Herbal. Las etiquetas 3D se redibujaron a partir de ellas, sin frases de salud.
-- Herramientas de desarrollo: esbuild, Playwright, axe-core, Pillow y ffmpeg.
+- Desarrollo y pruebas: Vitest, Playwright, axe-core, Lighthouse, Pillow, sharp.
+
+Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.

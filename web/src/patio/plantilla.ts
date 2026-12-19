@@ -97,7 +97,8 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
   }
   const img = (s: string, clase = '') => {
     const [w, h] = (TAM as Record<string, number[]>)[s]
-    return `<img${clase} src="${foto(s)}" alt="" width="${w}" height="${h}" decoding="async" loading="lazy" fetchpriority="low">`
+    // En pantallas de 2x o más se pide la versión -hd (scripts/patio.py).
+    return `<img${clase} src="${foto(s)}"${clase.includes('sombra') ? '' : ` srcset="${foto(s)} 1x, ${pub(`/img/patio/${s}-hd.webp`)} 2x"`} alt="" width="${w}" height="${h}" decoding="async" loading="lazy" fetchpriority="low">`
   }
 
   const patio = (l: Linea) => {

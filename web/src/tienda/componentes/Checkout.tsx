@@ -356,7 +356,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                   ) : null}
                   {!pagos.paypalClientId && !pagos.stripeLlavePublicable && (
                     <>
-                      <p className="aviso-error">Los pagos en línea aún no están activados. Escríbenos por WhatsApp con tu folio y te ayudamos a pagar.</p>
+                      <p className={s.ayuda}>Mándanos tu folio por WhatsApp y te decimos cómo pagar.</p>
                       <a className="boton boton-secundario" href={whatsapp(`Hola, quiero pagar mi pedido ${pedido.folio}.`)} target="_blank" rel="noopener">Pagar por WhatsApp</a>
                     </>
                   )}
