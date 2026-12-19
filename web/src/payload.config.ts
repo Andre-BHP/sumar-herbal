@@ -52,8 +52,17 @@ export default buildConfig({
   onInit: async (payload) => {
     const db = (payload.db as any).drizzle
     await db.execute(sql`CREATE EXTENSION IF NOT EXISTS pg_trgm`)
-    await db.execute(sql.raw(`CREATE OR REPLACE FUNCTION sin_acentos(t text) RETURNS text IMMUTABLE LANGUAGE sql AS $$ SELECT translate(lower(t), 'áéíóúüñ', 'aeiouun') $$`))
-    await db.execute(sql.raw(`CREATE INDEX IF NOT EXISTS productos_busqueda_trgm ON productos USING gin (sin_acentos(nombre || ' ' || coalesce(objetivo,'') || ' ' || coalesce(descripcion,'')) gin_trgm_ops)`))
+    // Los trabajadores del build inician a la vez: si dos crean lo mismo, Postgres responde
+    // «tuple concurrently updated». Se crea solo si falta y un choque así no detiene el arranque.
+    const crear = async (q: string) => {
+      try {
+        await db.execute(sql.raw(q))
+      } catch (e) {
+        if (!/concurrently updated|already exists/i.test(String((e as Error)?.cause ?? e))) throw e
+      }
+    }
+    await crear(`DO $f$ BEGIN IF to_regprocedure('sin_acentos(text)') IS NULL THEN CREATE FUNCTION sin_acentos(t text) RETURNS text IMMUTABLE LANGUAGE sql AS $$ SELECT translate(lower(t), 'áéíóúüñ', 'aeiouun') $$; END IF; END $f$`)
+    await crear(`CREATE INDEX IF NOT EXISTS productos_busqueda_trgm ON productos USING gin (sin_acentos(nombre || ' ' || coalesce(objetivo,'') || ' ' || coalesce(descripcion,'')) gin_trgm_ops)`)
   },
   plugins: [
     s3Storage({
