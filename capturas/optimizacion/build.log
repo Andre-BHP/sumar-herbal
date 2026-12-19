@@ -1,0 +1,73 @@
+
+> sumar-herbal@1.0.0 build
+> cross-env NODE_OPTIONS="--no-deprecation --max-old-space-size=8000" next build --webpack
+
+▲ Next.js 16.4.6 (webpack)
+- Environments: .env
+✓ Running next.config.ts took 663ms
+- Experiments (use with caution):
+  ✓ globalNotFound
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 39.2s
+  Running TypeScript ...
+  Finished TypeScript in 38.0s ...
+  Collecting page data using 11 workers ...
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
+  Generating static pages using 11 workers (0/54) ...
+  Generating static pages using 11 workers (13/54) 
+  Generating static pages using 11 workers (26/54) 
+  Generating static pages using 11 workers (40/54) 
+✓ Generating static pages using 11 workers (54/54) in 9.4s
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)                              Revalidate  Expire
+┌ ○ /                                            5m      1y
+├ ○ /_not-found
+├ ƒ /admin/[[...segments]]
+├ ƒ /api/[...slug]
+├ ƒ /api/tienda/admin/exportar
+├ ƒ /api/tienda/buscar
+├ ƒ /api/tienda/cotizar
+├ ƒ /api/tienda/mis-pedidos
+├ ƒ /api/tienda/pagos
+├ ƒ /api/tienda/paypal/capturar/[id]
+├ ƒ /api/tienda/paypal/orden
+├ ƒ /api/tienda/paypal/webhook
+├ ƒ /api/tienda/pedido
+├ ƒ /api/tienda/rastrear
+├ ƒ /api/tienda/stripe/intento
+├ ƒ /api/tienda/stripe/simular
+├ ƒ /api/tienda/stripe/webhook
+├ ○ /catalogo                                    5m      1y
+├ ƒ /checkout
+├ ○ /cuenta
+├   /legal/[doc]
+│ ├ ● /legal/privacidad
+│ ├ ● /legal/terminos
+│ └ ● /legal/envios
+├ ○ /manifest.webmanifest
+├ ○ /nosotros                                    1h      1y
+├ ƒ /panel/pedido/[id]
+├ ƒ /pedido/[folio]
+├   /producto/[slug]
+│ ├ ● /producto/microdosis-hipertension          5m      1y
+│ ├ ● /producto/microdosis-diabetes              5m      1y
+│ ├ ● /producto/microdosis-relax                 5m      1y
+│ └ ● [+25 more paths]
+├ ○ /rastrear
+├ ○ /robots.txt
+└ ○ /sitemap.xml                                 1h      1y
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

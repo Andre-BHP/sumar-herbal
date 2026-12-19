@@ -1,7 +1,7 @@
 /* Generado por scripts/patio.py desde muestras/_fuente/patio/pagina.html. No editar a mano. */
-@font-face{font-family:"Young Serif";src:url(/fuentes/young-serif-400.woff2) format("woff2");font-weight:400;font-display:block}
-@font-face{font-family:"Sansita Swashed";src:url(/fuentes/sansita-swashed-var.woff2) format("woff2");font-weight:300 900;font-display:block}
-@font-face{font-family:Archivo;src:url(/fuentes/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:"Young Serif";src:url(/fuentes/young-serif-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sansita Swashed";src:url(/fuentes/sansita-swashed-var.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:Archivo;src:url(/fuentes/archivo.woff2) format("woff2");font-weight:100 900;font-display:swap}@font-face{font-family:"Archivo Etiqueta";src:url(/fuentes/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 /* Todo color de la interfaz pasa por estas variables: el tema oscuro solo tendrá que cambiarlas. */
 :root{--papel:#fff5ea;--papel2:#f7e6d8;--tinta:#34101c;--tinta2:color-mix(in srgb,var(--tinta) 72%,var(--papel));--cielo:#f6c9b4;--foco:#34101c;
  --muro:#bd1420;--fondo:#8a0d17;--texto:#fff1e6;--boton:#ffc933;--btinta:#3b0a10;
@@ -307,3 +307,8 @@ html.oscuro .escena img.dia,html:not(.oscuro) .escena img.noche{display:none}
 .panel-demo figure{margin:0;display:grid;gap:.6rem}
 .panel-demo img{width:100%;height:auto;border-radius:1.4rem;border:1px solid var(--orilla);background:var(--papel)}
 .panel-demo figcaption{font-weight:600}
+
+/* Rendimiento: lo que no se ve en la primera pantalla no se calcula hasta que se acerca. */
+.paso:not(.portada),.azulejos,.pie-pagina{content-visibility:auto}
+.azulejos{contain-intrinsic-size:auto 4200px}
+.pie-pagina{contain-intrinsic-size:auto 900px}

@@ -32,12 +32,18 @@ quitar('src', 'app', '(frontend)', 'sitemap.ts')
 quitar('src', 'app', 'robots.ts')
 quitar('src', 'app', '(frontend)', 'pedido', '[folio]')
 quitar('tests')
+quitar('scripts')
+// Letras que solo usan el panel y la impresión.
+for (const f of fs.readdirSync(en('public', 'fuentes'))) if (/^(fraunces|geist|inter)/.test(f)) quitar('public', 'fuentes', f)
 // Datos y API de la demostración en lugar de la base y del servidor.
 poner('src/demo/catalogo.ts', 'src', 'servicios', 'catalogo.ts')
 poner('src/demo/api.ts', 'src', 'tienda', 'api.ts')
 poner('src/demo/paginas/pedido.tsx', 'src', 'app', '(frontend)', 'pedido', 'page.tsx')
 poner('src/demo/paginas/checkout.tsx', 'src', 'app', '(frontend)', 'checkout', 'page.tsx')
 poner('src/demo/paginas/panel.tsx', 'src', 'app', '(frontend)', 'panel', 'page.tsx')
+// En la exportación estática solo existen las fichas que se generan al compilar.
+const ficha = en('src', 'app', '(frontend)', 'producto', '[slug]', 'page.tsx')
+fs.writeFileSync(ficha, fs.readFileSync(ficha, 'utf8').replace('export const dynamicParams = true', 'export const dynamicParams = false'))
 // Las url() del CSS no llevan la base de la ruta solas.
 const css = en('src', 'patio', 'patio.css')
 fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replaceAll('url(/fuentes/', `url(${BASE}/fuentes/`))
@@ -57,6 +63,25 @@ execSync('npx next build --webpack', {
 fs.rmSync(SALIDA, { recursive: true, force: true })
 fs.cpSync(en('out'), SALIDA, { recursive: true })
 fs.writeFileSync(path.join(SALIDA, '.nojekyll'), '')
+// Next 16 guarda los segmentos de precarga en carpetas (__next.X/__PAGE__.txt) pero el navegador los pide
+// con puntos (__next.X.__PAGE__.txt); en un hosting estático serían 404. Se deja una copia con el nombre pedido.
+const aplanar = (dir) => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    if (!e.isDirectory()) continue
+    if (e.name.startsWith('__next.')) {
+      const copiar = (d, prefijo) => {
+        for (const x of fs.readdirSync(d, { withFileTypes: true })) {
+          const q = path.join(d, x.name)
+          if (x.isDirectory()) copiar(q, `${prefijo}.${x.name}`)
+          else fs.copyFileSync(q, path.join(dir, `${prefijo}.${x.name}`))
+        }
+      }
+      copiar(p, e.name)
+    } else aplanar(p)
+  }
+}
+aplanar(SALIDA)
 // GitHub Pages sirve 404.html para cualquier ruta que no existe.
 if (fs.existsSync(path.join(SALIDA, '404', 'index.html'))) fs.copyFileSync(path.join(SALIDA, '404', 'index.html'), path.join(SALIDA, '404.html'))
 console.log(`demo: sitio en ${SALIDA} con base ${BASE}`)

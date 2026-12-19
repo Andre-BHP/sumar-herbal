@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef } from 'react'
 import { useCarrito, type LineaCarrito } from '@/tienda/carrito'
-import { crearPatio } from './escena.js'
+import type { crearPatio } from './escena.js'
 import { semitono, topografia } from './fondos.js'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import type { DatosPatio } from './plantilla'
@@ -31,7 +31,18 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       [...e.querySelectorAll(q)] as E[]
     const D = datos
     const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches
-    const movil = innerWidth <= 820
+    // Equipos con pocos núcleos: la calidad de celular aunque la pantalla sea grande.
+    // Imagen fija de un patio: se pide la primera vez que se muestra.
+    const muestra = (f: HTMLImageElement, si: boolean) => {
+      const delTema = f.classList.contains(document.documentElement.classList.contains('oscuro') ? 'noche' : 'dia')
+      if (si && delTema && f.dataset.src) {
+        f.srcset = f.dataset.srcset ?? ''
+        f.src = f.dataset.src
+        delete f.dataset.src
+      }
+      f.classList.toggle('ve', si)
+    }
+    const movil = innerWidth <= 820 || (navigator.hardwareConcurrency || 8) <= 4
     const lineas = (
       LINEAS as unknown as { id: string; nombre: string; paleta: string; inicial: string }[]
     ).filter((l) => $(`#${l.id}`, caja))
@@ -83,7 +94,11 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const pasos = $$('.paso'),
       fotos = $$<HTMLImageElement>('.escena img'),
       ruta = [...document.querySelectorAll<HTMLAnchorElement>('.ruta a')]
-    $$<HTMLImageElement>('.frascos img').forEach((i) => (i.src = D.fotos[i.dataset.de!]))
+    $$<HTMLImageElement>('.frascos img').forEach((i) => {
+      i.loading = 'lazy'
+      i.decoding = 'async'
+      i.src = D.fotos[i.dataset.de!]
+    })
     const ficha = $<HTMLDialogElement>('#ficha', caja)
     const todos = $('#todos', caja)
     const lugar = () => Math.max(0, Math.min(N, scrollY / pasos[0].offsetHeight - 0.17))
@@ -103,7 +118,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       })
       $('.titular', caja).style.cssText =
         s > 0.16 ? 'opacity:0;transform:translateY(30px);pointer-events:none;visibility:hidden' : ''
-      if (!patio) fotos.forEach((f) => f.classList.toggle('ve', Number(f.dataset.i) === c))
+      if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === c))
     }
     en('scroll', posicion, { passive: true })
     en('resize', posicion)
@@ -389,7 +404,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         regreso = true
         patio?.activar(true)
         patio?.saltar(i + 1)
-        if (!patio) fotos.forEach((f) => f.classList.toggle('ve', Number(f.dataset.i) === i + 1))
+        if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === i + 1))
       }
       elige(p)
       pintaFicha()
@@ -565,14 +580,22 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     pintaFavs()
 
     // Tema: la escena 3D cambia los muros y la luz; los productos no.
-    enDoc('tema', () => patio?.tema(raiz.classList.contains('oscuro')))
+    enDoc('tema', () => {
+      patio?.tema(raiz.classList.contains('oscuro'))
+      fotos.forEach((f) => f.classList.contains('ve') && muestra(f, true))
+    })
 
     // Fondos animados: se pausan fuera de la vista o con la pestaña oculta.
     // Una sola vez por página (en desarrollo React monta dos veces el mismo HTML).
+    // Están fuera de la primera pantalla: se preparan cuando el navegador queda libre.
     if (!caja.dataset.fondos) {
       caja.dataset.fondos = '1'
-      topografia($('.azulejos .relieve', caja), $('.azulejos', caja))
-      $$('.frascos').forEach(semitono)
+      const libre = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300))
+      libre(() => {
+        if (!vivo) return
+        topografia($('.azulejos .relieve', caja), $('.azulejos', caja))
+        $$('.frascos').forEach(semitono)
+      })
     }
     const vistos = new Set<Element>()
     const zonas = [...document.querySelectorAll('.azulejos,.pie-pagina')]
@@ -595,14 +618,28 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     else if (location.hash === '#todos') requestAnimationFrame(() => todos.scrollIntoView())
 
     // 3D: si el equipo no puede, se quedan las imágenes del mismo patio.
+    // Se arma con la primera señal de la persona (mover, tocar, desplazar o una tecla): mientras, se ve la
+    // imagen fija del mismo patio. Así la página pinta y responde rápido y three.js se baja aparte.
+    const primeraSenal = () =>
+      new Promise<void>((listo) => {
+        const tipos = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'scroll'] as const
+        const ya = () => {
+          tipos.forEach((t) => removeEventListener(t, ya))
+          listo()
+        }
+        tipos.forEach((t) => addEventListener(t, ya, { passive: true, signal: ac.signal }))
+      })
     ;(async () => {
+      await primeraSenal()
+      if (!vivo) return
+      const { crearPatio } = await import('./escena.js')
       const logo = new Image()
       logo.src = pub('/img/patio/logo.webp')
       await Promise.all([
         logo.decode(),
         document.fonts.load('900 100px "Sansita Swashed"', 'Sumar'),
-        document.fonts.load('900 100px Archivo', 'Sumar'),
-        document.fonts.load('500 20px Archivo', 'Sumar'),
+        document.fonts.load('900 100px "Archivo Etiqueta"', 'Sumar'),
+        document.fonts.load('500 20px "Archivo Etiqueta"', 'Sumar'),
       ]).catch(() => {})
       await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)))
       if (!vivo) return

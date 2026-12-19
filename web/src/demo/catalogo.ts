@@ -4,8 +4,8 @@
  */
 import { coincide } from '@/tienda/busqueda'
 import { pub } from '@/tienda/ruta'
-import type { Linea } from '../comercio/tipos'
-import datos from './catalogo.json'
+import type { Linea } from '@/comercio/tipos'
+import datos from '@/demo/catalogo.json'
 
 export interface ProductoVista {
   id: number

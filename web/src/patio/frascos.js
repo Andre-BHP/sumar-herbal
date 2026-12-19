@@ -142,7 +142,7 @@ export function frasco(tipo, mat) {
   return g
 }
 
-const F = (c, peso, tam, est = 'normal') => { c.font = `${peso} ${tam}px Archivo, "Archivo Narrow", Arial, sans-serif`; if ('fontStretch' in c) c.fontStretch = est }
+const F = (c, peso, tam, est = 'normal') => { c.font = `${peso} ${tam}px "Archivo Etiqueta", "Archivo Narrow", Arial, sans-serif`; if ('fontStretch' in c) c.fontStretch = est }
 function linea(c, t, x, y, ancho, peso, tam, est, color) {
   F(c, peso, tam, est); c.fillStyle = color; const w = c.measureText(t).width
   c.save(); c.translate(x, y); if (w > ancho) c.scale(ancho / w, 1); c.fillText(t, 0, 0); c.restore()
@@ -233,7 +233,7 @@ export function etiqueta(p, aspecto, logo, escala = 1) {
     const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#f4dc2c'); g.addColorStop(0.45, '#f1e27a'); g.addColorStop(0.62, '#8ccbe0'); g.addColorStop(0.8, '#5fb1d6'); g.addColorStop(1, '#f0d22a'); c.fillStyle = g; c.fillRect(0, 0, W, H)
     c.strokeStyle = '#1f4a1c'; c.lineWidth = 10; for (const r of [490, 420]) { c.beginPath(); c.arc(x, H / 2, r, 0, 7); c.stroke() }
     for (let i = 0; i < 44; i++) { c.save(); c.translate(x, H / 2); c.rotate(i * P / 22); c.fillStyle = i % 2 ? '#1f4a1c' : '#c2291d'; c.beginPath(); c.moveTo(-18, -434); c.lineTo(18, -434); c.lineTo(0, -476); c.fill(); c.restore() }
-    log(250, 230); c.font = '900 10px Archivo'; linea(c, 'UNGÜENTO', x, 520, 680, 900, 160, 'normal', '#16380f'); linea(c, 'CBD', x, 660, 420, 900, 140, 'normal', '#16380f'); linea(c, 'Producto natural', x, 750, 480, 700, 62, 'normal', '#16380f')
+    log(250, 230); c.font = '900 10px "Archivo Etiqueta"'; linea(c, 'UNGÜENTO', x, 520, 680, 900, 160, 'normal', '#16380f'); linea(c, 'CBD', x, 660, 420, 900, 140, 'normal', '#16380f'); linea(c, 'Producto natural', x, 750, 480, 700, 62, 'normal', '#16380f')
   } else {
     c.fillStyle = '#f4f4f1'; c.fillRect(0, 0, W, H)
     c.fillStyle = e.color; c.beginPath(); c.moveTo(0, 0); c.lineTo(W, 0); c.lineTo(W, 360); c.quadraticCurveTo(x, 425, 0, 360); c.fill()

@@ -29,3 +29,7 @@ backend/media/
 # Resultados de Playwright
 frontend/test-results/
 frontend/playwright-report/
+
+# Demostración estática de Pages (web/scripts/demo-pages.mjs)
+/sitio/
+/.demo-web/

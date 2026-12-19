@@ -21,13 +21,13 @@ export function Encabezado() {
   const n = carrito.piezas
   return (
     <header className="barra">
-      <Link className="marca" href="/" aria-label="Sumar Herbal, ir al inicio">
-        <img src={pub('/img/patio/logo.webp')} alt="" width={40} height={40} />
+      <Link className="marca" href="/" prefetch={false} aria-label="Sumar Herbal, ir al inicio">
+        <img src={pub('/img/patio/logo-96.webp')} alt="" width={40} height={40} fetchPriority="low" />
         <span>Sumar Herbal</span>
       </Link>
       <nav className="ruta" aria-label="Patios">
         {LINEAS_PATIO.map((l) => (
-          <Link key={l.id} href={`/#${l.id}`} style={vars(l.paleta)} data-patio={l.id}>
+          <Link key={l.id} href={`/#${l.id}`} prefetch={false} style={vars(l.paleta)} data-patio={l.id}>
             <span>{l.corto ?? l.nombre}</span>
           </Link>
         ))}

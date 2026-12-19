@@ -14,6 +14,7 @@ for (const [tema, prefijo] of [
   await ctx.addInitScript((t) => localStorage.setItem('sumar-tema', t), tema)
   const p = await ctx.newPage()
   await p.goto(base + '/')
+  await p.mouse.move(20, 300) // el 3D se arma con la primera señal de la persona
   await p.waitForFunction(() => window.patio, null, { timeout: 60000 })
   await p.addStyleTag({ content: '.barra,.paso,.azulejos,.pie-pagina,nextjs-portal{visibility:hidden!important}' })
   for (let i = 0; i < 6; i++) {
@@ -25,6 +26,7 @@ for (const [tema, prefijo] of [
     await p.waitForTimeout(1800)
     const png = await p.screenshot()
     await sharp(png).webp({ quality: 74, effort: 6 }).toFile(`public/img/patio/${prefijo}${i}.webp`)
+    await sharp(png).resize(800, 500).webp({ quality: 72, effort: 6 }).toFile(`public/img/patio/${prefijo}${i}-800.webp`)
     console.log(`${prefijo}${i}.webp`)
   }
   await ctx.close()

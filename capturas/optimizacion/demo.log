@@ -1,0 +1,47 @@
+▲ Next.js 16.4.6 (webpack)
+⚠ Specified "headers" will not automatically work with "output: export". See more info here: https://nextjs.org/docs/messages/export-no-custom-routes
+✓ Running next.config.ts took 65ms
+- Experiments (use with caution):
+  ✓ globalNotFound
+  ✓ inlineCss
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 23.2s
+  Running TypeScript ...
+  Finished TypeScript in 11.6s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/43) ...
+  Generating static pages using 11 workers (10/43) 
+  Generating static pages using 11 workers (21/43) 
+  Generating static pages using 11 workers (32/43) 
+✓ Generating static pages using 11 workers (43/43) in 2.6s
+  Finalizing page optimization ...
+  Collecting build traces ...
+⚠ rewrites, redirects, and headers are not applied when exporting your application, detected (headers). See more info here: https://nextjs.org/docs/messages/export-no-custom-routes
+
+Route (app)                              Revalidate  Expire
+┌ ○ /                                            5m      1y
+├ ○ /_not-found
+├ ○ /catalogo                                    5m      1y
+├ ○ /checkout
+├ ○ /cuenta
+├   /legal/[doc]
+│ ├ ● /legal/privacidad
+│ ├ ● /legal/terminos
+│ └ ● /legal/envios
+├ ○ /manifest.webmanifest
+├ ○ /nosotros                                    1h      1y
+├ ○ /panel
+├ ○ /pedido
+├   /producto/[slug]
+│ ├ ● /producto/microdosis-hipertension          5m      1y
+│ ├ ● /producto/microdosis-diabetes              5m      1y
+│ ├ ● /producto/microdosis-relax                 5m      1y
+│ └ ● [+25 more paths]
+└ ○ /rastrear
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+demo: sitio en C:\Users\andre\OneDrive\Documentos\Proyectos\SumarHerbal\sitio con base /sumar-herbal

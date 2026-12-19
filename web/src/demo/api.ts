@@ -6,8 +6,8 @@
 import { cotizar, nuevoFolio } from '@/comercio/reglas'
 import type { Cotizacion, Cupon } from '@/comercio/tipos'
 import type { VistaPedido } from '@/servicios/vistas'
-import { CATALOGO_DEMO } from './catalogo'
-import datos from './catalogo.json'
+import { CATALOGO_DEMO } from '@/demo/catalogo'
+import datos from '@/demo/catalogo.json'
 
 export class ErrorApi extends Error {
   constructor(

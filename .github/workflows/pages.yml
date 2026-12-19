@@ -1,9 +1,10 @@
-# Publica las muestras de diseño (HTML estático) en GitHub Pages. No despliega la tienda ni usa secretos.
+# Publica en GitHub Pages la demostración estática de la tienda (web/ con el diseño «El patio»).
+# No despliega la tienda real ni usa secretos: sin .env, sin base de datos y sin pasarelas de pago.
 name: Pages
 on:
   push:
     branches: [main]
-    paths: ['muestras/**', '.github/workflows/pages.yml']
+    paths: ['web/**', 'capturas/backend/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +12,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -20,14 +21,17 @@ jobs:
       url: ${{ steps.despliegue.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Armar el sitio
-        run: |
-          mkdir -p sitio/muestras/_fuente/patio sitio/fotos/originales
-          cp -r muestras/*.html muestras/capturas muestras/img sitio/muestras/
-          cp -r muestras/_fuente/patio/quietas muestras/_fuente/patio/retratos sitio/muestras/_fuente/patio/
-          cp fotos/originales/logo.png sitio/fotos/originales/
-          printf '<!doctype html><meta charset="utf-8"><title>Sumar Herbal, muestras</title><meta http-equiv="refresh" content="0; url=muestras/"><a href="muestras/">Ver las muestras de diseño</a>\n' > sitio/index.html
-          touch sitio/.nojekyll
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Instalar
+        working-directory: web
+        run: npm ci --no-audit --no-fund
+      - name: Armar la demostración
+        working-directory: web
+        run: node scripts/demo-pages.mjs ../sitio /sumar-herbal
       - uses: actions/upload-pages-artifact@v3
         with:
           path: sitio

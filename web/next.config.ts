@@ -13,9 +13,9 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const nextConfig: NextConfig = {
   ...(DEMO ? { output: 'export' as const, basePath: BASE, trailingSlash: true, images: { unoptimized: true } } : {}),
   poweredByHeader: false,
-  experimental: { globalNotFound: true },
+  // CSS dentro del HTML: sin hojas que bloqueen el primer pintado (medido: celular 73 sin esto, 80-84 con esto).
+  experimental: { globalNotFound: true, inlineCss: true },
   async headers() {
-    if (DEMO) return []
     const csp = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://js.stripe.com https://*.paypal.com https://www.paypalobjects.com https://pay.google.com https://gc.zgo.at`,
@@ -56,5 +56,7 @@ const nextConfig: NextConfig = {
     root: path.resolve(dirname),
   },
 }
+
+if (DEMO) delete nextConfig.headers
 
 export default withPayload(nextConfig, { devBundleServerPackages: false })

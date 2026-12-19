@@ -140,7 +140,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   const fondo = new T.Color(lineas[0].cielo); escena.background = fondo.clone()
   const cieloDe = k => noche ? (k < 0 ? oscuro.raiz.cielo : oscuro.cielos[lineas[k].id]) : (k < 0 ? '#f6c9b4' : lineas[k].cielo)
   const sol = new T.DirectionalLight(0xfff0da, 3.5); sol.castShadow = true
-  sol.shadow.mapSize.set(movil ? 2048 : 4096, movil ? 2048 : 4096); Object.assign(sol.shadow.camera, { left: -16.5, right: 16.5, top: 16.5, bottom: -16.5, near: 2, far: 70 }); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.025; sol.shadow.radius = 1.6; renderer.shadowMap.autoUpdate = false
+  sol.shadow.mapSize.set(movil ? 1024 : 2048, movil ? 1024 : 2048); Object.assign(sol.shadow.camera, { left: -16.5, right: 16.5, top: 16.5, bottom: -16.5, near: 2, far: 70 }); sol.shadow.bias = -0.0006; sol.shadow.normalBias = 0.025; sol.shadow.radius = 1.6; renderer.shadowMap.autoUpdate = false
   escena.add(sol, sol.target)
   const cielo = new T.HemisphereLight(0xdfe9ff, 0xffd9c0, 0.8); escena.add(cielo)
   const memo = new Map(), muroDe = (p, c) => { const h = p.muro || c.l.muro; if (!noche) return new T.Color(h); if (!memo.has(h)) memo.set(h, contrario(h)); return memo.get(h) }
@@ -299,7 +299,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
 
   let W = 1, A = 1, vertical = false, escala = 1, reposo = false, quietud = 0, fijo = 0
   const medir = () => {
-    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 1.6 : 1.75); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setPixelRatio(q); renderer.setSize(W, A, false)
+    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 1.25 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setPixelRatio(q); renderer.setSize(W, A, false)
     const w = Math.round(W * q), h = Math.round(A * q); rt.setSize(w, h); rtAo.setSize(w >> 1, h >> 1); u.px.value.set(1 / w, 1 / h); u.asp.value = W / A; cam.aspect = W / A; vertical = W / A < 0.95 || (W <= 820 && W / A < 1.3); cuartos.forEach(c => c.acomoda(vertical)); cam.updateProjectionMatrix(); sucio = true
   }
 

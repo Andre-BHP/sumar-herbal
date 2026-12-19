@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: { default: 'Sumar Herbal | Herbolaria de Zapopan', template: '%s | Sumar Herbal' },
   description: 'Herbolaria de Zapopan en cinco patios: microdosis, tinturas, cuidado personal, CBD y aromaterapia. Envíos a todo México.',
   openGraph: { locale: 'es_MX', siteName: 'Sumar Herbal', type: 'website', images: [pub('/img/marca/icono-512.png')] },
-  icons: { icon: pub('/img/patio/logo.webp'), apple: pub('/img/marca/icono-192.png') },
+  icons: { icon: pub('/img/patio/logo-96.webp'), apple: pub('/img/marca/icono-192.png') },
 }
 
 export const viewport: Viewport = { themeColor: '#fff5ea', width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' }
@@ -29,7 +29,8 @@ export default function Raiz({ children }: { children: ReactNode }) {
     <html lang="es-MX" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ANTES }} />
-        <link rel="preload" href={pub('/fuentes/archivo-var.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
+        {/* Las dos letras del titular (lo más grande de la primera vista); Archivo entra con swap. */}
+        <link rel="preload" href={pub('/fuentes/sansita-swashed-var.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href={pub('/fuentes/young-serif-400.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>

@@ -27,6 +27,7 @@ for (const tema of ['claro', 'oscuro']) {
     const p = await ctx.newPage()
     for (const [nombre, ruta] of TOMAS) {
       await p.goto(base + ruta, { waitUntil: 'networkidle' })
+      await p.mouse.move(20, 300) // el 3D se arma con la primera señal de la persona
       await p.waitForTimeout(ruta.startsWith('/#') || ruta === '/' ? 3500 : 800)
       const desborde = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       await p.screenshot({ path: `${destino}/${nombre}-${tema}-${ancho}.png` })

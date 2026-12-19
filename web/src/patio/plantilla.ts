@@ -91,7 +91,7 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
   const nombre = (s: string) => esc(productos[s].nombre)
   const img = (s: string, clase = '') => {
     const [w, h] = (TAM as Record<string, number[]>)[s]
-    return `<img${clase} src="${foto(s)}" alt="" width="${w}" height="${h}" decoding="async" loading="lazy">`
+    return `<img${clase} src="${foto(s)}" alt="" width="${w}" height="${h}" decoding="async" loading="lazy" fetchpriority="low">`
   }
 
   const patio = (l: Linea) => {
@@ -133,12 +133,15 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
     // Respaldo sin 3D (y mientras carga): de día y de noche; solo la primera de cada tema se pide de entrada.
     FOTOS: (['dia', 'noche'] as const)
       .flatMap((m) =>
-        [0, 1, 2, 3, 4, 5].map(
-          (i) =>
-            `<img class="${m}${i === 0 ? ' ve' : ''}" data-i="${i}" src="${pub('/img/patio/')}quieta-${m === 'noche' ? 'noche-' : ''}${i}.webp" alt="" width="1600" height="1000"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`,
-        ),
+        [0, 1, 2, 3, 4, 5].map((i) => {
+          const f = `${pub('/img/patio/')}quieta-${m === 'noche' ? 'noche-' : ''}${i}`
+          // Se piden cuando hacen falta (Patio.tsx y el script de abajo).
+          return `<img class="${m}${i === 0 ? ' ve' : ''}" data-i="${i}" data-src="${f}.webp" data-srcset="${f}-800.webp 800w, ${f}.webp 1600w" sizes="100vw" alt="" width="1600" height="1000" decoding="async" fetchpriority="low">`
+        }),
       )
-      .join(''),
+      .join('') +
+      // Al leer la página: pide solo la primera imagen del tema que se ve (la otra no se baja).
+      `<script>(function(){var o=document.documentElement.classList.contains('oscuro')?'noche':'dia',i=document.querySelector('.escena img.'+o+'[data-i="0"]');if(i){i.srcset=i.dataset.srcset;i.src=i.dataset.src;delete i.dataset.src}})()</script>`,
     PUERTAS: puertas,
     PATIOS: lineas.map(patio).join('\n  '),
     PIEZAS: lineas.map(estante).join(''),
