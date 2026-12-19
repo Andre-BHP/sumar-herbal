@@ -26,7 +26,7 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
-Pages: catálogo diferido, portada más ligera y pulido del patio, 2026-12-19 (commit `400becb`, desplegado 21:45 UTC).
+Celular más nítido (3D a 2x, retratos HD), sin avisos de lo que falta y README completo, 2026-12-19 (commit `287d483`, desplegado 22:36 UTC). Celular calibrado 85, LCP 3.6 s, TBT 276 ms; 3D con CPU 4x 30 a 33 cuadros; escritorio 49 a 51 en movimiento.
 
 ## Pages: demostración y rendimiento (2026-12-19)
 
