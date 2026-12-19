@@ -55,27 +55,6 @@ const AGREGA =
   `<span class="agregador" data-slug="@"><button class="boton" data-mas>${ico('bolsa')}Agregar</button><span class="contador" role="group" aria-label="Cantidad" hidden>` +
   `<button data-menos>${ico('menos')}</button><span>0</span><button data-mas>${ico('mas')}</button></span></span>`
 
-/** Lo que el patio necesita de cada producto (lo que viaja al navegador). */
-export type ProductoPatio = Pick<
-  ProductoVista,
-  'id' | 'slug' | 'nombre' | 'linea' | 'precioCentavos' | 'stock' | 'disponible' | 'descripcion' | 'presentacion' | 'ingredientes' | 'modoUso' | 'ventaEnLinea'
->
-
-export const paraPatio = (p: ProductoVista): ProductoPatio => ({
-  id: p.id,
-  slug: p.slug,
-  nombre: p.nombre,
-  linea: p.linea,
-  precioCentavos: p.precioCentavos,
-  stock: p.stock,
-  disponible: p.disponible,
-  descripcion: p.descripcion,
-  presentacion: p.presentacion,
-  ingredientes: p.ingredientes,
-  modoUso: p.modoUso,
-  ventaEnLinea: p.ventaEnLinea,
-})
-
 export function armarPatio(lista: ProductoVista[]): { html: string; datos: DatosPatio } {
   const porSlug = new Map(lista.map((p) => [p.slug, p]))
   // Solo los productos que tienen envase 3D y retrato; los nuevos del panel aparecen en /catalogo.
