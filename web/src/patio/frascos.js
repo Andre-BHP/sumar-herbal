@@ -103,7 +103,7 @@ export function frasco(tipo, mat) {
     suma(torno([[0, 0.02], [R - 0.1, 0.02], [R - 0.1, 0.31], [0, 0.31]], 72), mat.hueco, 0, false)
     suma(estriada(R - 0.055, 0.19, 64, 0.025), mat.rueda, 0.125)
     suma(torno([[R, 0.3], [R, 2.2], [R - 0.004, 2.215], [R - 0.022, 2.228], [R - 0.022, 2.244], [0, 2.244]], 120), pl)
-    suma(torno([[0, 2.236], [R - 0.022, 2.236], [R - 0.004, 2.252], [R + 0.004, 2.27], [R + 0.004, 2.74], ...arco(R - 0.2, 2.74, 0.204, 0, P / 2, 14), [0.2, 2.955], [0, 2.965]], 120), pl)
+    suma(torno([[0, 2.236], [R - 0.022, 2.236], [R - 0.004, 2.252], [R + 0.004, 2.27], [R + 0.004, 2.74], ...arco(R - 0.2, 2.74, 0.204, 0, P / 2, 14), [0.2, 2.955], [0, 2.965]], 120), pl); suma(torno([[R - 0.003, 2.226], [R - 0.003, 2.258]], 120), new T.MeshStandardMaterial({ color: 0x6d6f75, roughness: 0.8 }), 0, false); suma(torno([[R + 0.001, 0.29], [R + 0.001, 0.31]], 120), new T.MeshStandardMaterial({ color: 0xa9abb0, roughness: 0.7 }), 0, false); for (const o of g.children) if (o.material === pl) o.receiveShadow = true
     et = { r: R + 0.004, y: 1.25, h: 1.38, ang: P * 0.7, papel: true }
     for (const o of g.children) o.scale.z = 0.56
   } else if (tipo === 'carton') {

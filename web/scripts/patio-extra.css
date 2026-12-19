@@ -37,3 +37,13 @@ html.oscuro .escena img.dia,html:not(.oscuro) .escena img.noche{display:none}
 .paso:not(.portada),.azulejos,.pie-pagina{content-visibility:auto}
 .azulejos{contain-intrinsic-size:auto 4200px}
 .pie-pagina{contain-intrinsic-size:auto 900px}
+
+/* La gota del cambio de tema toma el color del producto que se está viendo (--gota-c, lo pone tema.js);
+   en la portada queda el ámbar del extracto. */
+.gota-cae{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--gota-c,#e8a032) 22%,#fff),var(--gota-c,#e8a032) 42%,color-mix(in srgb,var(--gota-c,#e8a032) 55%,#000))}
+.gota-orilla{background:radial-gradient(circle at var(--gx) var(--gy),color-mix(in srgb,var(--gota-c,#e8a032) 45%,#fff),var(--gota-c,#e8a032) 35%,color-mix(in srgb,var(--gota-c,#e8a032) 50%,#000) 80%)}
+
+/* dis-149: la letra bajo el cursor se vuelve contorno con nodos, como en un editor de vectores. */
+.trazo{display:inline-block;white-space:pre;transition:color .18s,-webkit-text-stroke-color .18s}
+.trazo.vector{color:transparent;-webkit-text-stroke:1.5px currentColor;text-shadow:none;background:radial-gradient(circle,currentColor 0 2px,transparent 2.5px) 0 0/50% 50% no-repeat,radial-gradient(circle,currentColor 0 2px,transparent 2.5px) 100% 100%/50% 50% no-repeat;-webkit-background-clip:border-box;outline:1px dashed color-mix(in srgb,currentColor 45%,transparent);outline-offset:2px}
+.trazo.vector{-webkit-text-stroke-color:var(--tinta)}

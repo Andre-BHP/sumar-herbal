@@ -28,9 +28,19 @@ for _x, _y in [("lienzo.className = 'semitono'; caja.append(lienzo)", "lienzo.cl
 (DEST / 'fondos.js').write_text(_g, 'utf-8', newline='\n')
 # Etiquetas de los frascos con la Archivo de ancho variable (ver las fuentes abajo).
 _f = (DEST / 'frascos.js').read_text('utf-8')
-for _x, _y in [('px Archivo, "Archivo Narrow"', 'px "Archivo Etiqueta", "Archivo Narrow"'), ("'900 10px Archivo'", '\'900 10px "Archivo Etiqueta"\'')]:
+for _x, _y in [('px Archivo, "Archivo Narrow"', 'px "Archivo Etiqueta", "Archivo Narrow"'), ("'900 10px Archivo'", '\'900 10px "Archivo Etiqueta"\''),
+               # Desodorante stick más real: la junta entre tapa y cuerpo se ve como ranura oscura, y el cuerpo
+               # recibe la sombra de la tapa y de la rueda (antes se veía como una pieza blanca sin juntas).
+               ("[0.2, 2.955], [0, 2.965]], 120), pl)",
+                "[0.2, 2.955], [0, 2.965]], 120), pl); suma(torno([[R - 0.003, 2.226], [R - 0.003, 2.258]], 120), new T.MeshStandardMaterial({ color: 0x6d6f75, roughness: 0.8 }), 0, false); suma(torno([[R + 0.001, 0.29], [R + 0.001, 0.31]], 120), new T.MeshStandardMaterial({ color: 0xa9abb0, roughness: 0.7 }), 0, false); for (const o of g.children) if (o.material === pl) o.receiveShadow = true")]:
     assert _x in _f, _x
     _f = _f.replace(_x, _y)
+# Gota del tema con el color del producto que se ve (patio-extra.css usa --gota-c).
+_h = (DEST / 'tema.js').read_text('utf-8')
+_x = "let punto = desde ?? { x: innerWidth / 2, y: innerHeight * 0.3 }, gota = null"
+assert _x in _h
+_h = _h.replace(_x, _x + "\n    const pa = document.querySelector('.paso.activo'), cg = pa && getComputedStyle(pa).getPropertyValue('--muro').trim(); cg ? raiz.style.setProperty('--gota-c', cg) : raiz.style.removeProperty('--gota-c')")
+(DEST / 'tema.js').write_text(_h, 'utf-8', newline='\n')
 (DEST / 'frascos.js').write_text(_f, 'utf-8', newline='\n')
 e = (DEST / 'escena.js').read_text('utf-8')
 assert 'fijar: v => { fijo = v; medir() },' in e
@@ -46,6 +56,11 @@ for a, b in [("Math.min(devicePixelRatio || 1, movil ? 1.6 : 1.75)", "Math.min(d
              ("lento > 1 / 34 && escala > 0.62", "lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62")]:
     assert a in e, a
     e = e.replace(a, b)
+# Plantas: el vaivén se ve (antes 0.8 grados); dos ondas, una lenta como ráfaga.
+for a, b in [("p.o.rotation.z = Math.sin(t * 0.0009 + p.f) * 0.014 * p.v; p.o.rotation.x = Math.cos(t * 0.0007 + p.f * 1.3) * 0.01 * p.v",
+              "p.o.rotation.z = (Math.sin(t * 0.0011 + p.f) * 0.042 + Math.sin(t * 0.00031 + p.f * 2.3) * 0.03) * p.v; p.o.rotation.x = Math.cos(t * 0.0008 + p.f * 1.3) * 0.026 * p.v")]:
+    assert a in e, a
+    e = e.replace(a, b)
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')
 
 # Retratos de producto sobre transparente, mismo recorte que construir.py.
@@ -56,6 +71,9 @@ for f in sorted((SRC / 'retratos').glob('*.png')):
     im.thumbnail((460, 560), Image.LANCZOS)
     im.save(PUB / f'{f.stem}.webp', 'WEBP', quality=82, method=6)
     tam[f.stem] = list(im.size)
+    # Versión chica para las puertas de la portada (se ven de unos 45 px de ancho).
+    mini = im.copy(); mini.thumbnail((240, 290), Image.LANCZOS)
+    mini.save(PUB / f'{f.stem}-mini.webp', 'WEBP', quality=80, method=6)
 (DEST / 'tamanos.json').write_text(json.dumps(tam, indent=1), 'utf-8')
 
 # Imágenes fijas: las saca scripts/quietas.mjs de la tienda (día y noche); aquí solo si faltan.

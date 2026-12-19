@@ -342,7 +342,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
     colocar(quieto ? 0 : t)
     cuartos.forEach((c, i) => {
       pintar(c); const cerca = Math.abs(s - 1 - i) < 1.4 || s < 1
-      if (cerca && !quieto) for (const p of c.plantas) { p.o.rotation.z = Math.sin(t * 0.0009 + p.f) * 0.014 * p.v; p.o.rotation.x = Math.cos(t * 0.0007 + p.f * 1.3) * 0.01 * p.v }
+      if (cerca && !quieto) for (const p of c.plantas) { p.o.rotation.z = (Math.sin(t * 0.0011 + p.f) * 0.042 + Math.sin(t * 0.00031 + p.f * 2.3) * 0.03) * p.v; p.o.rotation.x = Math.cos(t * 0.0008 + p.f * 1.3) * 0.026 * p.v }
       const g = c.giro; if (g.arrastra) g.a = g.meta; else { g.v += ((g.meta - g.a) * 60 - g.v * 12) * dt; g.a += g.v * dt }
       const d = Math.abs(s - 1 - i), ve = s < 1.05 || d < 0.85
       if (ve && !c.ve) { c.ve = true; c.reloj = quieto ? 99 : 0 } else if (!ve && s > 1.05 && d > 1.6) c.ve = false

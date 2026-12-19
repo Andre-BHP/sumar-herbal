@@ -53,6 +53,7 @@ export function crearTema(alCambiar, durante = () => {}) {
     corriendo = true
     const m = reduce() ? null : (lista ?? crearMancha()); lista = null
     let punto = desde ?? { x: innerWidth / 2, y: innerHeight * 0.3 }, gota = null
+    const pa = document.querySelector('.paso.activo'), cg = pa && getComputedStyle(pa).getPropertyValue('--muro').trim(); cg ? raiz.style.setProperty('--gota-c', cg) : raiz.style.removeProperty('--gota-c')
     if (m) { const c = await cae(punto.x, punto.y); gota = c.gota; punto = { x: c.x, y: c.y } }
     const clases = ['tema-cambia', m ? 'gota' : 'tema-suave']; raiz.classList.add(...clases)
     let orilla = null

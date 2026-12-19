@@ -8,6 +8,7 @@ import { useEffect, useRef } from 'react'
 import { useCarrito, type LineaCarrito } from '@/tienda/carrito'
 import type { crearPatio } from './escena.js'
 import { semitono, topografia } from './fondos.js'
+import { trazos } from './trazos'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import type { DatosPatio } from './plantilla'
 import { pub } from '@/tienda/ruta'
@@ -632,6 +633,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         topografia($('.azulejos .relieve', caja), $('.azulejos', caja))
         caja.dataset.semitono = '1'
         $$('.frascos').forEach(semitono)
+        trazos(caja.querySelector<HTMLElement>('#t-todos'))
       })
     }
     const vistos = new Set<Element>()

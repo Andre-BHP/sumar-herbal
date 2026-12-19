@@ -89,6 +89,12 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
     }
   }
   const nombre = (s: string) => esc(productos[s].nombre)
+  // Puertas de la portada: primera pantalla, se ven chicas. Versión de 240 px (scripts/patio.py).
+  const mini = (s: string) => {
+    const [w, h] = (TAM as Record<string, number[]>)[s]
+    const k = Math.min(1, 240 / w, 290 / h)
+    return `<img src="${pub(`/img/patio/${s}-mini.webp`)}" alt="" width="${Math.round(w * k)}" height="${Math.round(h * k)}" decoding="async">`
+  }
   const img = (s: string, clase = '') => {
     const [w, h] = (TAM as Record<string, number[]>)[s]
     return `<img${clase} src="${foto(s)}" alt="" width="${w}" height="${h}" decoding="async" loading="lazy" fetchpriority="low">`
@@ -125,7 +131,7 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
   const puertas = lineas
     .map(
       (l) =>
-        `<a class="puerta" href="#${l.id}" style="${viste(l.paleta)}"><span class="arco">${img(l.inicial)}</span><span>${corto(l)}</span></a>`,
+        `<a class="puerta" href="#${l.id}" style="${viste(l.paleta)}"><span class="arco">${mini(l.inicial)}</span><span>${corto(l)}</span></a>`,
     )
     .join('')
 
