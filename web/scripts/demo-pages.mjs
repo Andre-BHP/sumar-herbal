@@ -83,6 +83,29 @@ const aplanar = (dir) => {
   }
 }
 aplanar(SALIDA)
+// Primero se pinta, luego se arranca React: los scripts de Next (async) se insertan después del primer cuadro.
+// Con red rápida llegaban antes de pintar y retrasaban el primer pintado (y el LCP) unos cientos de ms.
+// Se siguen precargando con <link rel=preload>; solo se pospone su ejecución.
+const SCRIPT = /<script src="([^"]+)"(?: id="([^"]+)")? async=""><\/script>/g
+const posponer = (dir) => {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) posponer(p)
+    else if (e.name.endsWith('.html')) {
+      const html = fs.readFileSync(p, 'utf8')
+      const lista = [...html.matchAll(SCRIPT)].map((m) => [m[1], m[2] ?? ''])
+      if (!lista.length) continue
+      let primero = true
+      const nuevo = html.replace(SCRIPT, () => {
+        if (!primero) return ''
+        primero = false
+        return `<script>(function(){var s=${JSON.stringify(lista)},y=0;function go(){if(y)return;y=1;s.forEach(function(a){var e=document.createElement('script');e.src=a[0];e.async=true;if(a[1])e.id=a[1];document.head.appendChild(e)})}requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,800)})()</script>`
+      })
+      fs.writeFileSync(p, nuevo)
+    }
+  }
+}
+posponer(SALIDA)
 // GitHub Pages sirve 404.html para cualquier ruta que no existe.
 if (fs.existsSync(path.join(SALIDA, '404', 'index.html'))) fs.copyFileSync(path.join(SALIDA, '404', 'index.html'), path.join(SALIDA, '404.html'))
 console.log(`demo: sitio en ${SALIDA} con base ${BASE}`)
