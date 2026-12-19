@@ -663,6 +663,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     // imagen fija del mismo patio. Así la página pinta y responde rápido y three.js se baja aparte.
     const primeraSenal = () =>
       new Promise<void>((listo) => {
+        // En la demostración estática React arranca con esa misma señal (scripts/demo-pages.mjs): no se espera otra.
+        if ((window as unknown as { __senal?: number }).__senal) return listo()
         const tipos = ['pointermove', 'pointerdown', 'touchstart', 'wheel', 'keydown', 'scroll'] as const
         const ya = () => {
           tipos.forEach((t) => removeEventListener(t, ya))
@@ -712,6 +714,9 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         console.warn('Sin 3D:', (e as Error).message)
       }
     })()
+
+    // Aviso para la demostración estática: React ya está listo y se pueden repetir los clics guardados.
+    dispatchEvent(new Event('sumar:listo'))
 
     return () => {
       vivo = false
