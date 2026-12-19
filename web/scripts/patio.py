@@ -19,6 +19,13 @@ PUB.mkdir(parents=True, exist_ok=True)
 
 for m in ['escena.js', 'frascos.js', 'plantas.js', 'fondos.js', 'tema.js', 'datos.js']:
     shutil.copyfile(SRC / m, DEST / m)
+# Un canvas de semitono solo cuando la vitrina se acerca (en táctil nunca): menos lienzos en la página.
+_g = (DEST / 'fondos.js').read_text('utf-8')
+for _x, _y in [("lienzo.className = 'semitono'; caja.append(lienzo)", "lienzo.className = 'semitono'"),
+               ("  async function preparar() {\n", "  async function preparar() {\n    if (!lienzo.isConnected) caja.append(lienzo)\n")]:
+    assert _x in _g, _x
+    _g = _g.replace(_x, _y)
+(DEST / 'fondos.js').write_text(_g, 'utf-8', newline='\n')
 # Etiquetas de los frascos con la Archivo de ancho variable (ver las fuentes abajo).
 _f = (DEST / 'frascos.js').read_text('utf-8')
 for _x, _y in [('px Archivo, "Archivo Narrow"', 'px "Archivo Etiqueta", "Archivo Narrow"'), ("'900 10px Archivo'", '\'900 10px "Archivo Etiqueta"\'')]:

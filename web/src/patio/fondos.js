@@ -49,10 +49,11 @@ export function topografia(lienzo, seccion) {
 // Semitono: los frascos de la cabecera de cada línea se ven como impresión de puntos; bajo el cursor aparece la foto en color.
 export function semitono(caja) {
   const imgs = [...caja.querySelectorAll('img')], lienzo = document.createElement('canvas'), c = lienzo.getContext('2d'), CELDA = 7
-  lienzo.setAttribute('aria-hidden', 'true'); lienzo.className = 'semitono'; caja.append(lienzo)
+  lienzo.setAttribute('aria-hidden', 'true'); lienzo.className = 'semitono'
   const cab = caja.closest('.cab-linea'), fotos = document.createElement('canvas'), puntos = document.createElement('canvas')
   let W = 0, A = 0, r = 1, foco = { x: 0, y: 0, k: 0, meta: 0 }, id = 0
   async function preparar() {
+    if (!lienzo.isConnected) caja.append(lienzo)
     await Promise.all(imgs.map(i => i.decode().catch(() => {})))
     r = Math.min(devicePixelRatio || 1, 2); W = caja.clientWidth; A = caja.clientHeight; if (!W || !A) return
     for (const k of [lienzo, fotos, puntos]) { k.width = Math.round(W * r); k.height = Math.round(A * r) }

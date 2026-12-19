@@ -141,7 +141,7 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
       )
       .join('') +
       // Al leer la página: pide solo la primera imagen del tema que se ve (la otra no se baja).
-      `<script>(function(){var o=document.documentElement.classList.contains('oscuro')?'noche':'dia',i=document.querySelector('.escena img.'+o+'[data-i="0"]');if(i){i.srcset=i.dataset.srcset;i.src=i.dataset.src;delete i.dataset.src}})()</script>`,
+      `<script>(function(){var o=document.documentElement.classList.contains('oscuro')?'noche':'dia',i=document.querySelector('.escena img.'+o+'[data-i="0"]');if(i){i.fetchPriority='high';i.srcset=i.dataset.srcset;i.src=i.dataset.src;delete i.dataset.src}})()</script>`,
     PUERTAS: puertas,
     PATIOS: lineas.map(patio).join('\n  '),
     PIEZAS: lineas.map(estante).join(''),
