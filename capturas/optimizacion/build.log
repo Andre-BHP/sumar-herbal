@@ -4,17 +4,16 @@
 
 ▲ Next.js 16.4.6 (webpack)
 - Environments: .env
-✓ Running next.config.ts took 61ms
+✓ Running next.config.ts took 159ms
 - Experiments (use with caution):
   ✓ globalNotFound
   ✓ inlineCss
 
   Creating an optimized production build ...
-✓ Compiled successfully in 17.2s
+✓ Compiled successfully in 29.2s
   Running TypeScript ...
-  Finished TypeScript in 7.6s ...
+  Finished TypeScript in 18.6s ...
   Collecting page data using 11 workers ...
-<claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
 <claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
 <claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
 <claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
@@ -25,7 +24,7 @@
   Generating static pages using 11 workers (13/54) 
   Generating static pages using 11 workers (26/54) 
   Generating static pages using 11 workers (40/54) 
-✓ Generating static pages using 11 workers (54/54) in 5.9s
+✓ Generating static pages using 11 workers (54/54) in 10.8s
   Finalizing page optimization ...
   Collecting build traces ...
 

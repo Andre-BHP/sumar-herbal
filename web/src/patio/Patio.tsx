@@ -499,18 +499,54 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     escucha($('.filtros', caja), 'click', (e) => {
       const b = (e.target as Element).closest<HTMLElement>('button')
       if (b) {
+        armarPiezas()
         linea = b.dataset.f ?? ''
         filtra()
       }
     })
-    escucha(campo, 'input', filtra)
+    escucha(campo, 'input', () => {
+      armarPiezas()
+      filtra()
+    })
+    escucha(campo, 'focus', armarPiezas)
     escucha($('[data-limpia]', caja), 'click', () => {
       linea = ''
       campo.value = ''
       filtra()
       campo.focus()
     })
-    filtra()
+    // El catálogo llega en un <template> (plantilla.ts): se arma al acercarse, al buscar o al filtrar.
+    const molde = $<HTMLTemplateElement>('template[data-piezas]', caja)
+    let piezasListas = !molde
+    function armarPiezas() {
+      if (piezasListas || !vivo) return
+      piezasListas = true
+      molde!.parentNode!.insertBefore(molde!.content, molde)
+      molde!.remove()
+      $$<HTMLImageElement>('.piezas .frascos img').forEach((i) => {
+        i.loading = 'lazy'
+        i.decoding = 'async'
+        i.src = D.fotos[i.dataset.de!]
+      })
+      filtra()
+      pintar.current()
+      pintaFavs()
+      if (caja.dataset.semitono) $$('.piezas .frascos').forEach(semitono)
+    }
+    if (piezasListas) filtra()
+    else {
+      $('.cuantos', caja).textContent = prods.length + ' productos'
+      const cerca = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return
+          cerca.disconnect()
+          armarPiezas()
+        },
+        { rootMargin: '1500px 0px' },
+      )
+      cerca.observe($('#todos', caja))
+      limpiar.push(() => cerca.disconnect())
+    }
     escucha($('.piezas', caja), 'click', (e) => {
       const v = (e.target as Element).closest('.vitrina')
       if (v) abreFicha(por((v.closest('.pieza') as HTMLElement).dataset.slug!))
@@ -594,6 +630,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       libre(() => {
         if (!vivo) return
         topografia($('.azulejos .relieve', caja), $('.azulejos', caja))
+        caja.dataset.semitono = '1'
         $$('.frascos').forEach(semitono)
       })
     }

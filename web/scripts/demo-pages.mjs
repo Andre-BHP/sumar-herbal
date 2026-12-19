@@ -12,7 +12,8 @@ import sharp from 'sharp'
 const WEB = path.resolve(import.meta.dirname, '..')
 const SALIDA = path.resolve(WEB, process.argv[2] ?? '../sitio')
 const BASE = process.argv[3] ?? '/sumar-herbal'
-const COPIA = path.resolve(WEB, '../.demo-web')
+// DEMO_COPIA permite armar la copia fuera de carpetas sincronizadas (OneDrive) en local.
+const COPIA = path.resolve(WEB, process.env.DEMO_COPIA ?? '../.demo-web')
 
 const fuera = new Set(['node_modules', '.next', 'out', 'test-results', 'playwright-report', '.env', '.env.local'])
 fs.rmSync(COPIA, { recursive: true, force: true })

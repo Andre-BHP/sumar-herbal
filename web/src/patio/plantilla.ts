@@ -144,7 +144,9 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
       `<script>(function(){var o=document.documentElement.classList.contains('oscuro')?'noche':'dia',i=document.querySelector('.escena img.'+o+'[data-i="0"]');if(i){i.fetchPriority='high';i.srcset=i.dataset.srcset;i.src=i.dataset.src;delete i.dataset.src}})()</script>`,
     PUERTAS: puertas,
     PATIOS: lineas.map(patio).join('\n  '),
-    PIEZAS: lineas.map(estante).join(''),
+    // El catálogo (unos 800 nodos) va en un <template>: no entra al DOM ni se calcula su estilo hasta que la
+    // persona se acerca a él, lo busca o lo filtra (Patio.tsx, armarPiezas). El texto sigue en el HTML.
+    PIEZAS: `<template data-piezas>${lineas.map(estante).join('')}</template>`,
     AGREGADOR: AGREGA.replace('data-slug="@"', 'data-slug=""'),
     FILTROS:
       `<button class="ficha-pieza" data-f="" aria-pressed="true" style="--fondo:var(--tinta);--texto:var(--papel)">Todos <b>${prods.length}</b></button>` +
