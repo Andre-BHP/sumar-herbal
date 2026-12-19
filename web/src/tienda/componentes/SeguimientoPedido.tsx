@@ -7,6 +7,7 @@ import type { VistaPedido } from '@/servicios/vistas'
 import { api, ErrorApi, pedidoRecordado, recordarPedido } from '../api'
 import { ESTADOS, fecha, pesos, whatsapp } from '../datos'
 import s from './SeguimientoPedido.module.css'
+import { rutaPedido } from '../ruta'
 
 const PASOS = ['pendiente', 'pagado', 'preparando', 'enviado', 'entregado'] as const
 const CERRADOS = ['cancelado', 'reembolsado']
@@ -52,7 +53,7 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
       const p = await api.rastrear(folioForm.trim().toUpperCase(), correoForm)
       recordarPedido(p.folio, correoForm.trim().toLowerCase())
       setPedido(p)
-      router.replace(`/pedido/${p.folio}`)
+      router.replace(rutaPedido(p.folio))
     } catch (err) {
       setError(err instanceof ErrorApi ? err.message : 'Algo salió mal.')
     } finally {

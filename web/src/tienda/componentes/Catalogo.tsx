@@ -6,6 +6,7 @@ import { coincide } from '../busqueda'
 import { LINEAS, pesos } from '../datos'
 import { TarjetaProducto } from './TarjetaProducto'
 import { lineaPatio, vars } from '@/patio/vestir'
+import { DEMO } from '../ruta'
 
 type Orden = 'destacados' | 'precio-asc' | 'precio-desc' | 'nombre'
 
@@ -23,7 +24,7 @@ export function Catalogo({ productos }: { productos: ProductoVista[] }) {
   // Búsqueda tolerante en el servidor (pg_trgm) para errores de dedo; la local responde al instante.
   useEffect(() => {
     const t = q.trim()
-    if (t.length < 3) return setServidor(null)
+    if (DEMO || t.length < 3) return setServidor(null)
     const c = new AbortController()
     const id = setTimeout(() => {
       fetch(`/api/tienda/buscar?q=${encodeURIComponent(t)}`, { signal: c.signal })

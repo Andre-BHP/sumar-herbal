@@ -8,6 +8,7 @@ import { CUERPO } from './cuerpo'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import OSC from './oscuro.json'
 import TAM from './tamanos.json'
+import { pub } from '@/tienda/ruta'
 
 type Linea = (typeof LINEAS)[number] & { corto?: string; rotulo?: string[] }
 type Pieza = (typeof PRODUCTOS)[number]
@@ -36,7 +37,7 @@ export interface DatosPatio {
 
 const esc = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const foto = (s: string) => `/img/patio/${s}.webp`
+const foto = (s: string) => pub(`/img/patio/${s}.webp`)
 const corto = (l: Linea) => l.corto ?? l.nombre
 const ico = (n: string) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`
 const PAL = PALETAS as Record<string, Record<string, string>>
@@ -129,8 +130,14 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
     .join('')
 
   const piezas: Record<string, string> = {
-    FOTOS: [0, 1, 2, 3, 4, 5]
-      .map((i) => `<img src="/img/patio/quieta-${i}.webp" alt=""${i === 0 ? ' class=ve' : ''}>`)
+    // Respaldo sin 3D (y mientras carga): de día y de noche; solo la primera de cada tema se pide de entrada.
+    FOTOS: (['dia', 'noche'] as const)
+      .flatMap((m) =>
+        [0, 1, 2, 3, 4, 5].map(
+          (i) =>
+            `<img class="${m}${i === 0 ? ' ve' : ''}" data-i="${i}" src="${pub('/img/patio/')}quieta-${m === 'noche' ? 'noche-' : ''}${i}.webp" alt="" width="1600" height="1000"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'}>`,
+        ),
+      )
       .join(''),
     PUERTAS: puertas,
     PATIOS: lineas.map(patio).join('\n  '),

@@ -10,6 +10,7 @@ import { crearPatio } from './escena.js'
 import { semitono, topografia } from './fondos.js'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import type { DatosPatio } from './plantilla'
+import { pub } from '@/tienda/ruta'
 
 type P = (typeof PRODUCTOS)[number] & DatosPatio['productos'][string]
 type Patio3D = ReturnType<typeof crearPatio>
@@ -102,7 +103,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       })
       $('.titular', caja).style.cssText =
         s > 0.16 ? 'opacity:0;transform:translateY(30px);pointer-events:none;visibility:hidden' : ''
-      if (!patio) fotos.forEach((f, i) => f.classList.toggle('ve', i === c))
+      if (!patio) fotos.forEach((f) => f.classList.toggle('ve', Number(f.dataset.i) === c))
     }
     en('scroll', posicion, { passive: true })
     en('resize', posicion)
@@ -388,7 +389,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         regreso = true
         patio?.activar(true)
         patio?.saltar(i + 1)
-        if (!patio) fotos.forEach((f, k) => f.classList.toggle('ve', k === i + 1))
+        if (!patio) fotos.forEach((f) => f.classList.toggle('ve', Number(f.dataset.i) === i + 1))
       }
       elige(p)
       pintaFicha()
@@ -596,7 +597,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     // 3D: si el equipo no puede, se quedan las imágenes del mismo patio.
     ;(async () => {
       const logo = new Image()
-      logo.src = '/img/patio/logo.webp'
+      logo.src = pub('/img/patio/logo.webp')
       await Promise.all([
         logo.decode(),
         document.fonts.load('900 100px "Sansita Swashed"', 'Sumar'),
@@ -621,7 +622,13 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         await patio!.listo
         if (!vivo) return
         posicion()
-        requestAnimationFrame(() => requestAnimationFrame(() => raiz.classList.add('con3d')))
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            raiz.classList.add('con3d')
+            // Para las pruebas y para sacar las imágenes de respaldo (scripts/quietas.mjs).
+            ;(window as unknown as { patio?: Patio3D | null }).patio = patio
+          }),
+        )
       } catch (e) {
         patio = null
         console.warn('Sin 3D:', (e as Error).message)
@@ -631,6 +638,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     return () => {
       vivo = false
       patio?.destruir()
+      delete (window as unknown as { patio?: Patio3D | null }).patio
       patio = null
       limpiar.forEach((f) => f())
       raiz.classList.remove('con3d', 'cerca')

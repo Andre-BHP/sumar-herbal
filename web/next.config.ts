@@ -6,10 +6,16 @@ import { fileURLToPath } from 'url'
 const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
+// Demostración estática para GitHub Pages (scripts/demo-pages.mjs): sin servidor, sin headers, con base de ruta.
+const DEMO = process.env.NEXT_PUBLIC_DEMO === '1'
+const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
+
 const nextConfig: NextConfig = {
+  ...(DEMO ? { output: 'export' as const, basePath: BASE, trailingSlash: true, images: { unoptimized: true } } : {}),
   poweredByHeader: false,
   experimental: { globalNotFound: true },
   async headers() {
+    if (DEMO) return []
     const csp = [
       "default-src 'self'",
       `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://js.stripe.com https://*.paypal.com https://www.paypalobjects.com https://pay.google.com https://gc.zgo.at`,

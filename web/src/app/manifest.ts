@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { pub } from '@/tienda/ruta'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -11,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: '#faf7ff',
     theme_color: '#faf7ff',
     icons: [
-      { src: '/img/marca/icono-192.png', sizes: '192x192', type: 'image/png' },
-      { src: '/img/marca/icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: pub('/img/marca/icono-192.png'), sizes: '192x192', type: 'image/png' },
+      { src: pub('/img/marca/icono-512.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   }
 }

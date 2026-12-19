@@ -6,16 +6,17 @@ import { CajonCarrito } from '@/tienda/componentes/CajonCarrito'
 import { Encabezado } from '@/tienda/componentes/Encabezado'
 import { Pie } from '@/tienda/componentes/Pie'
 import { TemaProvider } from '@/tienda/componentes/Tema'
-import { SITIO } from '@/tienda/datos'
+import { SITIO, whatsapp } from '@/tienda/datos'
 import '@/patio/patio.css'
 import './globales.css'
+import { DEMO, pub } from '@/tienda/ruta'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
   title: { default: 'Sumar Herbal | Herbolaria de Zapopan', template: '%s | Sumar Herbal' },
   description: 'Herbolaria de Zapopan en cinco patios: microdosis, tinturas, cuidado personal, CBD y aromaterapia. Envíos a todo México.',
-  openGraph: { locale: 'es_MX', siteName: 'Sumar Herbal', type: 'website', images: ['/img/marca/icono-512.png'] },
-  icons: { icon: '/img/patio/logo.webp', apple: '/img/marca/icono-192.png' },
+  openGraph: { locale: 'es_MX', siteName: 'Sumar Herbal', type: 'website', images: [pub('/img/marca/icono-512.png')] },
+  icons: { icon: pub('/img/patio/logo.webp'), apple: pub('/img/marca/icono-192.png') },
 }
 
 export const viewport: Viewport = { themeColor: '#fff5ea', width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' }
@@ -28,8 +29,8 @@ export default function Raiz({ children }: { children: ReactNode }) {
     <html lang="es-MX" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ANTES }} />
-        <link rel="preload" href="/fuentes/archivo-var.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
-        <link rel="preload" href="/fuentes/young-serif-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={pub('/fuentes/archivo-var.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href={pub('/fuentes/young-serif-400.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body>
         <div dangerouslySetInnerHTML={{ __html: ICONOS }} />
@@ -44,6 +45,11 @@ export default function Raiz({ children }: { children: ReactNode }) {
             </main>
             <Pie />
             <CajonCarrito />
+            {DEMO && (
+              <p className="aviso-demo">
+                Demostración: precios reales, pero no se cobra nada. <a href={whatsapp('Hola, vi la tienda en línea y quiero hacer un pedido.')}>Pide por WhatsApp</a>
+              </p>
+            )}
           </CarritoProvider>
         </TemaProvider>
       </body>

@@ -8,6 +8,7 @@ import type { VistaPedido } from '@/servicios/vistas'
 import { api, ErrorApi, recordarPedido } from '../api'
 import { ESTADOS, fecha, pesos } from '../datos'
 import s from './Cuenta.module.css'
+import { rutaPedido } from '../ruta'
 
 type Direccion = { alias?: string | null; predeterminada?: boolean | null; calle: string; colonia: string; ciudad: string; estado: string; cp: string; referencias?: string | null }
 type Usuario = { id: number; nombre: string; email: string; rol: string; direcciones?: Direccion[] | null } | null
@@ -87,7 +88,7 @@ export function Cuenta() {
             <ul className={s.pedidos}>
               {pedidos.map((p) => (
                 <li key={p.folio}>
-                  <Link href={`/pedido/${p.folio}`} onClick={() => recordarPedido(p.folio, usuario.email)}>
+                  <Link href={rutaPedido(p.folio)} onClick={() => recordarPedido(p.folio, usuario.email)}>
                     <span className={s.mono}>{p.folio}</span>
                     <span className={s.estado}>{ESTADOS[p.estado]}</span>
                     <span className="precio">{pesos(p.totalCentavos)}</span>

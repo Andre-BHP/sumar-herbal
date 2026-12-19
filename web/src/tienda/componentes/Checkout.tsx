@@ -12,6 +12,7 @@ import { api, ErrorApi, recordarPedido } from '../api'
 import { useCarrito } from '../carrito'
 import { pesos, whatsapp } from '../datos'
 import s from './Checkout.module.css'
+import { BASE, rutaPedido } from '../ruta'
 
 const ESTADOS_MX = ['Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México', 'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas']
 
@@ -52,7 +53,7 @@ function PagoStripe({ pedido, alTerminar, alError }: { pedido: VistaPedido; alTe
   const confirmar = async () => {
     if (!stripe || !elements) return
     setPagando(true)
-    const { error } = await stripe.confirmPayment({ elements, confirmParams: { return_url: `${location.origin}/pedido/${pedido.folio}` }, redirect: 'if_required' })
+    const { error } = await stripe.confirmPayment({ elements, confirmParams: { return_url: location.origin + BASE + rutaPedido(pedido.folio) }, redirect: 'if_required' })
     setPagando(false)
     if (error) return alError(error.message ?? 'El pago no se completó.')
     // El webhook de Stripe marca la orden como pagada; la página del pedido espera la confirmación.
@@ -149,7 +150,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
 
   const terminar = (p: VistaPedido) => {
     carrito.vaciar()
-    router.push(`/pedido/${p.folio}`)
+    router.push(rutaPedido(p.folio))
   }
 
   const siguiente1 = (e: FormEvent) => {

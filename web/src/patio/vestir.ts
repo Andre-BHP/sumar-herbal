@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import OSC from './oscuro.json'
 import TAM from './tamanos.json'
+import { pub } from '@/tienda/ruta'
 
 const PAL = PALETAS as Record<string, Record<string, string>>
 const OPAL = OSC.paletas as Record<string, Record<string, string>>
@@ -38,5 +39,5 @@ export const lineaPatio = (linea: string) => porNombre.get(linea)
 /** Retrato 3D del producto (fondo transparente) si existe. */
 export function retrato(slug: string): { src: string; w: number; h: number } | null {
   const t = (TAM as Record<string, number[]>)[slug]
-  return t ? { src: `/img/patio/${slug}.webp`, w: t[0], h: t[1] } : null
+  return t ? { src: pub(`/img/patio/${slug}.webp`), w: t[0], h: t[1] } : null
 }

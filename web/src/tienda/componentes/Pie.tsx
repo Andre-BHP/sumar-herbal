@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { CORREO, INSTAGRAM, LEYENDA, WHATSAPP } from '../datos'
 import { Temas } from './Tema'
+import { DEMO } from '../ruta'
 
 /** Pie de la muestra D: franja de colores, follaje que se mece y los datos del negocio. */
 export function Pie() {
@@ -55,6 +56,11 @@ export function Pie() {
             <li>
               <Link href="/cuenta">Mi cuenta</Link>
             </li>
+            {DEMO && (
+              <li>
+                <Link href="/panel">Panel de la tienda</Link>
+              </li>
+            )}
             <li>
               <Link href="/legal/envios">Envíos y devoluciones</Link>
             </li>

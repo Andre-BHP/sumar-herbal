@@ -4,16 +4,25 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LINEAS_PATIO, vars } from '@/patio/vestir'
 import { useCarrito } from '../carrito'
-import { BotonTema } from './Tema'
+import { BotonTema, useTema } from './Tema'
+import { pub } from '../ruta'
+
+const MENU: [string, string][] = [
+  ['/catalogo', 'Todos los productos'],
+  ['/rastrear', 'Rastrear pedido'],
+  ['/cuenta', 'Mi cuenta'],
+  ['/nosotros', 'Quiénes somos'],
+]
 
 export function Encabezado() {
+  const tema = useTema()
   const carrito = useCarrito()
   const ruta = usePathname()
   const n = carrito.piezas
   return (
     <header className="barra">
       <Link className="marca" href="/" aria-label="Sumar Herbal, ir al inicio">
-        <img src="/img/patio/logo.webp" alt="" width={40} height={40} />
+        <img src={pub('/img/patio/logo.webp')} alt="" width={40} height={40} />
         <span>Sumar Herbal</span>
       </Link>
       <nav className="ruta" aria-label="Patios">
@@ -37,6 +46,34 @@ export function Encabezado() {
           Mi cuenta
         </Link>
       </div>
+      <button
+        type="button"
+        className="tema-boton menu-boton"
+        popoverTarget="menu-tienda"
+        aria-label="Más: productos, rastrear y mi cuenta"
+      >
+        <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h10" />
+        </svg>
+      </button>
+      <nav id="menu-tienda" className="menu-tienda" popover="auto" aria-label="Tienda">
+        {MENU.map(([href, texto]) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={ruta.startsWith(href) ? 'page' : undefined}
+            onClick={(e) => (e.currentTarget.parentElement as HTMLElement | null)?.hidePopover?.()}
+          >
+            {texto}
+          </Link>
+        ))}
+        <button type="button" className="menu-tema" onClick={(e) => tema.alternar(e.currentTarget)}>
+          <svg className="i" aria-hidden="true">
+            <use href="#i-gotero" />
+          </svg>
+          {tema.oscuro ? 'Tema claro' : 'Tema oscuro'}
+        </button>
+      </nav>
       <BotonTema />
       <button
         type="button"

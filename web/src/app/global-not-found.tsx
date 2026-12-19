@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { vars } from '@/patio/vestir'
 import '@/patio/patio.css'
 import './(frontend)/globales.css'
+import { pub } from '@/tienda/ruta'
 
 export const metadata: Metadata = {
   title: 'Página no encontrada | Sumar Herbal',
@@ -16,7 +17,7 @@ export default function NoEncontradoGlobal() {
       <body>
         <main id="contenido" className="contenedor no-encontrado">
           <span className="arco flor-404" style={vars('lila')}>
-            <img src="/img/patio/aromazen-lavanda-cbd.webp" alt="" />
+            <img src={pub('/img/patio/aromazen-lavanda-cbd.webp')} alt="" />
           </span>
           <p className="antetitulo">Error 404</p>
           <h1>
