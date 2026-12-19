@@ -49,7 +49,7 @@ Sin cumplir: celular 90 o más y LCP simulado menor de 2.5 s. En el navegador re
 
 Verificado en la publicada (360 y 1440 px, claro y oscuro, con y sin movimiento reducido): consola sin errores, ningún 404, axe WCAG 2 AA sin violaciones, sin scroll horizontal, ninguna llave. Capturas en `capturas/publicada/` (más `1440-detalle-*`: desodorante, plantas, gota del tema y trazos).
 
-Cartas: dis-140, dis-053 y dis-059 hechas; dis-152 (semitono), dis-153 (curvas de nivel) y dis-149 (trazos en «Todos al sol») con código propio; dis-147 es instalar React Bits (no se usan librerías de interfaz); dis-148, dis-150 y dis-151 no se aplicaron (ver abajo).
+Cartas: dis-140, dis-053 y dis-059 hechas; dis-152 (semitono), dis-153 (curvas de nivel) y dis-149 (trazos en «Todos al sol») con código propio; dis-147 es instalar React Bits (no se usan librerías de interfaz); dis-148 (laminillas) y dis-151 (listones de vidrio) pedirían un tercer lienzo animado y competirían con el 3D; dis-150 (dial de cometa) no tiene lugar en una tienda (una cantidad se elige mejor con más y menos).
 
 ## Qué sigue
 
