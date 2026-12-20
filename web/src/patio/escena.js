@@ -349,7 +349,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
       c.reloj += dt; if (c.reloj < 2.6) sucio = true; mover(c, t, dt)
     })
     cuartos.forEach((c, i) => { const ver = s < 1.02 || Math.abs(s - 1 - i) < 1.6; c.gr.visible = ver; for (const p of c.plantas) p.o.visible = ver })
-    cuadros++; renderer.shadowMap.needsUpdate = sucio || (Math.abs(sMeta - s) > 0.004 && (!movil || cuadros % 2 === 0)) || cuadros % 4 === 0; sucio = false
+    cuadros++; renderer.shadowMap.needsUpdate = movil ? ((sucio || Math.abs(sMeta - s) > 0.004) && cuadros % 3 === 0) || cuadros % 6 === 0 : sucio || Math.abs(sMeta - s) > 0.004 || cuadros % 4 === 0; if (!movil || cuadros % 3 === 0) sucio = false
     dibujar(t)
     if (!quieto && !fijo && entrada >= 1 && quietud < 14) { lento += (dt - lento) * 0.06; if (++muestras > 24 && lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62) { escala = Math.max(0.6, escala * 0.85); muestras = 0; medir() } }
   }
@@ -367,7 +367,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   medir(); addEventListener('resize', medir)
   colocar(0)
   // compila sin congelar la página y arranca cuando todo está listo
-  renderer.setRenderTarget(rt); const listo = Promise.all([renderer.compileAsync(escena, cam), ...[mAo, mFin].map(m => { pase.material = m; return renderer.compileAsync(eP, cP) })]).then(() => { id = requestAnimationFrame(ciclo) })
+  renderer.setRenderTarget(rt); const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } }); const todo = renderer.compileAsync(escena, cam); ocultos.forEach(o => { o.visible = false }); const listo = Promise.all([todo, ...[mAo, mFin].map(m => { pase.material = m; return renderer.compileAsync(eP, cP) })]).then(() => { id = requestAnimationFrame(ciclo) })
 
   return {
     listo, ir: v => { sMeta = v },

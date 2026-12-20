@@ -67,6 +67,18 @@ for a, b in [("p.o.rotation.z = Math.sin(t * 0.0009 + p.f) * 0.014 * p.v; p.o.ro
               "p.o.rotation.z = (Math.sin(t * 0.0011 + p.f) * 0.042 + Math.sin(t * 0.00031 + p.f * 2.3) * 0.03) * p.v; p.o.rotation.x = Math.cos(t * 0.0008 + p.f * 1.3) * 0.026 * p.v")]:
     assert a in e, a
     e = e.replace(a, b)
+# Fluidez (2026-12-19): compileAsync solo recorre lo visible, así que los frascos y cuartos ocultos se compilaban
+# al aparecer, a medio desplazamiento (GetProgramiv síncrono: más de 600 ms de tareas largas con CPU 4x).
+# Se compila todo al arrancar, con los ocultos visibles un instante, sin congelar la página.
+_v = "renderer.setRenderTarget(rt); const listo = Promise.all([renderer.compileAsync(escena, cam),"
+assert _v in e
+e = e.replace(_v, "renderer.setRenderTarget(rt); const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } }); const todo = renderer.compileAsync(escena, cam); ocultos.forEach(o => { o.visible = false }); const listo = Promise.all([todo,")
+# Celular: el pase de sombras es la mitad de las llamadas de dibujo y se rehacía casi en cada cuadro al desplazar.
+# Ahora se actualiza uno de cada tres cuadros (10 por segundo a 30 cuadros); los muros no se mueven y el vaivén
+# de las plantas es lento, así que no se nota.
+_v = "renderer.shadowMap.needsUpdate = sucio || (Math.abs(sMeta - s) > 0.004 && (!movil || cuadros % 2 === 0)) || cuadros % 4 === 0; sucio = false"
+assert _v in e
+e = e.replace(_v, "renderer.shadowMap.needsUpdate = movil ? ((sucio || Math.abs(sMeta - s) > 0.004) && cuadros % 3 === 0) || cuadros % 6 === 0 : sucio || Math.abs(sMeta - s) > 0.004 || cuadros % 4 === 0; if (!movil || cuadros % 3 === 0) sucio = false")
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')
 
 # Retratos de producto sobre transparente, mismo recorte que construir.py.
