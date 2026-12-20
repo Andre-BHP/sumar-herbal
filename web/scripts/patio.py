@@ -79,6 +79,31 @@ e = e.replace(_v, "renderer.setRenderTarget(rt); const ocultos = []; escena.trav
 _v = "renderer.shadowMap.needsUpdate = sucio || (Math.abs(sMeta - s) > 0.004 && (!movil || cuadros % 2 === 0)) || cuadros % 4 === 0; sucio = false"
 assert _v in e
 e = e.replace(_v, "renderer.shadowMap.needsUpdate = movil ? ((sucio || Math.abs(sMeta - s) > 0.004) && cuadros % 3 === 0) || cuadros % 6 === 0 : sucio || Math.abs(sMeta - s) > 0.004 || cuadros % 4 === 0; if (!movil || cuadros % 3 === 0) sucio = false")
+# Menos llamadas de dibujo (2026-12-19): muros, pisos, pedestales y escalones no se mueven. Se unen en una sola
+# malla por material (un muro, un piso y un canto por cuarto): de unas 90 mallas a 15, en el pase normal y en el de
+# sombras. Mismas geometrías y materiales, así que se ve igual; los colores de cada cuarto siguen cambiando.
+_i = "import * as T from 'three'"
+assert _i in e
+e = e.replace(_i, _i + "\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'", 1)
+_v = "  medir(); addEventListener('resize', medir)"
+assert _v in e
+e = e.replace(_v, """  {
+    escena.updateMatrixWorld(true); const fijos = new Set(cuartos.flatMap(c => [c.muro, c.canto, c.piso])), grupos = new Map()
+    escena.traverse(o => { if (o.isMesh && fijos.has(o.material)) { if (!grupos.has(o.material)) grupos.set(o.material, []); grupos.get(o.material).push(o) } })
+    for (const [m, os] of grupos) {
+      if (os.length < 2) continue
+      const geo = mergeGeometries(os.map(o => o.geometry.clone().applyMatrix4(o.matrixWorld)), false); if (!geo) continue
+      os.forEach(o => { o.parent.remove(o); o.geometry.dispose() })
+      const u = new T.Mesh(geo, m); u.castShadow = u.receiveShadow = true; escena.add(u)
+    }
+  }
+""" + _v, 1)
+# Precalentado (2026-12-19): compileAsync no cubre los materiales del pase de sombras (con planos de recorte), ni
+# sube geometrías y texturas. Eso pasaba con el primer desplazamiento: tareas de 1 s con CPU 4x. Antes del primer
+# cuadro se hace un pase de sombras con todo visible y se suben las texturas.
+_v = ".then(() => { id = requestAnimationFrame(ciclo) })"
+assert e.count(_v) == 1
+e = e.replace(_v, ".then(() => { if (!activo) return; const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } if (o.isMesh) for (const m of [].concat(o.material)) for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap', 'alphaMap']) if (m[k]) renderer.initTexture(m[k]) }); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(escena, cam); ocultos.forEach(o => { o.visible = false }); renderer.shadowMap.needsUpdate = true; id = requestAnimationFrame(ciclo) })")
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')
 
 # Retratos de producto sobre transparente, mismo recorte que construir.py.

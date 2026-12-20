@@ -1,6 +1,7 @@
 // Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).
 // El patio: cuartos a cielo abierto, uno por línea, en torno a una cruz de muros.
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as PL from './plantas.js'
 import { frasco, materiales, etiqueta } from './frascos.js'
 
@@ -364,10 +365,20 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
     if (quietud > 14 && ++par % 2) return
     paso(t)
   }
+  {
+    escena.updateMatrixWorld(true); const fijos = new Set(cuartos.flatMap(c => [c.muro, c.canto, c.piso])), grupos = new Map()
+    escena.traverse(o => { if (o.isMesh && fijos.has(o.material)) { if (!grupos.has(o.material)) grupos.set(o.material, []); grupos.get(o.material).push(o) } })
+    for (const [m, os] of grupos) {
+      if (os.length < 2) continue
+      const geo = mergeGeometries(os.map(o => o.geometry.clone().applyMatrix4(o.matrixWorld)), false); if (!geo) continue
+      os.forEach(o => { o.parent.remove(o); o.geometry.dispose() })
+      const u = new T.Mesh(geo, m); u.castShadow = u.receiveShadow = true; escena.add(u)
+    }
+  }
   medir(); addEventListener('resize', medir)
   colocar(0)
   // compila sin congelar la página y arranca cuando todo está listo
-  renderer.setRenderTarget(rt); const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } }); const todo = renderer.compileAsync(escena, cam); ocultos.forEach(o => { o.visible = false }); const listo = Promise.all([todo, ...[mAo, mFin].map(m => { pase.material = m; return renderer.compileAsync(eP, cP) })]).then(() => { id = requestAnimationFrame(ciclo) })
+  renderer.setRenderTarget(rt); const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } }); const todo = renderer.compileAsync(escena, cam); ocultos.forEach(o => { o.visible = false }); const listo = Promise.all([todo, ...[mAo, mFin].map(m => { pase.material = m; return renderer.compileAsync(eP, cP) })]).then(() => { if (!activo) return; const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } if (o.isMesh) for (const m of [].concat(o.material)) for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap', 'alphaMap']) if (m[k]) renderer.initTexture(m[k]) }); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(escena, cam); ocultos.forEach(o => { o.visible = false }); renderer.shadowMap.needsUpdate = true; id = requestAnimationFrame(ciclo) })
 
   return {
     listo, ir: v => { sMeta = v },
