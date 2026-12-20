@@ -5,70 +5,70 @@
 ▲ Next.js 16.4.6
 - Local:         http://localhost:3000
 - Network:       http://192.168.56.2:3000
-✓ Ready in 1155ms
-✓ Running next.config.ts took 144ms
+✓ Ready in 225ms
+✓ Running next.config.ts took 78ms
 <claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
-[19:17:41] [33mWARN[39m: [36mNo email adapter provided. Email will be written to console. More info at https://payloadcms.com/docs/email/overview.[39m
+[23:58:46] [33mWARN[39m: [36mNo email adapter provided. Email will be written to console. More info at https://payloadcms.com/docs/email/overview.[39m
 <claude-code-hint v="1" type="plugin" value="stripe@claude-plugins-official" />
-[PayPal] (simulado) Orden SIM-EBC594AF-3AB para SH-AUTR89PVAQ por 290.00 MXN
-[PayPal] (simulado) Captura SIM-EBC594AF-3AB por 290.00 MXN
-[PayPal] Pedido SH-AUTR89PVAQ pagado, captura CAP-SIM-EBC594AF-3AB, 29000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797729465835@ejemplo.mx | Asunto: Recibimos tu pedido SH-AUTR89PVAQ
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-AUTR89PVAQ
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797729465835@ejemplo.mx | Asunto: Tu pedido SH-AUTR89PVAQ va en camino
-[19:17:53] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[Stripe] (simulado) Intento pi_sim_ea71c6faf2454746 para SH-M87WA6WH5B por 27000 centavos
-[Stripe] Evento pago_completado de SH-M87WA6WH5B: pagada
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: invitado+1797729477263773@ejemplo.mx | Asunto: Recibimos tu pedido SH-M87WA6WH5B
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-M87WA6WH5B
-[PayPal] (simulado) Orden SIM-C5D1D7EF-81C para SH-US2SXE6SA4 por 290.00 MXN
-[PayPal] (simulado) Captura SIM-C5D1D7EF-81C por 290.00 MXN
-[PayPal] Pedido SH-US2SXE6SA4 pagado, captura CAP-SIM-C5D1D7EF-81C, 29000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: cuenta+1797729487031758@ejemplo.mx | Asunto: Recibimos tu pedido SH-US2SXE6SA4
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-US2SXE6SA4
-[PayPal] (simulado) Orden SIM-89385E5D-A63 para SH-8A577X7PM6 por 490.00 MXN
-[PayPal] (simulado) Captura SIM-89385E5D-A63 por 490.00 MXN
-[PayPal] Pedido SH-8A577X7PM6 pagado, captura CAP-SIM-89385E5D-A63, 49000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797729497474864@ejemplo.mx | Asunto: Recibimos tu pedido SH-8A577X7PM6
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-8A577X7PM6
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797729497474864@ejemplo.mx | Asunto: Estamos preparando tu pedido SH-8A577X7PM6
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797729497474864@ejemplo.mx | Asunto: Tu pedido SH-8A577X7PM6 va en camino
-[19:18:27] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[19:18:33] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[19:18:33] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[PayPal] (simulado) Orden SIM-9BBF78C6-5B3 para SH-7FFCY8C36X por 290.00 MXN
-[PayPal] (simulado) Captura SIM-9BBF78C6-5B3 por 290.00 MXN
-[PayPal] Pedido SH-7FFCY8C36X pagado, captura CAP-SIM-9BBF78C6-5B3, 29000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: prueba+1797729513985397@ejemplo.mx | Asunto: Recibimos tu pedido SH-7FFCY8C36X
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-7FFCY8C36X
-[PayPal] (simulado) Orden SIM-F6AD087B-A4E para SH-ST2TR2VC5M por 290.00 MXN
-[PayPal] (simulado) Captura SIM-F6AD087B-A4E por 290.00 MXN
-[PayPal] Pedido SH-ST2TR2VC5M pagado, captura CAP-SIM-F6AD087B-A4E, 29000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797729550514@ejemplo.mx | Asunto: Recibimos tu pedido SH-ST2TR2VC5M
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-ST2TR2VC5M
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797729550514@ejemplo.mx | Asunto: Tu pedido SH-ST2TR2VC5M va en camino
-[19:19:17] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[Stripe] (simulado) Intento pi_sim_e720b9f5522c495b para SH-NUNXL5XBCQ por 27000 centavos
-[Stripe] Evento pago_completado de SH-NUNXL5XBCQ: pagada
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: invitado+179772956194295@ejemplo.mx | Asunto: Recibimos tu pedido SH-NUNXL5XBCQ
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-NUNXL5XBCQ
-[PayPal] (simulado) Orden SIM-9F2120DF-557 para SH-8CYQYKK7L9 por 290.00 MXN
-[PayPal] (simulado) Captura SIM-9F2120DF-557 por 290.00 MXN
-[PayPal] Pedido SH-8CYQYKK7L9 pagado, captura CAP-SIM-9F2120DF-557, 29000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: cuenta+1797729566964940@ejemplo.mx | Asunto: Recibimos tu pedido SH-8CYQYKK7L9
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-8CYQYKK7L9
-[PayPal] (simulado) Orden SIM-1BAF4687-2A9 para SH-G5TBW4GV3H por 490.00 MXN
-[PayPal] (simulado) Captura SIM-1BAF4687-2A9 por 490.00 MXN
-[PayPal] Pedido SH-G5TBW4GV3H pagado, captura CAP-SIM-1BAF4687-2A9, 49000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797729575660779@ejemplo.mx | Asunto: Recibimos tu pedido SH-G5TBW4GV3H
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-G5TBW4GV3H
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797729575660779@ejemplo.mx | Asunto: Estamos preparando tu pedido SH-G5TBW4GV3H
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797729575660779@ejemplo.mx | Asunto: Tu pedido SH-G5TBW4GV3H va en camino
-[19:19:45] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[19:19:50] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[19:19:50] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
-[PayPal] (simulado) Orden SIM-846A1EB7-22E para SH-GJ24TX35GM por 290.00 MXN
-[PayPal] (simulado) Captura SIM-846A1EB7-22E por 290.00 MXN
-[PayPal] Pedido SH-GJ24TX35GM pagado, captura CAP-SIM-846A1EB7-22E, 29000 centavos
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: prueba+1797729590516928@ejemplo.mx | Asunto: Recibimos tu pedido SH-GJ24TX35GM
-[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-GJ24TX35GM
+[PayPal] (simulado) Orden SIM-5980BF7E-F40 para SH-PLG685VLJH por 290.00 MXN
+[PayPal] (simulado) Captura SIM-5980BF7E-F40 por 290.00 MXN
+[PayPal] Pedido SH-PLG685VLJH pagado, captura CAP-SIM-5980BF7E-F40, 29000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797746329257@ejemplo.mx | Asunto: Recibimos tu pedido SH-PLG685VLJH
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-PLG685VLJH
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797746329257@ejemplo.mx | Asunto: Tu pedido SH-PLG685VLJH va en camino
+[23:58:54] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[Stripe] (simulado) Intento pi_sim_b482af808e774dc4 para SH-CR8L73LHRW por 27000 centavos
+[Stripe] Evento pago_completado de SH-CR8L73LHRW: pagada
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: invitado+1797746337802201@ejemplo.mx | Asunto: Recibimos tu pedido SH-CR8L73LHRW
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-CR8L73LHRW
+[PayPal] (simulado) Orden SIM-1456260D-909 para SH-3LZ5DS95CF por 290.00 MXN
+[PayPal] (simulado) Captura SIM-1456260D-909 por 290.00 MXN
+[PayPal] Pedido SH-3LZ5DS95CF pagado, captura CAP-SIM-1456260D-909, 29000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: cuenta+179774634337944@ejemplo.mx | Asunto: Recibimos tu pedido SH-3LZ5DS95CF
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-3LZ5DS95CF
+[PayPal] (simulado) Orden SIM-1DD355D1-C85 para SH-NCKCSG598L por 490.00 MXN
+[PayPal] (simulado) Captura SIM-1DD355D1-C85 por 490.00 MXN
+[PayPal] Pedido SH-NCKCSG598L pagado, captura CAP-SIM-1DD355D1-C85, 49000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797746349825428@ejemplo.mx | Asunto: Recibimos tu pedido SH-NCKCSG598L
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-NCKCSG598L
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797746349825428@ejemplo.mx | Asunto: Estamos preparando tu pedido SH-NCKCSG598L
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797746349825428@ejemplo.mx | Asunto: Tu pedido SH-NCKCSG598L va en camino
+[23:59:16] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[23:59:19] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[23:59:19] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[PayPal] (simulado) Orden SIM-18E475E0-81B para SH-MUQL69WECV por 290.00 MXN
+[PayPal] (simulado) Captura SIM-18E475E0-81B por 290.00 MXN
+[PayPal] Pedido SH-MUQL69WECV pagado, captura CAP-SIM-18E475E0-81B, 29000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: prueba+179774636012612@ejemplo.mx | Asunto: Recibimos tu pedido SH-MUQL69WECV
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-MUQL69WECV
+[PayPal] (simulado) Orden SIM-A13A0C60-FCC para SH-QZ5V2DCSUQ por 290.00 MXN
+[PayPal] (simulado) Captura SIM-A13A0C60-FCC por 290.00 MXN
+[PayPal] Pedido SH-QZ5V2DCSUQ pagado, captura CAP-SIM-A13A0C60-FCC, 29000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797746385820@ejemplo.mx | Asunto: Recibimos tu pedido SH-QZ5V2DCSUQ
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-QZ5V2DCSUQ
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: cliente+1797746385820@ejemplo.mx | Asunto: Tu pedido SH-QZ5V2DCSUQ va en camino
+[23:59:50] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[Stripe] (simulado) Intento pi_sim_af0618c817174dd7 para SH-PBCY4AWPHB por 27000 centavos
+[Stripe] Evento pago_completado de SH-PBCY4AWPHB: pagada
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: invitado+1797746393593706@ejemplo.mx | Asunto: Recibimos tu pedido SH-PBCY4AWPHB
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-PBCY4AWPHB
+[PayPal] (simulado) Orden SIM-887DDFFC-E55 para SH-JDHFPX8CAC por 290.00 MXN
+[PayPal] (simulado) Captura SIM-887DDFFC-E55 por 290.00 MXN
+[PayPal] Pedido SH-JDHFPX8CAC pagado, captura CAP-SIM-887DDFFC-E55, 29000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: cuenta+1797746397529572@ejemplo.mx | Asunto: Recibimos tu pedido SH-JDHFPX8CAC
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-JDHFPX8CAC
+[PayPal] (simulado) Orden SIM-0EF93A38-FD2 para SH-KBDW6KEHA6 por 490.00 MXN
+[PayPal] (simulado) Captura SIM-0EF93A38-FD2 por 490.00 MXN
+[PayPal] Pedido SH-KBDW6KEHA6 pagado, captura CAP-SIM-0EF93A38-FD2, 49000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797746403515473@ejemplo.mx | Asunto: Recibimos tu pedido SH-KBDW6KEHA6
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-KBDW6KEHA6
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797746403515473@ejemplo.mx | Asunto: Estamos preparando tu pedido SH-KBDW6KEHA6
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: panel+1797746403515473@ejemplo.mx | Asunto: Tu pedido SH-KBDW6KEHA6 va en camino
+[00:00:09] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[00:00:11] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[00:00:11] [32mINFO[39m: [36mNo tienes permiso para realizar esta acción.[39m
+[PayPal] (simulado) Orden SIM-62B5DA0C-350 para SH-7SMNLZFAST por 290.00 MXN
+[PayPal] (simulado) Captura SIM-62B5DA0C-350 por 290.00 MXN
+[PayPal] Pedido SH-7SMNLZFAST pagado, captura CAP-SIM-62B5DA0C-350, 29000 centavos
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: prueba+1797746412123313@ejemplo.mx | Asunto: Recibimos tu pedido SH-7SMNLZFAST
+[Correo] (sin enviar, falta RESEND_API_KEY) Para: (correo de la tienda vacío) | Asunto: [Tienda] Pedido pagado SH-7SMNLZFAST
