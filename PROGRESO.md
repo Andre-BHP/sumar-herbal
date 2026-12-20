@@ -26,7 +26,24 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
-Celular más nítido (3D a 2x, retratos HD), sin avisos de lo que falta y README completo, 2026-12-19 (commit `287d483`, desplegado 22:36 UTC). Celular calibrado 85, LCP 3.6 s, TBT 276 ms; 3D con CPU 4x 30 a 33 cuadros; escritorio 49 a 51 en movimiento.
+Portada de Pages sin React hasta la primera señal y 3D con menos tirones al desplazar, 2026-12-19 (commits `9a2ca55` y `9e9e6c2`). Mediciones en la publicada, mediana de 3:
+
+| Medida | Antes (`287d483`) | Después (`9e9e6c2`) | Meta |
+|---|---|---|---|
+| Celular calibrado (CPU 2x) | 85, LCP 3.6 s, TBT 276 ms | 99, LCP 2.1 s, TBT 0 ms | 90 o más |
+| Celular sin calibrar | 67 a 72 | 96 a 99, LCP 2.0 a 2.1 s, TBT 33 a 193 ms | 90 o más |
+| Escritorio | 95 a 100 | 100, LCP 0.5 s | 95 o más |
+| CLS | 0.000 | 0.001 | menos de 0.1 |
+| HTML de la portada | 341 KB | 149 KB | |
+| 3D celular, CPU 4x | 30 a 33 cuadros | 35 a 36 | 30 o más |
+| 3D escritorio, en movimiento | 49 a 51 | 52 a 53 | 55 (no se llega) |
+| Llamadas de dibujo por cuadro (celular) | 373 | 238 a 270 | |
+| Tareas largas al desplazar 3 s, CPU 4x | 27 a 33 | 15 a 23 | ninguna (no se llega) |
+| INP aproximado, CPU 4x / 1x | 120 a 350 ms / 72 ms | 152 a 160 ms / 80 ms | menos de 200 ms |
+
+- La portada llega como HTML y CSS y se ve igual. React (con el 3D, la bolsa y el tema) arranca con la primera señal: mover, tocar, teclear, desplazar o enfocar. Si alguien toca un botón antes de tiempo, el toque se repite al terminar. Los datos de React (188 KB) van en un archivo aparte.
+- Perfil de Chrome con CPU 4x: lo que queda largo es el cuadro del 3D (three.js manda 240 a 270 llamadas de dibujo, de 60 a 100 ms por cuadro con CPU 4x). Con CPU normal no hay tareas largas. Bajarlo de 50 ms pide unir la geometría de cada cuarto (menos llamadas), un cambio en la escena de D.
+- e2e 40/40; en la publicada: 0 errores, 0 404, axe sin violaciones, sin scroll horizontal, ninguna llave.
 
 ## Pages: demostración y rendimiento (2026-12-19)
 
