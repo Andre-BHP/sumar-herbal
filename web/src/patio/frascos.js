@@ -17,7 +17,7 @@ function estriada(r, h, n = 48, hondo = 0.035) {
 
 // Texturas de superficie hechas en canvas (una vez): piel de naranja del plástico inyectado, grano del papel
 // y huellas en el vidrio. Dan los brillos irregulares que separan un objeto real de uno de computadora.
-const lienzo = (n, pinta) => { const c = document.createElement('canvas'); c.width = c.height = n; pinta(c.getContext('2d'), n); return c }
+const lienzo = (n, pinta) => { const c = document.createElement('canvas'); c.width = c.height = n; pinta(c.getContext('2d', { willReadFrequently: n === 256 }), n); return c }
 const azar = s => () => (s = (s * 16807) % 2147483647) / 2147483647
 function normalDe(alturas, fuerza) {
   const n = alturas.width, a = alturas.getContext('2d').getImageData(0, 0, n, n).data, o = new ImageData(n, n), h = (x, y) => a[(((y + n) % n) * n + ((x + n) % n)) * 4] / 255
@@ -29,26 +29,28 @@ function normalDe(alturas, fuerza) {
 }
 const repite = (c, u, v, color) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(u, v); t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; return t }
 let SUP = null
-function superficies() {
-  if (SUP) return SUP
+export async function superficies(pausa) {
+  if (SUP) return
   const r = azar(97)
   // piel de naranja: manchas suaves de varios tamaños
   const piel = lienzo(256, (c, n) => { c.fillStyle = '#808080'; c.fillRect(0, 0, n, n); for (let i = 0; i < 2600; i++) { const x = r() * n, y = r() * n, s = 1.5 + r() * 4, g = c.createRadialGradient(x, y, 0, x, y, s); const k = r() > 0.5 ? 255 : 0; g.addColorStop(0, `rgba(${k},${k},${k},.16)`); g.addColorStop(1, `rgba(${k},${k},${k},0)`); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2) } })
+  await pausa()
   // papel: fibras finas
   const fibra = lienzo(256, (c, n) => { c.fillStyle = '#808080'; c.fillRect(0, 0, n, n); c.lineCap = 'round'; for (let i = 0; i < 1800; i++) { const x = r() * n, y = r() * n, a = r() * 6.3, l = 2 + r() * 7, k = r() > 0.5 ? 255 : 0; c.strokeStyle = `rgba(${k},${k},${k},.22)`; c.lineWidth = 0.6 + r(); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke() } })
+  await pausa()
   // huellas y polvo sobre el vidrio (canal verde = rugosidad)
   const huella = lienzo(512, (c, n) => {
     c.fillStyle = 'rgb(0,40,0)'; c.fillRect(0, 0, n, n)
     for (let k = 0; k < 7; k++) { const x = r() * n, y = r() * n, s = 30 + r() * 40; c.save(); c.translate(x, y); c.rotate(r() * 6.3); for (let j = 0; j < 14; j++) { c.strokeStyle = `rgba(0,255,0,${0.05 + r() * 0.06})`; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, 0, s * (1 - j / 16), s * 0.72 * (1 - j / 16), 0, 0, 6.3); c.stroke() } c.restore() }
     for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(0,255,0,${r() * 0.25})`; c.fillRect(r() * n, r() * n, 1 + r() * 1.5, 1 + r() * 1.5) }
   })
-  SUP = { piel: normalDe(piel, 2.2), fibra: normalDe(fibra, 1.6), huella }
-  return SUP
+  await pausa(); const nPiel = normalDe(piel, 2.2); await pausa()
+  SUP = { piel: nPiel, fibra: normalDe(fibra, 1.6), huella }
 }
 
 // real: vidrio que deja pasar la luz y se tiñe con el grosor (en el patio). Sin real: vidrio translúcido (retratos sobre transparente).
 export function materiales(env, real = false) {
-  const S = superficies(), huella = repite(S.huella, 1.5, 1)
+  const S = SUP, huella = repite(S.huella, 1.5, 1)
   const vidrio = (c, at, d) => real
     ? new T.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.7, ior: 1.52, roughness: 0.09, roughnessMap: huella, attenuationColor: new T.Color(c), attenuationDistance: d, envMap: env, envMapIntensity: 1.9, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1 })
     : new T.MeshPhysicalMaterial({ color: at, roughness: 0.06, transparent: true, opacity: 0.84, envMap: env, envMapIntensity: 2.1, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, iridescence: 0.12 })

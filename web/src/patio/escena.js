@@ -3,32 +3,74 @@
 import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as PL from './plantas.js'
-import { frasco, materiales, etiqueta } from './frascos.js'
+import { frasco, materiales, superficies, etiqueta } from './frascos.js'
 
 const P = Math.PI, RAD = 11, GRUESO = 0.62, zB = 5.9
 const mezcla = (a, b, t) => a + (b - a) * t
 const suave = t => t * t * (3 - 2 * t)
 
-function entorno(renderer) {
+// Marcas para medir el arranque (scripts/medir/entrada.mjs).
+const marca = n => performance.mark('patio:' + n)
+// Cede el hilo si ya se usaron 8 ms, para que la página siga respondiendo mientras se arma el patio.
+let ultimo = 0
+const respiro = async () => {
+  if (performance.now() - ultimo < 8) return
+  await (globalThis.scheduler?.yield ? scheduler.yield() : new Promise(r => setTimeout(r)))
+  ultimo = performance.now()
+}
+
+// Espera, sin detener la página, a que la tarjeta de video termine lo pendiente. Una consulta síncrona (uniformes,
+// cambio de tamaño) con la cola llena congela la página hasta que se vacía.
+const gpuLibre = async renderer => {
+  const gl = renderer.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush()
+  for (let k = 0; f && k < 500 && !gl.isContextLost(); k++) {
+    await new Promise(r => setTimeout(r, 4)); const e = gl.clientWaitSync(f, 0, 0)
+    if (e === gl.ALREADY_SIGNALED || e === gl.CONDITION_SATISFIED || e === gl.WAIT_FAILED) break
+  }
+  gl.deleteSync(f); ultimo = performance.now()
+}
+// La primera consulta de uniformes de cada programa es síncrona: se hace una por una, con la cola vacía.
+const alista = async renderer => { await gpuLibre(renderer); for (const p of [...renderer.info.programs]) { p.getUniforms(); p.getAttributes(); await respiro() } }
+
+// Ruido de valor en capas, el mismo de aplanado() y manchas(), con las posiciones ya calculadas por columna.
+async function ruido(N, defs, r) {
+  const v = new Float64Array(N * N)
+  const capas = defs.map(([q, a]) => [q, a, new Float32Array(q * q).map(() => r())])
+  for (const [q, a, g] of capas) {
+    await respiro(); const i0 = new Uint16Array(N), i1 = new Uint16Array(N), f = new Float64Array(N)
+    for (let x = 0; x < N; x++) { const u = x / N * q, i = Math.floor(u); i0[x] = i % q; i1[x] = (i + 1) % q; f[x] = suave(u - i) }
+    for (let y = 0; y < N; y++) {
+      const A = i0[y] * q, B = i1[y] * q, fw = f[y]
+      for (let x = 0; x < N; x++) { const p = i0[x], s = i1[x], fu = f[x]; v[y * N + x] += a * mezcla(mezcla(g[A + p], g[A + s], fu), mezcla(g[B + p], g[B + s], fu), fw) }
+    }
+  }
+  return v
+}
+
+async function entorno(renderer) {
   const s = new T.Scene(); s.background = new T.Color(0.5, 0.47, 0.45)
   const luz = (w, h, x, y, z, k, c = 0xffffff) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) }
   luz(2.2, 9, 6, 2, 4, 11, 0xfff0dc); luz(1.1, 9, -6, 1, 3, 5); luz(12, 12, 0, 9, 0, 2.2, 0xd6e6ff); luz(3, 5, -3, 2, -7, 3, 0xffd9b0); luz(14, 3, 0, 0.5, -9, 1.6, 0xffc9a0)
   const suelo = new T.Mesh(new T.PlaneGeometry(40, 40), new T.MeshBasicMaterial({ color: 0x5a3a2c })); suelo.rotation.x = -P / 2; suelo.position.y = -3; s.add(suelo)
-  const pm = new T.PMREMGenerator(renderer), r = pm.fromScene(s, 0.02).texture; pm.dispose(); return r
+  const pm = new T.PMREMGenerator(renderer)
+  // Los materiales del filtro son internos de three (versión fija en package.json); si cambian, se compila como antes.
+  if (pm._setSize && pm._allocateTargets) {
+    pm._setSize(256); const prueba = pm._allocateTargets(), g = new T.Group(), c = new T.PerspectiveCamera()
+    // Con la geometría del propio filtro: sus atributos cambian el programa.
+    for (const m of [pm._ggxMaterial, pm._blurMaterial]) if (m && pm._lodMeshes[0]) g.add(new T.Mesh(pm._lodMeshes[0].geometry, m))
+    g.add(new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ name: 'PMREM.Background', side: T.BackSide, depthWrite: false, depthTest: false })))
+    renderer.setRenderTarget(prueba); const listos = [renderer.compileAsync(g, c), renderer.compileAsync(s, c)]; renderer.setRenderTarget(null)
+    await Promise.all(listos); await alista(renderer); prueba.dispose()
+  }
+  const r = pm.fromScene(s, 0.02).texture; pm.dispose(); return r
 }
 
 // Aplanado: relieve de llana, por ruido.
-function aplanado() {
+async function aplanado() {
   const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N
-  const c = cv.getContext('2d'), im = c.createImageData(N, N), r = PL.azar(7), capas = []
-  for (const [q, a] of [[4, 0.35], [11, 0.3], [32, 0.2], [128, 0.22]]) { const g = new Float32Array(q * q).map(() => r()); capas.push([q, a, g]) }
+  const c = cv.getContext('2d'), im = c.createImageData(N, N), ru = await ruido(N, [[4, 0.35], [11, 0.3], [32, 0.2], [128, 0.22]], PL.azar(7))
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    let v = 0
-    for (const [q, a, g] of capas) {
-      const u = x / N * q, w = y / N * q, i = Math.floor(u), j = Math.floor(w), fu = suave(u - i), fw = suave(w - j), G = (p, k) => g[((k + q) % q) * q + ((p + q) % q)]
-      v += a * mezcla(mezcla(G(i, j), G(i + 1, j), fu), mezcla(G(i, j + 1), G(i + 1, j + 1), fu), fw)
-    }
-    const k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.min(255, v * 240); im.data[k + 3] = 255
+    const v = ru[y * N + x], k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.min(255, v * 240); im.data[k + 3] = 255
   }
   c.putImageData(im, 0, 0)
   const t = new T.CanvasTexture(cv); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t
@@ -36,17 +78,11 @@ function aplanado() {
 
 
 // Manchas de tono del aplanado: el sol no deja ningún muro parejo.
-function manchas() {
+async function manchas() {
   const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N
-  const c = cv.getContext('2d'), im = c.createImageData(N, N), r = PL.azar(11), capas = []
-  for (const [q, a] of [[3, 0.55], [7, 0.3], [19, 0.15]]) { const g = new Float32Array(q * q).map(() => r()); capas.push([q, a, g]) }
+  const c = cv.getContext('2d'), im = c.createImageData(N, N), ru = await ruido(N, [[3, 0.55], [7, 0.3], [19, 0.15]], PL.azar(11))
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-    let v = 0
-    for (const [q, a, g] of capas) {
-      const u = x / N * q, w = y / N * q, i = Math.floor(u), j = Math.floor(w), fu = suave(u - i), fw = suave(w - j), G = (p, k) => g[((k + q) % q) * q + ((p + q) % q)]
-      v += a * mezcla(mezcla(G(i, j), G(i + 1, j), fu), mezcla(G(i, j + 1), G(i + 1, j + 1), fu), fw)
-    }
-    const k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 214 + v * 41; im.data[k + 3] = 255
+    const v = ru[y * N + x], k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 214 + v * 41; im.data[k + 3] = 255
   }
   c.putImageData(im, 0, 0)
   const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t
@@ -114,7 +150,7 @@ function contrario(hex) {
   return new T.Color(L2, L2, L2)
 }
 
-export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, oscuro, noche = false }) {
+export async function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, oscuro, noche = false }) {
   // Viento: las hojas se mecen por vértice, más arriba más. aViento dice qué tan rígida es cada planta.
   const viento = { value: 0 }
   const conViento = m => {
@@ -137,7 +173,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap
   renderer.toneMapping = T.NoToneMapping; renderer.localClippingEnabled = true
   const escena = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.5, 140)
-  const env = entorno(renderer); escena.environment = env; escena.environmentIntensity = 0.34
+  const envListo = entorno(renderer); escena.environmentIntensity = 0.34
   const fondo = new T.Color(lineas[0].cielo); escena.background = fondo.clone()
   const cieloDe = k => noche ? (k < 0 ? oscuro.raiz.cielo : oscuro.cielos[lineas[k].id]) : (k < 0 ? '#f6c9b4' : lineas[k].cielo)
   const sol = new T.DirectionalLight(0xfff0da, 3.5); sol.castShadow = true
@@ -147,7 +183,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   const memo = new Map(), muroDe = (p, c) => { const h = p.muro || c.l.muro; if (!noche) return new T.Color(h); if (!memo.has(h)) memo.set(h, contrario(h)); return memo.get(h) }
   let ponLuz = () => {}
 
-  const relieve = aplanado(), relM = relieve.clone(), tono = manchas(), piedra = losas(); relM.repeat.set(0.16, 0.16)
+  marca('piezas'); await respiro(); const relieve = await aplanado(), relM = relieve.clone(); await respiro(); const tono = await manchas(); await respiro(); const piedra = losas(); await respiro(); await superficies(respiro); await respiro(); relM.repeat.set(0.16, 0.16)
   const muroMat = c => { const m = new T.MeshStandardMaterial({ color: c, map: tono, roughness: 0.94, roughnessMap: relieve, bumpMap: relieve, bumpScale: 1.1, envMapIntensity: 0.6 }); return m }
 
   // Cajas con UV en metros para que el aplanado tenga una sola escala.
@@ -193,6 +229,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   // Suelo exterior: solo recibe sombra.
   const exterior = new T.Mesh(new T.PlaneGeometry(120, 120), new T.ShadowMaterial({ color: 0x3a1430, opacity: 0.34 })); exterior.rotation.x = -P / 2; exterior.position.y = -0.76; exterior.receiveShadow = true; escena.add(exterior)
 
+  marca('reflejos'); const env = await envListo; marca('frascos'); escena.environment = env
   const mats = materiales(env, !movil)
   ponLuz = () => {
     sol.color.set(noche ? 0xb9cdff : 0xfff0da); sol.intensity = noche ? 0.75 : 3.5
@@ -209,17 +246,21 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
     // Microdosis: órganos, nopal y agave.
     pon(a, PL.organo(3, 8, 4.1), a.hojaA, -0.35, 1.5, 1.05, 0, 0.1); pon(a, PL.organo(9, 5, 1.7), a.hojaB, 0.75, 1.9, 1.15, 1, 0.1); const ag = PL.agave(2, 1.45)
     pon(a, PL.nopal(5, 1.0), a.hojaB, -3.8, 7.4, 0.92, 0.75, 0.3); pon(a, ag, a.hojaA, 3.9, 7.6, 0.8, 0, 0.2); pon(a, ag, a.hojaA, -5.0, 9.4, 1.05, 2, 0.2); pon(a, ag, a.hojaB, 5.1, 9.7, 0.85, 3, 0.2)
+    await respiro()
     // Tinturas: palmas, plátano y helecho.
     const pa = PL.palma(4, 2.5, 11, 1.9), he = PL.palma(8, 1.5, 12, 0), pl = PL.platano(6, 2.9, 8)
     pon(b, pa, b.hojaA, -0.2, 1.5, 1.0, 0); pon(b, pl, b.hojaB, 0.7, 1.9, 0.6, 1)
     pon(b, he, b.hojaB, -3.8, 7.4, 0.8, 2); pon(b, he, b.hojaA, 3.9, 7.6, 0.75, 0.5); pon(b, pl, b.hojaA, -5.0, 9.4, 0.62, 2.4); pon(b, he, b.hojaB, 5.1, 9.7, 0.95, 4)
+    await respiro()
     // Cuidado personal: bugambilia y pasto.
     const bu = PL.bugambilia(5, 3.5, 15), bc = PL.bugambilia(9, 1.7, 11), pq = PL.pasto(9, 1.1, 80, 0.4)
     const bug = (g, x, z, s, r) => { pon(q, g.tallos, q.hojaA, x, z, s, r, 0.5); pon(q, g.flor, q.flor, x, z, s, r, 0.5) }
     bug(bu, -0.2, 1.5, 1.05, 0); bug(bc, -3.8, 7.4, 0.85, 1); bug(bc, 3.9, 7.6, 0.75, 3); bug(bc, -5.0, 9.4, 1.0, 4); pon(q, pq, q.hojaB, 5.1, 9.7, 0.9, 0); pon(q, pq, q.hojaB, -2.6, 9.0, 0.7, 2)
+    await respiro()
     // CBD: cáñamo.
     const c1 = PL.canamo(2, 3.4), c2 = PL.canamo(7, 2.4)
     pon(d, c1, d.hojaA, -0.2, 1.5, 1.0, 0); pon(d, c2, d.hojaB, -3.8, 7.4, 0.72, 2); pon(d, c2, d.hojaA, 3.9, 7.6, 0.62, 3); pon(d, c2, d.hojaA, -5.0, 9.4, 1.0, 5); pon(d, c2, d.hojaB, 5.1, 9.7, 0.8, 0.6)
+    await respiro()
     // Aromaterapia: lavanda y pasto.
     const l1 = PL.lavanda(3, 1.9, 70, 0.7), l2 = PL.lavanda(8, 1.35, 54, 0.6), pt = PL.pasto(4, 1.7, 110, 0.5)
     const lav = (g, x, z, s, r) => { pon(e, g.tallos, e.hojaA, x, z, s, r); pon(e, g.flor, e.flor, x, z, s, r) }
@@ -227,7 +268,8 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   }
 
   // Pedestal, frasco y rótulo pintado en el muro de sol.
-  cuartos.forEach((c, i) => {
+  for (const [i, c] of cuartos.entries()) {
+    await respiro()
     const alto = 0.62, ped = new T.Mesh(i % 2 ? (() => { const g = new T.CylinderGeometry(0.86, 0.86, alto, 72); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, u.getX(i) * 1.0, p.getY(i) * 0.16 + p.getZ(i) * (Math.abs(g.attributes.normal.getY(i)) > 0.5 ? 0.16 : 0)); return g })() : caja(1.5, alto, 1.5), c.canto)
     ped.position.set(0, alto / 2, zB); ped.castShadow = ped.receiveShadow = true; c.g.add(ped)
     c.frasco = new T.Group(); c.frasco.position.set(0, alto, zB); c.g.add(c.frasco); c.tipos = {}; c.giro = { a: -0.16, v: 0, meta: -0.16 }
@@ -240,7 +282,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
     rot.receiveShadow = true; c.rotulo = rot; c.pintaRotulo()
     c.acomoda = v => { const e = (v ? 0.5 : 1.04) * (c.l.rotulo ? 0.86 : 1), d = (v ? 0.9 : 0.55) + an * e / 2, n = MED, h = v ? 3.75 : Math.min(H[i] - al * e / 2 - 0.35, 5.15 - al * e / 2); rot.scale.setScalar(e); rot.position.set(-Math.sin(n) * d + Math.cos(n) * (GRUESO / 2 + 0.006), h, Math.cos(n) * d + Math.sin(n) * (GRUESO / 2 + 0.006)) }
     rot.rotation.y = P / 2 - MED; c.g.add(rot)
-  })
+  }
 
   const pintar = (c, forzar) => {
     if (!forzar && Math.abs(c.color.r - c.meta.r) + Math.abs(c.color.g - c.meta.g) + Math.abs(c.color.b - c.meta.b) < 0.002) return
@@ -253,16 +295,19 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
   const FILAS = [{ z: 4.55, h: 0.3 }, { z: 3.75, h: 0.62 }, { z: 2.95, h: 0.94 }]
   const lugares = n => { const r = []; for (const f of FILAS) { const w = TAN * f.z - GRUESO / 2 - 0.35, m = Math.max(1, Math.floor((w - HUECO - SEP / 2) / SEP) + 1); for (let k = 0; k < m; k++) for (const lado of [-1, 1]) r.push({ x: lado * (HUECO + SEP / 2 + k * SEP), y: f.h, z: f.z }) } return r.slice(0, n).map((s, n) => ({ ...s, n })) }
   const vistazo = (it, grande) => { it.grande = grande; it.f.userData.etiqueta.map = etiqueta(it.p, it.f.userData.aspecto, logo, grande ? 1 : (0.42)); it.f.userData.etiqueta.needsUpdate = true }
-  cuartos.forEach((c, i) => {
+  for (const c of cuartos) {
+    await respiro()
     FILAS.forEach(f => { const w = TAN * f.z - GRUESO / 2 + 0.06, o = new T.Mesh(caja(w * 2, f.h, 0.8), c.canto); o.position.set(0, f.h / 2, f.z); o.castShadow = o.receiveShadow = true; c.g.add(o) })
     const ps = productos.filter(p => p.linea === c.l.id), sitios = lugares(ps.length - 1); let k = 0
     c.gr = new T.Group(); c.g.add(c.gr)
-    c.items = ps.map(p => { const f = frasco(p.tipo, mats); c.gr.add(f); return { p, f, t: 0, meta: 0, sobre: 0, sitio: null, desde: null } })
+    c.items = []; for (const p of ps) { await respiro(); const f = frasco(p.tipo, mats); c.gr.add(f); c.items.push({ p, f, t: 0, meta: 0, sobre: 0, sitio: null, desde: null }) }
     const ini = c.items.find(it => it.p.slug === c.l.inicial) || c.items[0]
-    c.items.forEach(it => { if (it === ini) { it.t = it.meta = 1; it.desde = { x: 0, y: ALTO, z: zB, n: 0 } } else it.sitio = sitios[k++]; vistazo(it, it === ini) })
+    c.items.forEach(it => { if (it === ini) { it.t = it.meta = 1; it.desde = { x: 0, y: ALTO, z: zB, n: 0 } } else it.sitio = sitios[k++] })
+    for (const it of c.items) { await respiro(); vistazo(it, it === ini) }
     c.principal = ini; c.reloj = 0; c.ve = false; c.hover = null
     c.meta.copy(muroDe(ini.p, c)); pintar(c, true)
-  })
+  }
+  await respiro()
   const camL = new T.Vector3(), q1 = new T.Vector3(), q2 = new T.Vector3()
   const rebota = x => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2)
   const mover = (c, t, dt) => {
@@ -300,7 +345,7 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
 
   let W = 1, A = 1, vertical = false, escala = 1, reposo = false, quietud = 0, fijo = 0
   const medir = () => {
-    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setPixelRatio(q); renderer.setSize(W, A, false)
+    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setDrawingBufferSize(W, A, q)
     const w = Math.round(W * q), h = Math.round(A * q); rt.setSize(w, h); rtAo.setSize(w >> 1, h >> 1); u.px.value.set(1 / w, 1 / h); u.asp.value = W / A; cam.aspect = W / A; vertical = W / A < 0.95 || (W <= 820 && W / A < 1.3); cuartos.forEach(c => c.acomoda(vertical)); cam.updateProjectionMatrix(); sucio = true
   }
 
@@ -375,15 +420,58 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
       const u = new T.Mesh(geo, m); u.castShadow = u.receiveShadow = true; escena.add(u)
     }
   }
-  medir(); addEventListener('resize', medir)
+  marca('medir'); await gpuLibre(renderer); medir(); addEventListener('resize', medir)
   colocar(0)
   // compila sin congelar la página y arranca cuando todo está listo
-  renderer.setRenderTarget(rt); const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } }); const todo = renderer.compileAsync(escena, cam); ocultos.forEach(o => { o.visible = false }); const listo = Promise.all([todo, ...[mAo, mFin].map(m => { pase.material = m; return renderer.compileAsync(eP, cP) })]).then(() => { if (!activo) return; const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } if (o.isMesh) for (const m of [].concat(o.material)) for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap', 'alphaMap']) if (m[k]) renderer.initTexture(m[k]) }); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(escena, cam); ocultos.forEach(o => { o.visible = false }); renderer.shadowMap.needsUpdate = true; id = requestAnimationFrame(ciclo) })
+  // pronto: ya se puede dibujar. Antes, activar() y tema() solo guardan el estado (dibujar compilaría de golpe).
+  let muerto = false, pronto = false
+  await respiro()
+  const sombraDe = new Map(), LADO = { [T.FrontSide]: T.BackSide, [T.BackSide]: T.FrontSide, [T.DoubleSide]: T.DoubleSide }
+  const gS = new T.Group(), texturas = new Set(), mallas = []
+  escena.traverse(o => { if (o.isMesh) mallas.push(o) })
+  for (const o of mallas) {
+    const m = o.material; if (Array.isArray(m)) continue
+    for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap', 'alphaMap']) if (m[k]) texturas.add(m[k])
+    if (!o.castShadow) continue
+    const clave = m.clippingPlanes?.length ? m : 'todo'
+    if (!sombraDe.has(clave)) {
+      const d = new T.MeshDepthMaterial(); d.side = m.shadowSide ?? LADO[m.side]; d.map = m.map; d.alphaMap = m.alphaMap; d.alphaTest = m.alphaTest
+      d.clipShadows = m.clipShadows; d.clippingPlanes = m.clippingPlanes; d.clipIntersection = m.clipIntersection
+      sombraDe.set(clave, d); gS.add(new T.Mesh(o.geometry, d))
+    }
+    o.customDepthMaterial = sombraDe.get(clave)
+  }
+  const compila = (que, camara, meta, destino = rt) => { renderer.setRenderTarget(destino); const p = renderer.compileAsync(que, camara, meta); renderer.setRenderTarget(null); return p }
+  const listo = (async () => {
+    // De un material a la vez: mandar todos juntos llena la cola de la tarjeta de video y detiene la página.
+    marca('compila'); const espera = [], vistos = new Set()
+    for (const o of mallas) {
+      const k = [].concat(o.material).map(m => m.uuid) + '|' + o.receiveShadow + '|' + Object.keys(o.geometry.attributes)
+      if (vistos.has(k)) continue
+      vistos.add(k); const suelta = new T.Mesh(o.geometry, o.material); suelta.receiveShadow = o.receiveShadow
+      const n = renderer.info.programs.length; espera.push(compila(suelta, cam, escena))
+      await (renderer.info.programs.length > n ? gpuLibre(renderer) : respiro())
+     ; if (muerto) return
+    }
+    for (const o of gS.children) { espera.push(compila(o, sol.shadow.camera, escena)); await gpuLibre(renderer); if (muerto) return }
+    for (const [m, d] of [[mAo, rtAo], [mFin, null]]) { pase.material = m; espera.push(compila(eP, cP, null, d)) }
+    await Promise.all(espera); marca('texturas')
+    for (const t of texturas) { await respiro(); if (muerto) return; renderer.initTexture(t) }
+    marca('uniformes'); await alista(renderer); if (muerto) return
+    marca('pase')
+    // Un pase con todo visible sube geometrías y sombras; el siguiente cuadro ya es el normal.
+    await respiro(); if (muerto) return
+    const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } })
+    renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(escena, cam); renderer.setRenderTarget(null)
+    ocultos.forEach(o => { o.visible = false }); renderer.shadowMap.needsUpdate = true
+    marca('espera'); await gpuLibre(renderer); if (muerto) return
+    marca('listo'); pronto = true; if (activo) id = requestAnimationFrame(ciclo)
+  })()
 
   return {
     listo, ir: v => { sMeta = v },
     // Tema: de noche los muros toman su color contrario, el sol se vuelve luna y una lámpara alumbra los productos.
-    tema(o) { if (o === noche) return; noche = o; ponLuz(); cuartos.forEach(c => { c.meta.copy(muroDe(c.principal.p, c)); pintar(c, true); c.pintaRotulo() }); sucio = true; if (activo) { colocar(0); renderer.shadowMap.needsUpdate = true; dibujar(performance.now()) } }, saltar: v => { s = sMeta = v; entrada = 1 }, puntero: (x, y) => { puntero.x = x; puntero.y = y }, ficha: v => { fichaMeta = v ? 1 : 0 },
+    tema(o) { if (o === noche) return; noche = o; ponLuz(); cuartos.forEach(c => { c.meta.copy(muroDe(c.principal.p, c)); pintar(c, true); c.pintaRotulo() }); sucio = true; if (activo && pronto) { colocar(0); renderer.shadowMap.needsUpdate = true; dibujar(performance.now()) } }, saltar: v => { s = sMeta = v; entrada = 1 }, puntero: (x, y) => { puntero.x = x; puntero.y = y }, ficha: v => { fichaMeta = v ? 1 : 0 },
     producto(i, p) {
       const c = cuartos[i], nuevo = c.items.find(it => it.p.slug === p.slug), viejo = c.principal; if (!nuevo || nuevo === viejo) return
       const g = c.giro; g.a = g.meta = -0.16; g.v = 0; if (c.hover === nuevo) c.hover = null
@@ -393,10 +481,10 @@ export function crearPatio({ lienzo, lineas, productos, logo, movil, quieto, osc
     // ¿el punto cae sobre un producto del graderío? marca: lo levanta como señal
     elegir(i, x, y, marca) { const it = i >= 0 && i < N ? cerca(i, x, y) : null; if (marca) cuartos.forEach(c => { c.hover = it && c.items.includes(it) ? it : null }); return it ? it.p.slug : null },
     agarrar(i) { const g = cuartos[i].giro; g.arrastra = true; g.meta = g.a }, girar(i, d) { cuartos[i].giro.meta += d }, soltar(i) { const g = cuartos[i].giro; g.arrastra = false; g.v = 0; g.meta = Math.round((g.a + 0.16) / (P * 2)) * P * 2 - 0.16 },
-    activar(v) { if (v && !activo) { activo = true; previo = 0; id = requestAnimationFrame(ciclo) } else if (!v) { activo = false; cancelAnimationFrame(id) } },
+    activar(v) { if (v && !activo) { activo = true; previo = 0; if (pronto) id = requestAnimationFrame(ciclo) } else if (!v) { activo = false; cancelAnimationFrame(id) } },
     cuarto: (x, y) => { const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), cam); const pl = new T.Plane(new T.Vector3(0, 1, 0), 0), q = new T.Vector3(); if (!r.ray.intersectPlane(pl, q) || q.length() > RAD + 2) return -1; let a = Math.atan2(q.x, q.z); if (a < 0) a += P * 2; return Math.floor(a / GIRO) % N },
     // ¿el punto cae sobre el producto?
     toca: (i, x, y) => { const q = new T.Vector3(); cuartos[i].frasco.getWorldPosition(q); q.y += 1.4; const d = cam.position.distanceTo(q); q.project(cam); const u = 1 / (d * Math.tan(cam.fov * P / 360)); return Math.abs(q.y - y) < 1.7 * u && Math.abs(q.x - x) < 0.85 * u / cam.aspect },
-    destruir() { activo = false; cancelAnimationFrame(id); removeEventListener('resize', medir); renderer.dispose(); renderer.forceContextLoss() }, fijar: v => { fijo = v; medir() }, cuadro: t => paso(t), info: () => ({ escala, ...medida, programas: renderer.info.programs?.length }), estado: () => ({ s, sMeta, ficha, entrada }),
+    destruir() { muerto = true; activo = false; cancelAnimationFrame(id); removeEventListener('resize', medir); renderer.dispose(); renderer.forceContextLoss() }, fijar: v => { fijo = v; medir() }, cuadro: t => paso(t), info: () => ({ escala, ...medida, programas: renderer.info.programs?.length }), estado: () => ({ s, sMeta, ficha, entrada }),
   }
 }

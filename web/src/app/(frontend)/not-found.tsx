@@ -8,7 +8,7 @@ export default function NoEncontrado() {
   return (
     <section className="contenedor no-encontrado">
       <span className="arco flor-404" style={vars('lila')}>
-        <img src={pub('/img/patio/aromazen-lavanda-cbd.webp')} alt="" />
+        <img src={pub('/img/patio/aromazen-lavanda-cbd.webp')} alt="" loading="lazy" />
       </span>
       <p className="antetitulo">Error 404</p>
       <h1>

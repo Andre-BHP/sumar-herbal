@@ -2,29 +2,18 @@
 // aquí una gota de extracto cae del gotero y, al tocar la página, se extiende como una mancha de tintura
 // que deja ver el otro tema (View Transitions con máscara). Sin View Transitions, fundido corto;
 // con movimiento reducido, fundido de 150 ms y sin gota.
-const LLAVE = 'sumar-tema', TAU = Math.PI * 2, S = 512
+const LLAVE = 'sumar-tema'
 const leer = () => { try { const v = localStorage.getItem(LLAVE); return v === 'claro' || v === 'oscuro' ? v : 'sistema' } catch { return 'sistema' } }
 
-// Mancha de extracto: borde líquido y redondo (pocos lóbulos, sin fibras), gotitas sueltas y una orilla brillante.
-function crearMancha() {
-  const c = document.createElement('canvas'), o = document.createElement('canvas'); c.width = c.height = o.width = o.height = S
-  const g = c.getContext('2d'), h = o.getContext('2d'); if (!g || !h) return null
-  const r = Math.random, C = S / 2, R = S * 0.28
-  const ondas = [2, 3, 5, 7].map((f, k) => ({ f, a: 0.07 / (k + 1) * (0.6 + r() * 0.8), p: r() * TAU }))
-  const lobulos = Array.from({ length: 4 + Math.floor(r() * 3) }, () => ({ ang: r() * TAU, ancho: 0.22 + r() * 0.2, largo: 0.06 + r() * 0.12 }))
-  const N = 360, pts = []; let rmin = Infinity
-  for (let i = 0; i < N; i++) {
-    const t = i / N * TAU; let k = 1
-    for (const a of ondas) k += a.a * Math.sin(a.f * t + a.p)
-    for (const d of lobulos) { const dt = Math.atan2(Math.sin(t - d.ang), Math.cos(t - d.ang)); k += d.largo * Math.exp(-((dt / d.ancho) ** 2)) }
-    const rr = R * k; rmin = Math.min(rmin, rr); pts.push([C + Math.cos(t) * rr, C + Math.sin(t) * rr])
-  }
-  const contorno = x => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath() }
-  g.fillStyle = '#000'; g.filter = 'blur(2px)'; contorno(g); g.fill()
-  for (let i = 0; i < 14; i++) { const a = r() * TAU, d = R * (1.18 + r() * 0.4); g.beginPath(); g.arc(C + Math.cos(a) * d, C + Math.sin(a) * d, R * (0.012 + r() * 0.04), 0, TAU); g.fill() }
-  h.strokeStyle = '#000'; h.lineJoin = 'round'; h.filter = 'blur(2px)'; h.lineWidth = S * 0.016; contorno(h); h.stroke()
-  h.globalAlpha = 0.4; h.lineWidth = S * 0.045; h.filter = 'blur(7px)'; contorno(h); h.stroke()
-  return { mancha: c.toDataURL(), orilla: o.toDataURL(), solido: rmin * 0.97 / S }
+// La mancha se dibuja en un worker (mancha.js) para no trabar la página.
+const enWorker = () => new Promise(r => {
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return r(null)
+  const w = new Worker(new URL('./mancha.worker.js', import.meta.url)), fin = m => { w.terminate(); r(m) }
+  w.onmessage = e => fin(e.data); w.onerror = () => fin(null); w.postMessage(0)
+})
+async function pedirMancha() {
+  const m = (await enWorker().catch(() => null)) ?? (await (await import('./mancha.js')).crearMancha()); if (!m) return null
+  return { mancha: URL.createObjectURL(m.mancha), orilla: URL.createObjectURL(m.orilla), solido: m.solido }
 }
 
 export function crearTema(alCambiar, durante = () => {}) {
@@ -32,7 +21,7 @@ export function crearTema(alCambiar, durante = () => {}) {
   let eleccion = leer(), lista = null, corriendo = false
   const modo = () => eleccion === 'sistema' ? (medio.matches ? 'oscuro' : 'claro') : eleccion
   const aplicar = () => { const o = modo() === 'oscuro'; raiz.classList.toggle('oscuro', o); document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0e141c' : '#fff5ea'); alCambiar(o, eleccion) }
-  const prepara = () => { const f = () => { lista ??= crearMancha() }; 'requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300) }
+  const prepara = () => { const f = () => { lista ??= pedirMancha() }; 'requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300) }
   medio.addEventListener('change', () => { if (eleccion === 'sistema') aplicar() })
   aplicar(); if (!reduce()) prepara()
 
@@ -51,7 +40,7 @@ export function crearTema(alCambiar, durante = () => {}) {
     if (modo() === antes) { aplicar(); return }
     if (!document.startViewTransition) { raiz.classList.add('tema-funde'); aplicar(); setTimeout(() => raiz.classList.remove('tema-funde'), 260); return }
     corriendo = true
-    const m = reduce() ? null : (lista ?? crearMancha()); lista = null
+    const m = reduce() ? null : await (lista ?? pedirMancha()); lista = null
     let punto = desde ?? { x: innerWidth / 2, y: innerHeight * 0.3 }, gota = null
     const pa = document.querySelector('.paso.activo'), cg = pa && getComputedStyle(pa).getPropertyValue('--muro').trim(); cg ? raiz.style.setProperty('--gota-c', cg) : raiz.style.removeProperty('--gota-c')
     if (m) { const c = await cae(punto.x, punto.y); gota = c.gota; punto = { x: c.x, y: c.y } }
@@ -63,7 +52,7 @@ export function crearTema(alCambiar, durante = () => {}) {
       orilla = document.createElement('div'); orilla.className = 'gota-orilla'; orilla.setAttribute('aria-hidden', 'true')
       orilla.style.setProperty('--gx', punto.x + 'px'); orilla.style.setProperty('--gy', punto.y + 'px'); document.body.append(orilla)
     })
-    const fin = () => { durante(false); raiz.classList.remove(...clases); raiz.style.removeProperty('--gota-mancha'); raiz.style.removeProperty('--gota-orilla'); orilla?.remove(); gota?.remove(); corriendo = false; if (m) prepara() }
+    const fin = () => { durante(false); raiz.classList.remove(...clases); raiz.style.removeProperty('--gota-mancha'); raiz.style.removeProperty('--gota-orilla'); orilla?.remove(); gota?.remove(); corriendo = false; if (m) { URL.revokeObjectURL(m.mancha); URL.revokeObjectURL(m.orilla) } if (m) prepara() }
     t.finished.then(fin, fin)
     if (!m) return
     const { x, y } = punto, lejos = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), lado = lejos / m.solido * 1.04

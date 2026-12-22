@@ -40,6 +40,54 @@ _h = (DEST / 'tema.js').read_text('utf-8')
 _x = "let punto = desde ?? { x: innerWidth / 2, y: innerHeight * 0.3 }, gota = null"
 assert _x in _h
 _h = _h.replace(_x, _x + "\n    const pa = document.querySelector('.paso.activo'), cg = pa && getComputedStyle(pa).getPropertyValue('--muro').trim(); cg ? raiz.style.setProperty('--gota-c', cg) : raiz.style.removeProperty('--gota-c')")
+# La mancha del cambio de tema se dibujaba en la página (300 ms trabados al entrar, por los desenfoques). Pasa a
+# mancha.js y se dibuja en un worker; sin worker u OffscreenCanvas, en la página como antes.
+_i = _h.index('// Mancha de extracto'); _j = _h.index('export function crearTema')
+_m = _h[_i:_j]
+for _x, _y in [("function crearMancha() {", "export async function crearMancha() {"),
+               ("const c = document.createElement('canvas'), o = document.createElement('canvas'); c.width = c.height = o.width = o.height = S", "const c = nuevo(), o = nuevo()"),
+               ("return { mancha: c.toDataURL(), orilla: o.toDataURL(), solido: rmin * 0.97 / S }",
+                "const [mancha, orilla] = await Promise.all([c, o].map(x => x.convertToBlob ? x.convertToBlob() : new Promise(r => x.toBlob(r))))\n  return { mancha, orilla, solido: rmin * 0.97 / S }")]:
+    assert _m.count(_x) == 1, _x
+    _m = _m.replace(_x, _y)
+(DEST / 'mancha.js').write_text("""// Sacado de tema.js por scripts/patio.py. Corre en mancha.worker.js; devuelve dos imágenes (Blob).
+const TAU = Math.PI * 2, S = 512
+const nuevo = () => {
+  if (typeof document === 'undefined') return new OffscreenCanvas(S, S)
+  const c = document.createElement('canvas'); c.width = c.height = S; return c
+}
+
+""" + _m.rstrip() + '\n', 'utf-8', newline='\n')
+(DEST / 'mancha.worker.js').write_text("""import { crearMancha } from './mancha.js'
+self.onmessage = async () => { try { self.postMessage(await crearMancha()) } catch { self.postMessage(null) } }
+""", 'utf-8', newline='\n')
+_h = _h[:_i] + """// La mancha se dibuja en un worker (mancha.js) para no trabar la página.
+const enWorker = () => new Promise(r => {
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined') return r(null)
+  const w = new Worker(new URL('./mancha.worker.js', import.meta.url)), fin = m => { w.terminate(); r(m) }
+  w.onmessage = e => fin(e.data); w.onerror = () => fin(null); w.postMessage(0)
+})
+async function pedirMancha() {
+  const m = (await enWorker().catch(() => null)) ?? (await (await import('./mancha.js')).crearMancha()); if (!m) return null
+  return { mancha: URL.createObjectURL(m.mancha), orilla: URL.createObjectURL(m.orilla), solido: m.solido }
+}
+
+""" + _h[_j:]
+for _x, _y in [("const LLAVE = 'sumar-tema', TAU = Math.PI * 2, S = 512", "const LLAVE = 'sumar-tema'"),
+               ("lista ??= crearMancha()", "lista ??= pedirMancha()"),
+               ("const m = reduce() ? null : (lista ?? crearMancha()); lista = null", "const m = reduce() ? null : await (lista ?? pedirMancha()); lista = null"),
+               ("orilla?.remove(); gota?.remove(); corriendo = false;", "orilla?.remove(); gota?.remove(); corriendo = false; if (m) { URL.revokeObjectURL(m.mancha); URL.revokeObjectURL(m.orilla) }")]:
+    assert _h.count(_x) == 1, _x
+    _h = _h.replace(_x, _y)
+# Texturas de los frascos: con pausas, y las que se leen de vuelta en memoria (leerlas de la tarjeta de video detiene la página).
+for _x, _y in [("pinta(c.getContext('2d'), n); return c }", "pinta(c.getContext('2d', { willReadFrequently: n === 256 }), n); return c }"),
+               ("function superficies() {\n  if (SUP) return SUP", "export async function superficies(pausa) {\n  if (SUP) return"),
+               ("  // papel: fibras finas", "  await pausa()\n  // papel: fibras finas"),
+               ("  // huellas y polvo", "  await pausa()\n  // huellas y polvo"),
+               ("  SUP = { piel: normalDe(piel, 2.2), fibra: normalDe(fibra, 1.6), huella }\n  return SUP", "  await pausa(); const nPiel = normalDe(piel, 2.2); await pausa()\n  SUP = { piel: nPiel, fibra: normalDe(fibra, 1.6), huella }"),
+               ("const S = superficies(), huella", "const S = SUP, huella")]:
+    assert _f.count(_x) == 1, _x
+    _f = _f.replace(_x, _y)
 (DEST / 'tema.js').write_text(_h, 'utf-8', newline='\n')
 (DEST / 'frascos.js').write_text(_f, 'utf-8', newline='\n')
 e = (DEST / 'escena.js').read_text('utf-8')
@@ -104,6 +152,149 @@ e = e.replace(_v, """  {
 _v = ".then(() => { id = requestAnimationFrame(ciclo) })"
 assert e.count(_v) == 1
 e = e.replace(_v, ".then(() => { if (!activo) return; const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } if (o.isMesh) for (const m of [].concat(o.material)) for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap', 'alphaMap']) if (m[k]) renderer.initTexture(m[k]) }); renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(escena, cam); ocultos.forEach(o => { o.visible = false }); renderer.shadowMap.needsUpdate = true; id = requestAnimationFrame(ciclo) })")
+# Arranque sin congelar (2026-12-21). Con el primer toque la página se quedaba trabada (2.6 s seguidos en celular):
+# three.js esperaba de forma síncrona a que la tarjeta de video compilara los reflejos (PMREM) y las sombras, y
+# las texturas y las plantas se hacían en una sola tarea. Ahora crearPatio es asíncrona: esos programas se
+# compilan en paralelo (KHR_parallel_shader_compile) y lo demás se reparte con respiro(). El resultado es el mismo.
+def cambia(viejo, nuevo, veces=1):
+    global e
+    assert e.count(viejo) == veces, (e.count(viejo), viejo)
+    e = e.replace(viejo, nuevo)
+cambia("function entorno(renderer) {", """// Marcas para medir el arranque (scripts/medir/entrada.mjs).
+const marca = n => performance.mark('patio:' + n)
+// Cede el hilo si ya se usaron 8 ms, para que la página siga respondiendo mientras se arma el patio.
+let ultimo = 0
+const respiro = async () => {
+  if (performance.now() - ultimo < 8) return
+  await (globalThis.scheduler?.yield ? scheduler.yield() : new Promise(r => setTimeout(r)))
+  ultimo = performance.now()
+}
+
+// Espera, sin detener la página, a que la tarjeta de video termine lo pendiente. Una consulta síncrona (uniformes,
+// cambio de tamaño) con la cola llena congela la página hasta que se vacía.
+const gpuLibre = async renderer => {
+  const gl = renderer.getContext(), f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush()
+  for (let k = 0; f && k < 500 && !gl.isContextLost(); k++) {
+    await new Promise(r => setTimeout(r, 4)); const e = gl.clientWaitSync(f, 0, 0)
+    if (e === gl.ALREADY_SIGNALED || e === gl.CONDITION_SATISFIED || e === gl.WAIT_FAILED) break
+  }
+  gl.deleteSync(f); ultimo = performance.now()
+}
+// La primera consulta de uniformes de cada programa es síncrona: se hace una por una, con la cola vacía.
+const alista = async renderer => { await gpuLibre(renderer); for (const p of [...renderer.info.programs]) { p.getUniforms(); p.getAttributes(); await respiro() } }
+
+// Ruido de valor en capas, el mismo de aplanado() y manchas(), con las posiciones ya calculadas por columna.
+async function ruido(N, defs, r) {
+  const v = new Float64Array(N * N)
+  const capas = defs.map(([q, a]) => [q, a, new Float32Array(q * q).map(() => r())])
+  for (const [q, a, g] of capas) {
+    await respiro(); const i0 = new Uint16Array(N), i1 = new Uint16Array(N), f = new Float64Array(N)
+    for (let x = 0; x < N; x++) { const u = x / N * q, i = Math.floor(u); i0[x] = i % q; i1[x] = (i + 1) % q; f[x] = suave(u - i) }
+    for (let y = 0; y < N; y++) {
+      const A = i0[y] * q, B = i1[y] * q, fw = f[y]
+      for (let x = 0; x < N; x++) { const p = i0[x], s = i1[x], fu = f[x]; v[y * N + x] += a * mezcla(mezcla(g[A + p], g[A + s], fu), mezcla(g[B + p], g[B + s], fu), fw) }
+    }
+  }
+  return v
+}
+
+async function entorno(renderer) {""")
+cambia("const pm = new T.PMREMGenerator(renderer), r = pm.fromScene(s, 0.02).texture; pm.dispose(); return r", """const pm = new T.PMREMGenerator(renderer)
+  // Los materiales del filtro son internos de three (versión fija en package.json); si cambian, se compila como antes.
+  if (pm._setSize && pm._allocateTargets) {
+    pm._setSize(256); const prueba = pm._allocateTargets(), g = new T.Group(), c = new T.PerspectiveCamera()
+    // Con la geometría del propio filtro: sus atributos cambian el programa.
+    for (const m of [pm._ggxMaterial, pm._blurMaterial]) if (m && pm._lodMeshes[0]) g.add(new T.Mesh(pm._lodMeshes[0].geometry, m))
+    g.add(new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial({ name: 'PMREM.Background', side: T.BackSide, depthWrite: false, depthTest: false })))
+    renderer.setRenderTarget(prueba); const listos = [renderer.compileAsync(g, c), renderer.compileAsync(s, c)]; renderer.setRenderTarget(null)
+    await Promise.all(listos); await alista(renderer); prueba.dispose()
+  }
+  const r = pm.fromScene(s, 0.02).texture; pm.dispose(); return r""")
+for n, defs, sem, col in [(512, '[[4, 0.35], [11, 0.3], [32, 0.2], [128, 0.22]]', 7, 'Math.min(255, v * 240)'),
+                          (256, '[[3, 0.55], [7, 0.3], [19, 0.15]]', 11, '214 + v * 41')]:
+    cambia(f"""im = c.createImageData(N, N), r = PL.azar({sem}), capas = []
+  for (const [q, a] of {defs}) {{ const g = new Float32Array(q * q).map(() => r()); capas.push([q, a, g]) }}
+""", f"""im = c.createImageData(N, N), ru = await ruido(N, {defs}, PL.azar({sem}))
+""")
+    cambia(f"""    let v = 0
+    for (const [q, a, g] of capas) {{
+      const u = x / N * q, w = y / N * q, i = Math.floor(u), j = Math.floor(w), fu = suave(u - i), fw = suave(w - j), G = (p, k) => g[((k + q) % q) * q + ((p + q) % q)]
+      v += a * mezcla(mezcla(G(i, j), G(i + 1, j), fu), mezcla(G(i, j + 1), G(i + 1, j + 1), fu), fw)
+    }}
+    const k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = {col}""",
+           f"""    const v = ru[y * N + x], k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = {col}""")
+for _x in ['aplanado', 'manchas']: cambia(f"\nfunction {_x}() {{", f"\nasync function {_x}() {{")
+cambia("import { frasco, materiales, etiqueta }", "import { frasco, materiales, superficies, etiqueta }")
+cambia("export function crearPatio(", "export async function crearPatio(")
+# Los reflejos se compilan mientras se arma lo demás; se esperan justo antes de crear los frascos.
+cambia("const env = entorno(renderer); escena.environment = env;", "const envListo = entorno(renderer);")
+cambia("  const mats = materiales(env, !movil)", "  marca('reflejos'); const env = await envListo; marca('frascos'); escena.environment = env\n  const mats = materiales(env, !movil)")
+cambia("const relieve = aplanado(), relM = relieve.clone(), tono = manchas(), piedra = losas();",
+       "marca('piezas'); await respiro(); const relieve = await aplanado(), relM = relieve.clone(); await respiro(); const tono = await manchas(); await respiro(); const piedra = losas(); await respiro(); await superficies(respiro); await respiro();")
+for l in ['Tinturas: palmas', 'Cuidado personal:', 'CBD: cáñamo', 'Aromaterapia: lavanda']:
+    cambia(f"    // {l}", f"    await respiro()\n    // {l}")
+cambia("  // Pedestal, frasco y rótulo pintado en el muro de sol.\n  cuartos.forEach((c, i) => {", "  // Pedestal, frasco y rótulo pintado en el muro de sol.\n  for (const [i, c] of cuartos.entries()) {\n    await respiro()")
+cambia("rot.rotation.y = P / 2 - MED; c.g.add(rot)\n  })", "rot.rotation.y = P / 2 - MED; c.g.add(rot)\n  }")
+cambia("  cuartos.forEach((c, i) => {\n    FILAS.forEach(f =>", "  for (const c of cuartos) {\n    await respiro()\n    FILAS.forEach(f =>")
+cambia("c.items = ps.map(p => { const f = frasco(p.tipo, mats); c.gr.add(f); return { p, f, t: 0, meta: 0, sobre: 0, sitio: null, desde: null } })",
+       "c.items = []; for (const p of ps) { await respiro(); const f = frasco(p.tipo, mats); c.gr.add(f); c.items.push({ p, f, t: 0, meta: 0, sobre: 0, sitio: null, desde: null }) }")
+cambia("else it.sitio = sitios[k++]; vistazo(it, it === ini) })", "else it.sitio = sitios[k++] })\n    for (const it of c.items) { await respiro(); vistazo(it, it === ini) }")
+cambia("c.meta.copy(muroDe(ini.p, c)); pintar(c, true)\n  })", "c.meta.copy(muroDe(ini.p, c)); pintar(c, true)\n  }\n  await respiro()")
+# setPixelRatio y setSize rehacían el lienzo dos veces; así, una.
+cambia("\n  medir(); addEventListener('resize', medir)", "\n  marca('medir'); await gpuLibre(renderer); medir(); addEventListener('resize', medir)")
+cambia("renderer.setPixelRatio(q); renderer.setSize(W, A, false)", "renderer.setDrawingBufferSize(W, A, q)")
+# Sombras: los mismos materiales que three crea por dentro (uno para todo y uno por cada material con recorte), pero
+# puestos a mano para compilarlos en paralelo. Después, en tareas aparte: texturas, sombras y el primer cuadro.
+import re as _re
+_n = len(_re.findall(r"  renderer\.setRenderTarget\(rt\); const ocultos = \[\].*?id = requestAnimationFrame\(ciclo\) \}\)\n", e)); assert _n == 1, _n
+e = _re.sub(r"  renderer\.setRenderTarget\(rt\); const ocultos = \[\].*?id = requestAnimationFrame\(ciclo\) \}\)\n", lambda _: """  // pronto: ya se puede dibujar. Antes, activar() y tema() solo guardan el estado (dibujar compilaría de golpe).
+  let muerto = false, pronto = false
+  await respiro()
+  const sombraDe = new Map(), LADO = { [T.FrontSide]: T.BackSide, [T.BackSide]: T.FrontSide, [T.DoubleSide]: T.DoubleSide }
+  const gS = new T.Group(), texturas = new Set(), mallas = []
+  escena.traverse(o => { if (o.isMesh) mallas.push(o) })
+  for (const o of mallas) {
+    const m = o.material; if (Array.isArray(m)) continue
+    for (const k of ['map', 'roughnessMap', 'bumpMap', 'normalMap', 'alphaMap']) if (m[k]) texturas.add(m[k])
+    if (!o.castShadow) continue
+    const clave = m.clippingPlanes?.length ? m : 'todo'
+    if (!sombraDe.has(clave)) {
+      const d = new T.MeshDepthMaterial(); d.side = m.shadowSide ?? LADO[m.side]; d.map = m.map; d.alphaMap = m.alphaMap; d.alphaTest = m.alphaTest
+      d.clipShadows = m.clipShadows; d.clippingPlanes = m.clippingPlanes; d.clipIntersection = m.clipIntersection
+      sombraDe.set(clave, d); gS.add(new T.Mesh(o.geometry, d))
+    }
+    o.customDepthMaterial = sombraDe.get(clave)
+  }
+  const compila = (que, camara, meta, destino = rt) => { renderer.setRenderTarget(destino); const p = renderer.compileAsync(que, camara, meta); renderer.setRenderTarget(null); return p }
+  const listo = (async () => {
+    // De un material a la vez: mandar todos juntos llena la cola de la tarjeta de video y detiene la página.
+    marca('compila'); const espera = [], vistos = new Set()
+    for (const o of mallas) {
+      const k = [].concat(o.material).map(m => m.uuid) + '|' + o.receiveShadow + '|' + Object.keys(o.geometry.attributes)
+      if (vistos.has(k)) continue
+      vistos.add(k); const suelta = new T.Mesh(o.geometry, o.material); suelta.receiveShadow = o.receiveShadow
+      const n = renderer.info.programs.length; espera.push(compila(suelta, cam, escena))
+      await (renderer.info.programs.length > n ? gpuLibre(renderer) : respiro())
+     ; if (muerto) return
+    }
+    for (const o of gS.children) { espera.push(compila(o, sol.shadow.camera, escena)); await gpuLibre(renderer); if (muerto) return }
+    for (const [m, d] of [[mAo, rtAo], [mFin, null]]) { pase.material = m; espera.push(compila(eP, cP, null, d)) }
+    await Promise.all(espera); marca('texturas')
+    for (const t of texturas) { await respiro(); if (muerto) return; renderer.initTexture(t) }
+    marca('uniformes'); await alista(renderer); if (muerto) return
+    marca('pase')
+    // Un pase con todo visible sube geometrías y sombras; el siguiente cuadro ya es el normal.
+    await respiro(); if (muerto) return
+    const ocultos = []; escena.traverse(o => { if (!o.visible) { ocultos.push(o); o.visible = true } })
+    renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(escena, cam); renderer.setRenderTarget(null)
+    ocultos.forEach(o => { o.visible = false }); renderer.shadowMap.needsUpdate = true
+    marca('espera'); await gpuLibre(renderer); if (muerto) return
+    marca('listo'); pronto = true; if (activo) id = requestAnimationFrame(ciclo)
+  })()
+""", e)
+cambia("destruir() { activo = false;", "destruir() { muerto = true; activo = false;")
+cambia("activo = true; previo = 0; id = requestAnimationFrame(ciclo) }", "activo = true; previo = 0; if (pronto) id = requestAnimationFrame(ciclo) }")
+cambia("sucio = true; if (activo) { colocar(0);", "sucio = true; if (activo && pronto) { colocar(0);")
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')
 
 # Retratos de producto sobre transparente, mismo recorte que construir.py.

@@ -14,7 +14,7 @@ import type { DatosPatio } from './plantilla'
 import { pub } from '@/tienda/ruta'
 
 type P = (typeof PRODUCTOS)[number] & DatosPatio['productos'][string]
-type Patio3D = ReturnType<typeof crearPatio>
+type Patio3D = Awaited<ReturnType<typeof crearPatio>>
 
 export function Patio({ datos, children }: { datos: DatosPatio; children: React.ReactNode }) {
   const raizRef = useRef<HTMLDivElement>(null)
@@ -688,7 +688,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       if (!vivo) return
       try {
         if (!document.createElement('canvas').getContext('webgl2')) return
-        patio = crearPatio({
+        const nuevo = await crearPatio({
           lienzo: $('.escena canvas', caja),
           lineas,
           productos: prods,
@@ -698,6 +698,14 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
           oscuro: D.oscuro,
           noche: raiz.classList.contains('oscuro'),
         })
+        if (!vivo) return nuevo.destruir()
+        patio = nuevo
+        // Mientras se armaba, la persona pudo cambiar el tema, elegir otro producto o desplazarse.
+        patio.tema(raiz.classList.contains('oscuro'))
+        for (const l of lineas) {
+          const p = prods.find((x) => x.slug === actual[l.id])
+          if (p) patio.producto(indice(l.id), p)
+        }
         if (lugar() > 0.2) patio!.saltar(lugar())
         await patio!.listo
         if (!vivo) return

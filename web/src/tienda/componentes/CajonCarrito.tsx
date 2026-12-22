@@ -77,7 +77,7 @@ export function CajonCarrito() {
                       tabIndex={-1}
                       aria-hidden="true"
                     >
-                      {foto ? <img src={foto} alt="" /> : null}
+                      {foto ? <img src={foto} alt="" loading="lazy" /> : null}
                     </Link>
                     <div>
                       <h3>
@@ -163,7 +163,7 @@ export function CajonCarrito() {
                     onClick={cerrar}
                   >
                     <span className="arco">
-                      {r ? <img src={r.src} alt="" width={r.w} height={r.h} /> : null}
+                      {r ? <img src={r.src} alt="" width={r.w} height={r.h} loading="lazy" /> : null}
                     </span>
                     <span>{l.corto ?? l.nombre}</span>
                   </Link>

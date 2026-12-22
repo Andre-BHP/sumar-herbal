@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js'
 import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
-import { loadStripe, type Stripe } from '@stripe/stripe-js'
+// La versión «pure» no baja Stripe (283 KB) al entrar: solo cuando se llama a loadStripe.
+import type { Stripe } from '@stripe/stripe-js'
+import { loadStripe } from '@stripe/stripe-js/pure'
 import type { Cotizacion } from '@/comercio/tipos'
 import type { VistaPedido } from '@/servicios/vistas'
 import { api, ErrorApi, recordarPedido } from '../api'
@@ -140,7 +142,9 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
     return () => clearInterval(t)
   }, [])
 
-  const stripePromesa = useMemo<Promise<Stripe | null> | null>(() => (pagos?.stripeLlavePublicable ? loadStripe(pagos.stripeLlavePublicable, { locale: 'es-419' }) : null), [pagos])
+  // Se baja al terminar los datos de contacto, para que esté listo en el pago.
+  const conStripe = paso >= 2
+  const stripePromesa = useMemo<Promise<Stripe | null> | null>(() => (conStripe && pagos?.stripeLlavePublicable ? loadStripe(pagos.stripeLlavePublicable, { locale: 'es-419' }) : null), [pagos, conStripe])
 
   const minutos = pedido?.apartadoHasta ? Math.min(15, Math.max(0, Math.ceil((new Date(pedido.apartadoHasta).getTime() - ahora) / 60000))) : 15
   const desde = cotizacion ? cotizacion.gratisDesdeCentavos : gratisDesde

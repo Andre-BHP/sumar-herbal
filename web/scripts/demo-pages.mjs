@@ -59,7 +59,7 @@ for (const f of fs.readdirSync(capturas).filter((f) => f.endsWith('-1440.png') &
 execSync('npx next build --webpack', {
   cwd: COPIA,
   stdio: 'inherit',
-  env: { ...process.env, NEXT_PUBLIC_DEMO: '1', NEXT_PUBLIC_BASE_PATH: BASE, NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000', PAYLOAD_SECRET: 'demo-sin-servidor', DATABASE_URI: 'postgres://demo@127.0.0.1:1/demo' },
+  env: { ...process.env, NEXT_PUBLIC_DEMO: '1', NEXT_PUBLIC_URL_SITIO: process.env.DEMO_URL ?? 'https://andre-bhp.github.io' + BASE, NEXT_PUBLIC_BASE_PATH: BASE, NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000', PAYLOAD_SECRET: 'demo-sin-servidor', DATABASE_URI: 'postgres://demo@127.0.0.1:1/demo' },
 })
 
 fs.rmSync(SALIDA, { recursive: true, force: true })
@@ -108,7 +108,7 @@ const posponer = (dir) => {
     const p = path.join(dir, e.name)
     if (e.isDirectory()) posponer(p)
     else if (e.name.endsWith('.html')) {
-      let html = fs.readFileSync(p, 'utf8')
+      let html = fs.readFileSync(p, 'utf8').replaceAll(BASE + BASE + '/', BASE + '/')
       const lista = [...html.matchAll(SCRIPT)].map((m) => [m[1], m[2] ?? ''])
       if (!lista.length) continue
       const portada = p === path.join(SALIDA, 'index.html')
