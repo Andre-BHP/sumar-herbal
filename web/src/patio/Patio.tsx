@@ -104,6 +104,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const ficha = $<HTMLDialogElement>('#ficha', caja)
     const todos = $('#todos', caja)
     const lugar = () => Math.max(0, Math.min(N, scrollY / pasos[0].offsetHeight - 0.17))
+    const titular = $('.titular', caja)
+    let puesto = '' // último estado pintado: al desplazar solo se toca la página cuando cambia
     const posicion = () => {
       if (ficha.open) return
       const s = lugar(),
@@ -111,14 +113,18 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       patio?.ir(s)
       patio?.activar(tienda > 0 && !document.hidden)
       const c = Math.round(s),
-        fuera = Math.abs(s - c) > 0.3
+        fuera = Math.abs(s - c) > 0.3,
+        enTienda = tienda <= innerHeight * 0.5
+      const estado = [c, fuera, enTienda, s > 0.16, !patio].join()
+      if (estado === puesto) return
+      puesto = estado
       pasos.forEach((p, i) => p.classList.toggle('activo', i === c && !fuera))
       ruta.forEach((a) => {
         const i = indice(a.dataset.patio ?? '') + 1
-        if (i === c && tienda > innerHeight * 0.5) a.setAttribute('aria-current', 'location')
+        if (i === c && !enTienda) a.setAttribute('aria-current', 'location')
         else a.removeAttribute('aria-current')
       })
-      $('.titular', caja).style.cssText =
+      titular.style.cssText =
         s > 0.16 ? 'opacity:0;transform:translateY(30px);pointer-events:none;visibility:hidden' : ''
       if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === c))
     }
@@ -366,7 +372,6 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       'Cómo se usa': 'gota',
       Contenido: 'frasco',
       'Qué lleva': 'hoja',
-      'Qué cuidar': 'ojo',
       Envío: 'envio',
     }
     function pintaFicha() {
@@ -385,15 +390,13 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         ['Cómo se usa', p.uso],
         ['Contenido', p.contenido],
         ['Qué lleva', p.ingredientes],
-        ['Qué cuidar', 'Por confirmar'],
         ['Envío', 'Se calcula al pagar, según tu estado'],
       ]
       $('dl', ficha).replaceChildren(
-        ...filas.map(([a, b]) => {
+        ...filas.filter(([, dato]) => dato).map(([a, b]) => {
           const d = document.createElement('div')
           d.innerHTML = `<dt><svg class="i" aria-hidden="true"><use href="#i-${ICONO[a]}"/></svg>${a}</dt><dd></dd>`
           $('dd', d).textContent = b
-          if (b === 'Por confirmar') $('dd', d).className = 'falta'
           return d
         }),
       )
@@ -432,6 +435,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       if (regreso) {
         regreso = null
         patio?.saltar(lugar())
+        puesto = ''
       }
       posicion()
     })

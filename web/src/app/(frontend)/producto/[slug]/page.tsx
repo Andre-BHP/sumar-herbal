@@ -76,13 +76,14 @@ export default async function PaginaProducto({ params }: Props) {
   }
 
   const pal = paletaDe(p.slug, p.linea)
-  const hechos: [string, string, string][] = [
-    ['Cómo se usa', p.modoUso || 'Por confirmar', 'gota'],
-    ['Contenido', p.presentacion || 'Por confirmar', 'frasco'],
-    ['Qué lleva', p.ingredientes || 'Por confirmar', 'hoja'],
-    ['Para qué', p.objetivo || 'Por confirmar', 'ojo'],
+  // Solo se enseña lo que se sabe: un dato sin capturar en el panel no deja renglón vacío ni aviso.
+  const hechos = [
+    ['Cómo se usa', p.modoUso, 'gota'],
+    ['Contenido', p.presentacion, 'frasco'],
+    ['Qué lleva', p.ingredientes, 'hoja'],
+    ['Para qué', p.objetivo, 'ojo'],
     ['Envío', 'Se calcula al pagar, según tu estado', 'envio'],
-  ]
+  ].filter(([, dato]) => dato)
 
   return (
     <>
@@ -133,7 +134,7 @@ export default async function PaginaProducto({ params }: Props) {
                     </svg>
                     {a}
                   </dt>
-                  <dd className={b === 'Por confirmar' ? 'falta' : undefined}>{b}</dd>
+                  <dd>{b}</dd>
                 </div>
               ))}
             </dl>

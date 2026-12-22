@@ -100,7 +100,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
   const [pedido, setPedido] = useState<VistaPedido | null>(null)
   const [pagos, setPagos] = useState<{ paypalClientId: string | null; stripeLlavePublicable: string | null } | null>(null)
   const [clientSecret, setClientSecret] = useState<string | null>(null)
-  const [ahora, setAhora] = useState(Date.now())
+  const [ahora, setAhora] = useState(() => Date.now())
   const [datos, setDatos] = useState<Campos>({ nombre: usuario?.nombre ?? '', email: usuario?.email ?? '', telefono: usuario?.telefono ?? '' })
   const guardadas = usuario?.direcciones ?? []
   const inicial = guardadas.find((d) => d.predeterminada) ?? guardadas[0]

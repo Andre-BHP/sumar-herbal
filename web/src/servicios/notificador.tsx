@@ -1,3 +1,4 @@
+/* eslint-disable react/jsx-key -- asunto, título y cuerpo de cada correo: son ternas, no listas */
 /** Correos con Resend y React Email. Sin RESEND_API_KEY solo se registran en consola. */
 import { Body, Container, Head, Heading, Html, Link, Preview, Section, Text } from '@react-email/components'
 import { render } from '@react-email/components'

@@ -1,18 +1,18 @@
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
-import { FlatCompat } from '@eslint/eslintrc'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-})
+import vitales from 'eslint-config-next/core-web-vitals'
+import ts from 'eslint-config-next/typescript'
 
 const eslintConfig = [
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...vitales,
+  ...ts,
   {
     rules: {
+      // Tienda y panel tienen cada uno su raíz: entre ellos se navega con <a>, que carga la página completa.
+      '@next/next/no-html-link-for-pages': 'off',
+      // Las imágenes ya salen en WebP y a su medida (scripts/patio.py); la demostración estática no tiene optimizador.
+      '@next/next/no-img-element': 'off',
+      // Recomendaciones del compilador de React, que este proyecto no usa.
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
       '@typescript-eslint/ban-ts-comment': 'warn',
       '@typescript-eslint/no-empty-object-type': 'warn',
       '@typescript-eslint/no-explicit-any': 'warn',
@@ -31,7 +31,7 @@ const eslintConfig = [
     },
   },
   {
-    ignores: ['.next/', 'src/payload-types.ts', 'src/payload-generated-schema.ts'],
+    ignores: ['.next/', 'scripts/medir/', 'src/payload-types.ts', 'src/payload-generated-schema.ts'],
   },
 ]
 

@@ -417,15 +417,16 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     if (!quieto && !fijo && entrada >= 1 && quietud < 14) { lento += (dt - lento) * 0.06; if (++muestras > 24 && lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62) { escala = Math.max(0.6, escala * 0.85); muestras = 0; medir() } }
   }
   // En movimiento manda la fluidez; en reposo, la nitidez (la mitad de cuadros, más resolución).
-  let par = 0
+  let par = 0, movido = 0, valla = null; const gl = renderer.getContext()
   const ciclo = t => {
     if (!activo) return
     id = requestAnimationFrame(ciclo)
+    if (valla) { if (gl.getSyncParameter(valla, gl.SYNC_STATUS) !== gl.SIGNALED && t - previo < 400) return; gl.deleteSync(valla); valla = null }
     const mueve = Math.abs(sMeta - s) > 0.002 || Math.abs(fichaMeta - ficha) > 0.004 || entrada < 1 || cuartos.some(c => c.giro.arrastra || Math.abs(c.giro.v) > 0.02 || c.reloj < 2.6 || c.items.some(it => it.t !== it.meta || it.sobre !== (c.hover === it ? 1 : 0)))
-    quietud = mueve ? 0 : quietud + 1
-    if (reposo !== quietud > 14 && escala < 1) { reposo = quietud > 14; medir() }
+    quietud = mueve ? 0 : quietud + 1; if (mueve) movido = t; const calma = t - movido > 700
+    if (reposo !== calma && escala < 1) { reposo = calma; medir() }
     if (quietud > 14 && ++par % 2) return
-    paso(t)
+    paso(t); valla = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush()
   }
   {
     escena.updateMatrixWorld(true); const fijos = new Set(cuartos.flatMap(c => [c.muro, c.canto, c.piso])), grupos = new Map()

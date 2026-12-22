@@ -77,12 +77,12 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
       precio: Math.round(v.precioCentavos / 100),
       precioCentavos: v.precioCentavos,
       descripcion: v.descripcion,
-      uso: v.modoUso || 'Por confirmar',
+      uso: v.modoUso,
       lineaNombre: v.linea,
       contenido:
         v.presentacion ||
-        ('neto' in p && p.neto ? `${p.neto}, según la etiqueta` : 'Por confirmar'),
-      ingredientes: v.ingredientes || 'Por confirmar',
+        ('neto' in p && p.neto ? `${p.neto}, según la etiqueta` : ''),
+      ingredientes: v.ingredientes,
       stock: v.stock,
       disponible: v.disponible,
       ventaEnLinea: v.ventaEnLinea,

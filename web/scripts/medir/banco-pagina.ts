@@ -1,3 +1,4 @@
+// @ts-nocheck: lo arma esbuild con una carpeta que se elige al medir.
 // Página del banco de pruebas del 3D (la arma banco.mjs con esbuild). ESCENA es la carpeta de patio que se mide.
 import { crearPatio } from 'ESCENA/escena.js'
 import { armarPatio } from '@/patio/plantilla'
