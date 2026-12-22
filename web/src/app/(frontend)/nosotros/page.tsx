@@ -27,7 +27,7 @@ export default async function Nosotros() {
             Sumar Herbal nace en Zapopan, Jalisco, de la mano de Susana Pérez Marín y de su gusto por las plantas. Lo que empezó como fórmulas para la familia hoy son microdosis,
             tinturas, extractos de CBD, aromaterapia y productos de cuidado personal.
           </p>
-          <p>Preparamos cada frasco en lotes pequeños, con plantas seleccionadas y etiquetas claras. Creemos en el bienestar como un hábito: algo que se suma, día con día, a tu rutina.</p>
+          <p>Creemos en el bienestar como un hábito: algo que se suma, día con día, a tu rutina.</p>
           <Link href="/catalogo" className="boton boton-primario">
             Ver catálogo
           </Link>

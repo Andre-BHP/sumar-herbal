@@ -97,7 +97,7 @@ export function CatalogoVista({ productos, linea = null }: { productos: Producto
         <div>
           <h1>Todos al sol</h1>
           <p className="sub">
-            Busca por nombre o uso, o filtra por línea.
+            Elige una línea o busca lo que necesitas.
           </p>
         </div>
         <label className="busca">

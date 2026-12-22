@@ -29,3 +29,16 @@ Noche del 2026-12-21 al 22, con autorización de André para decidir diseño y e
 | El enlace «Panel de la tienda» pasa al último renglón del pie | Estaba entre los enlaces de compra | `Pie.tsx` |
 
 No se tocó, aunque la calificación externa lo señaló: los colores contrarios de noche (los pidió André), los nombres de producto con padecimientos y «Ungüento Analgésico CBD» (los decide André).
+
+Después de la tercera calificación externa (2026-12-22):
+
+| Decisión | Por qué | Cómo revertir |
+|---|---|---|
+| Lo que está poco detrás del producto queda a foco; el fondo lejano sigue suave | Los rótulos de los muros se veían borrosos | Los dos `cambia` con `k*.62-.11` en `patio.py` |
+| La luz de rebote de cada patio es casi neutra | Teñía de rosa las tapas y el desodorante blanco; André pidió que los productos se vean iguales | `cambia` de `lerp(BLANCO` y de `noche ? 4 : 11` en `patio.py` |
+| La cámara de la portada se aleja 11 % | El disco salía cortado a la izquierda | `cambia` de `r: 36.6` en `patio.py` |
+| En computadora, en reposo, el 3D se dibuja a resolución completa | Bajaba hasta 87 % aunque la cámara estuviera quieta | `cambia` de `1.7` en `patio.py` |
+| La ficha completa muestra el contenido neto de la etiqueta cuando el panel no trae la presentación | La ficha rápida ya lo mostraba y la completa no | `netoDe` en `vestir.ts` |
+| La cantidad va en blanco y «Agregar» en su propio renglón | Los dos eran amarillos y competían | `CompraProducto.module.css` |
+| De noche, aro claro en los puntos de patio y en los botones | El azul se perdía sobre lo oscuro. Los colores contrarios no cambian | Final de `patio-extra.css` |
+| Se quitó «lotes pequeños, con plantas seleccionadas» de Nosotros | Venía del sitio anterior y no hay fuente que lo respalde | `nosotros/page.tsx` |

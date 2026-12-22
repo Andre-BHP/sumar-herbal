@@ -380,6 +380,21 @@ cambia("roughness: 0.94, roughnessMap: relieve, bumpMap: relieve", "roughness: 1
 cambia(";\n  for(int i=1;i<MUESTRAS;i++){float f=sqrt(float(i)/float(MUESTRAS)); if(f-.12>=mx)break; float a=",
        ",e=mix(.02,.12,smoothstep(.05,.5,mx)),R=min(1.,mx+e); int n=mx<.02?1:int(clamp(ceil(float(MUESTRAS)*R*R),min(10.,float(MUESTRAS)),float(MUESTRAS)));\n  for(int i=1;i<n;i++){float f=sqrt(float(i)/float(n))*R; float a=")
 cambia("float k=smoothstep(f-.12,f+.12,cq);", "float k=smoothstep(f-e,f+e,cq); if(dq<d0-.3)k*=smoothstep(0.,.06,cq);")
+# Rótulos nítidos: lo que está poco detrás del producto queda a foco; el fondo lejano sigue igual de suave.
+cambia("abs(clamp(k>0.?k*.5:k*1.1,-1.,1.))", "abs(clamp(k>0.?max(0.,k*.62-.11):k*1.1,-1.,1.))")
+cambia("return clamp(k>0.?k*.5:k*1.1,-1.,1.)", "return clamp(k>0.?max(0.,k*.62-.11):k*1.1,-1.,1.)")
+# En reposo la computadora dibuja a resolución completa.
+cambia("escala * 1.45", "escala * (movil ? 1.45 : 1.7)")
+# El rebote del color del muro teñía de rosa las tapas y el desodorante blanco: ahora es casi neutro.
+cambia("c.reb.color.copy(c.color)", "c.reb.color.copy(c.color).lerp(BLANCO, noche ? 0 : 0.72)")
+cambia("let ponLuz = () => {}", "let ponLuz = () => {}; const BLANCO = new T.Color(0xffffff)")
+cambia("c.reb.intensity = noche ? 4 : 15", "c.reb.intensity = noche ? 4 : 11")
+cambia("noche ? 0x2c2236 : 0xffd9c0); cielo.intensity", "noche ? 0x2c2236 : 0xf4e6dc); cielo.intensity")
+# Portada de computadora: el disco completo, sin cortarse a la izquierda.
+cambia("{ az: 0.1, r: 33, y: 31,", "{ az: 0.1, r: 36.6, y: 34.4,")
+# Celular: el panel ya no tapa la base del frasco.
+cambia("y: 3.6, mr: 4.4, my: 0.55,", "y: 3.6, mr: 4.4, my: 0.2,")
+
 # 3. Frascos: cada uno eran 6 a 9 mallas, dibujadas también una por una en las sombras. Se une lo que comparte material,
 #    las medidas se reutilizan entre frascos del mismo envase y la sombra sale en una sola llamada.
 for _x, _y in [("import * as T from 'three'\n", "import * as T from 'three'\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'\n"),

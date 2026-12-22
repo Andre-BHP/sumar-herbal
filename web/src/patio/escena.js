@@ -117,7 +117,7 @@ void main(){
 }`
 const BLOQUE = `
 precision highp float; varying vec2 v; uniform sampler2D prof; uniform float cerca,lejos,foco,apert;
-float coc(float p){float d=cerca*lejos/(lejos-p*(lejos-cerca)),k=(d-foco)/d*apert;return abs(clamp(k>0.?k*.5:k*1.1,-1.,1.));}
+float coc(float p){float d=cerca*lejos/(lejos-p*(lejos-cerca)),k=(d-foco)/d*apert;return abs(clamp(k>0.?max(0.,k*.62-.11):k*1.1,-1.,1.));}
 void main(){ivec2 t=textureSize(prof,0),b=ivec2(gl_FragCoord.xy)*16;float a=1.,z=0.;
   for(int y=0;y<16;y++)for(int x=0;x<16;x++){float d=texelFetch(prof,min(b+ivec2(x,y),t-1),0).x;a=min(a,d);z=max(z,d);}
   gl_FragColor=vec4(ceil(max(coc(a),coc(z))*255.)/255.);
@@ -132,7 +132,7 @@ const FINAL = `
 precision highp float; varying vec2 v; uniform sampler2D img,prof,ao; uniform vec2 px; uniform float cerca,lejos,foco,apert,asp,t,velo; uniform vec3 sol; uniform sampler2D tope;
 float z(vec2 p){float d=texture2D(prof,p).x;return cerca*lejos/(lejos-d*(lejos-cerca));}
 float az(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
-float coc(float d){float k=(d-foco)/d*apert;return clamp(k>0.?k*.5:k*1.1,-1.,1.);}
+float coc(float d){float k=(d-foco)/d*apert;return clamp(k>0.?max(0.,k*.62-.11):k*1.1,-1.,1.);}
 vec3 neutro(vec3 c){float s=.8-.04,d=.15,x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<s)return c;float k=1.-s,n=1.-k*k/(p+k-s);c*=n/p;float g=1.-1./(d*(p-n)+1.);return mix(c,vec3(n),g);}
 vec3 toma(vec2 p){float o=0.;o+=texture2D(ao,p+px*vec2(1.,.5)).x+texture2D(ao,p+px*vec2(-1.,1.)).x+texture2D(ao,p+px*vec2(.5,-1.5)).x+texture2D(ao,p+px*vec2(-1.5,-1.)).x;o*=.25;
   vec3 c=min(texture2D(img,p).rgb,vec3(6.)); vec3 m=c/max(.001,max(c.r,max(c.g,c.b))); return c*mix(mix(m*.55,vec3(.1),.2),vec3(1.),o);}
@@ -194,7 +194,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   escena.add(sol, sol.target)
   const cielo = new T.HemisphereLight(0xdfe9ff, 0xffd9c0, 0.8); escena.add(cielo)
   const memo = new Map(), muroDe = (p, c) => { const h = p.muro || c.l.muro; if (!noche) return new T.Color(h); if (!memo.has(h)) memo.set(h, contrario(h)); return memo.get(h) }
-  let ponLuz = () => {}
+  let ponLuz = () => {}; const BLANCO = new T.Color(0xffffff)
 
   marca('piezas'); await respiro(); const relieve = await aplanado(), relM = relieve.clone(); await respiro(); const tono = await manchas(); await respiro(); const piedra = losas(); await respiro(); await superficies(respiro); await respiro(); relM.repeat.set(0.16, 0.16)
   const muroMat = c => { const m = new T.MeshStandardMaterial({ color: c, map: tono, roughness: 1, bumpMap: relieve, bumpScale: 1.1, envMapIntensity: 0.6 }); return m }
@@ -246,9 +246,9 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   const mats = materiales(env, !movil)
   ponLuz = () => {
     sol.color.set(noche ? 0xb9cdff : 0xfff0da); sol.intensity = noche ? 0.75 : 3.5
-    cielo.color.set(noche ? 0x5d74b8 : 0xdfe9ff); cielo.groundColor.set(noche ? 0x2c2236 : 0xffd9c0); cielo.intensity = noche ? 0.3 : 0.8
+    cielo.color.set(noche ? 0x5d74b8 : 0xdfe9ff); cielo.groundColor.set(noche ? 0x2c2236 : 0xf4e6dc); cielo.intensity = noche ? 0.3 : 0.8
     escena.environmentIntensity = noche ? 0.1 : 0.34; exterior.material.color.set(noche ? 0x000008 : 0x3a1430); exterior.material.opacity = noche ? 0.5 : 0.34
-    cuartos.forEach(c => { c.lampara.intensity = noche ? 110 : 0; c.reb.intensity = noche ? 4 : 15 })
+    cuartos.forEach(c => { c.lampara.intensity = noche ? 110 : 0; c.reb.intensity = noche ? 4 : 11 })
   }
   ponLuz()
   const planta = (c, geo, m, x, z, s = 1, ry = 0, vaiven = 1) => { if (!geo.attributes.aViento) geo.setAttribute('aViento', new T.BufferAttribute(new Float32Array(geo.attributes.position.count).fill(Math.min(1, vaiven) / s), 1)); const o = new T.Mesh(geo, m); z = z * 1.15 + 0.5; o.position.set(x, 0, z); o.rotation.y = ry; o.scale.setScalar(s); o.castShadow = o.receiveShadow = true; c.g.add(o); c.plantas.push({ o, f: x * 1.7 + z, v: vaiven, ry }); return o }
@@ -301,7 +301,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     if (!forzar && Math.abs(c.color.r - c.meta.r) + Math.abs(c.color.g - c.meta.g) + Math.abs(c.color.b - c.meta.b) < 0.002) return
     c.color.lerp(c.meta, forzar ? 1 : 0.09); const h = {}; c.color.getHSL(h)
     for (const q of c.pinta) q.m.color.setHSL((h.h + q.dh + 1) % 1, Math.min(1, h.s + q.ds), Math.max(0.02, h.l + q.dl))
-    c.reb.color.copy(c.color)
+    c.reb.color.copy(c.color).lerp(BLANCO, noche ? 0 : 0.72)
   }
   // Graderío: tres escalones detrás del pedestal. Ahí espera toda la línea; el elegido sale al pedestal.
   const ALTO = 0.62, CHICO = 0.4, TAN = Math.tan(MED), HUECO = 0.62, SEP = 0.78
@@ -361,7 +361,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
 
   let W = 1, A = 1, vertical = false, escala = 1, reposo = false, quietud = 0, fijo = 0
   const medir = () => {
-    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setDrawingBufferSize(W, A, q)
+    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * (movil ? 1.45 : 1.7)) : escala)); renderer.setDrawingBufferSize(W, A, q)
     const w = Math.round(W * q), h = Math.round(A * q); rt.setSize(w, h); rtAo.setSize(w >> 1, h >> 1); rtB.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); rtV.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); u.alcance.value = Math.ceil(0.022 * h / 16 + 0.1); u.px.value.set(1 / w, 1 / h); u.asp.value = W / A; cam.aspect = W / A; vertical = W / A < 0.95 || (W <= 820 && W / A < 1.3); cuartos.forEach(c => c.acomoda(vertical)); cam.updateProjectionMatrix(); sucio = true
   }
 
@@ -369,9 +369,9 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   const ojo = new T.Vector3(), mira = new T.Vector3(), puntero = { x: 0, y: 0, sx: 0, sy: 0 }
   let s = 0, sMeta = 0, ficha = 0, fichaMeta = 0, sucio = true, entrada = quieto ? 1 : 0
   const toma = q => {
-    if (q <= 0) return vertical ? { az: -0.62, r: 52, y: 43, mr: 0, my: A < 620 ? -13.5 : -12, fov: 34, sol: 0.75, se: 0.92, dx: 0 } : { az: 0.1, r: 33, y: 31, mr: 0, my: 0.1, fov: 33, sol: 0.8, se: 0.86, dx: 12.4 + Math.max(0, W / A - 1.6) * 2.6 }
+    if (q <= 0) return vertical ? { az: -0.62, r: 52, y: 43, mr: 0, my: A < 620 ? -13.5 : -12, fov: 34, sol: 0.75, se: 0.92, dx: 0 } : { az: 0.1, r: 36.6, y: 34.4, mr: 0, my: 0.1, fov: 33, sol: 0.8, se: 0.86, dx: 12.4 + Math.max(0, W / A - 1.6) * 2.6 }
     const i = Math.min(N, q) - 1, az = MED + i * GIRO
-    const base = vertical ? { az: az + 0.06, r: 20.5, y: 3.6, mr: 4.4, my: 0.55, fov: 39, sol: 0.62, se: 0.86, dx: 0 } : { az: az + 0.02, r: 17.8, y: 3.1, mr: 4.9, my: 2.3, fov: 32, sol: 0.62, se: 0.82, dx: 2.35 }
+    const base = vertical ? { az: az + 0.06, r: 20.5, y: 3.6, mr: 4.4, my: 0.2, fov: 39, sol: 0.62, se: 0.86, dx: 0 } : { az: az + 0.02, r: 17.8, y: 3.1, mr: 4.9, my: 2.3, fov: 32, sol: 0.62, se: 0.82, dx: 2.35 }
     return q > N ? { ...base, az: az + 0.7, r: 24, y: 15, mr: 0, my: 0 } : base
   }
   const aire = t => Math.sin(Math.PI * t)

@@ -19,11 +19,7 @@
   .ficha {
     grid-template-columns: 1fr 1fr;
     gap: 3rem;
-    align-items: start;
-  }
-  .ficha > :first-child {
-    position: sticky;
-    top: 6rem;
+    align-items: stretch;
   }
 }
 .info {
@@ -44,8 +40,23 @@
   color: var(--nombre, var(--fondo));
   margin-right: 0.4rem;
 }
-.info :global(.hechos) {
-  margin: 0.4rem 0 0;
+/* Los datos van en una fila propia, a todo el ancho: ni hueco bajo la foto ni frasco cortado. */
+.ficha .datos {
+  margin: 0;
+}
+@media (min-width: 900px) {
+  .ficha .datos {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .ficha .datos > div {
+    grid-column: auto;
+  }
+}
+@media (max-width: 899px) {
+  .ficha .datos > div:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
 }
 .desc {
   font-size: 1.125rem;

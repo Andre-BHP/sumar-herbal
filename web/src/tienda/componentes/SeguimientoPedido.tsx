@@ -91,7 +91,7 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
       <p className="antetitulo">Pedido <span className={s.mono}>{p.folio}</span></p>
       <h1>
         {p.estado === 'pendiente' && <>Esperando la <em>confirmación</em> del pago</>}
-        {p.estado === 'pagado' && <>Gracias, {nombre}. Tu pago <em>llegó</em></>}
+        {p.estado === 'pagado' && (folio ? <>Gracias, {nombre}. Tu pago <em>llegó</em></> : <>Tu pago llegó, ahora lo <em>preparamos</em></>)}
         {p.estado === 'preparando' && <>Estamos <em>preparando</em> tu pedido</>}
         {p.estado === 'enviado' && <>Tu pedido va en <em>camino</em></>}
         {p.estado === 'entregado' && <>Pedido <em>entregado</em></>}

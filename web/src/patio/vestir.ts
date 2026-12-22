@@ -34,6 +34,11 @@ const porSlug = new Map(
 /** Paleta del producto: la suya si tiene envase en el patio; si no, la de su línea. */
 export const paletaDe = (slug: string, linea: string) =>
   porSlug.get(slug) ?? porNombre.get(linea)?.paleta ?? 'rojo'
+/** Contenido neto que se lee en la etiqueta, para cuando el panel no trae la presentación. */
+export const netoDe = (slug: string) => {
+  const p = (PRODUCTOS as { slug: string; neto?: string }[]).find((x) => x.slug === slug)
+  return p?.neto ? `${p.neto}, según la etiqueta` : ''
+}
 export const lineaPatio = (linea: string) => porNombre.get(linea)
 
 /** Retrato 3D del producto (fondo transparente) si existe. */

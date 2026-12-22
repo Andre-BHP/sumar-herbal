@@ -7,7 +7,7 @@ import {
   presentaciones,
   productoPorSlug,
 } from '@/servicios/catalogo'
-import { paletaDe, vars } from '@/patio/vestir'
+import { paletaDe, vars, netoDe } from '@/patio/vestir'
 import { CompraProducto } from '@/tienda/componentes/CompraProducto'
 import { TarjetaProducto } from '@/tienda/componentes/TarjetaProducto'
 import { LEYENDA, pesos, SITIO } from '@/tienda/datos'
@@ -74,7 +74,7 @@ export default async function PaginaProducto({ params }: Props) {
   // Solo se enseña lo que se sabe: un dato sin capturar en el panel no deja renglón vacío ni aviso.
   const hechos = [
     ['Cómo se usa', p.modoUso, 'gota'],
-    ['Contenido', p.presentacion, 'frasco'],
+    ['Contenido', p.presentacion || netoDe(p.slug), 'frasco'],
     ['Qué lleva', p.ingredientes, 'hoja'],
     ['Para qué', p.objetivo, 'corazon'],
     ['Envío', 'Se calcula al pagar, según tu estado', 'envio'],
@@ -120,23 +120,23 @@ export default async function PaginaProducto({ params }: Props) {
               </nav>
             )}
             <CompraProducto p={p} />
-            <dl className="hechos">
-              {hechos.map(([a, b, i]) => (
-                <div key={a}>
-                  <dt>
-                    <svg className="i" aria-hidden="true">
-                      <use href={`#i-${i}`} />
-                    </svg>
-                    {a}
-                  </dt>
-                  <dd>{b}</dd>
-                </div>
-              ))}
-            </dl>
             <p className="leyenda">
               {LEYENDA} Consulta a tu médico si estás embarazada, en lactancia o tomas medicamentos.
             </p>
           </div>
+          <dl className={`hechos ${s.datos}`}>
+            {hechos.map(([a, b, i]) => (
+              <div key={a}>
+                <dt>
+                  <svg className="i" aria-hidden="true">
+                    <use href={`#i-${i}`} />
+                  </svg>
+                  {a}
+                </dt>
+                <dd>{b}</dd>
+              </div>
+            ))}
+          </dl>
         </article>
       </div>
       {relacionados.length > 0 && (
