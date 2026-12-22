@@ -392,6 +392,8 @@ cambia("c.reb.intensity = noche ? 4 : 15", "c.reb.intensity = noche ? 4 : 11")
 cambia("noche ? 0x2c2236 : 0xffd9c0); cielo.intensity", "noche ? 0x2c2236 : 0xf4e6dc); cielo.intensity")
 # Portada de computadora: el disco completo, sin cortarse a la izquierda.
 cambia("{ az: 0.1, r: 33, y: 31,", "{ az: 0.1, r: 36.6, y: 34.4,")
+# Celular, portada: un poco girada para que se lea «Aromaterapia» en su muro.
+cambia("{ az: -0.62, r: 52,", "{ az: -0.36, r: 52,")
 # Celular: el panel ya no tapa la base del frasco.
 cambia("y: 3.6, mr: 4.4, my: 0.55,", "y: 3.6, mr: 4.4, my: 0.2,")
 # ... y el nombre del patio baja lo mismo, para no meterse bajo la barra.

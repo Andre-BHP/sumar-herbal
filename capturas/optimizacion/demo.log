@@ -1,48 +1,31 @@
 ▲ Next.js 16.4.6 (webpack)
 ⚠ Specified "headers" will not automatically work with "output: export". See more info here: https://nextjs.org/docs/messages/export-no-custom-routes
-✓ Running next.config.ts took 139ms
+✓ Running next.config.ts took 1433ms
 - Experiments (use with caution):
   ✓ globalNotFound
   ✓ inlineCss
 
   Creating an optimized production build ...
-✓ Compiled successfully in 23.1s
+✓ Compiled successfully in 83s
   Running TypeScript ...
-  Finished TypeScript in 10.0s ...
-  Collecting page data using 11 workers ...
-  Generating static pages using 11 workers (0/43) ...
-  Generating static pages using 11 workers (10/43) 
-  Generating static pages using 11 workers (21/43) 
-  Generating static pages using 11 workers (32/43) 
-✓ Generating static pages using 11 workers (43/43) in 2.3s
-  Finalizing page optimization ...
-  Collecting build traces ...
-⚠ rewrites, redirects, and headers are not applied when exporting your application, detected (headers). See more info here: https://nextjs.org/docs/messages/export-no-custom-routes
+Failed to type check.
 
-Route (app)                              Revalidate  Expire
-┌ ○ /                                            5m      1y
-├ ○ /_not-found
-├ ○ /catalogo                                    5m      1y
-├ ○ /checkout
-├ ○ /cuenta
-├   /legal/[doc]
-│ ├ ● /legal/privacidad
-│ ├ ● /legal/terminos
-│ └ ● /legal/envios
-├ ○ /manifest.webmanifest
-├ ○ /nosotros                                    1h      1y
-├ ○ /panel
-├ ○ /pedido
-├   /producto/[slug]
-│ ├ ● /producto/microdosis-hipertension          5m      1y
-│ ├ ● /producto/microdosis-diabetes              5m      1y
-│ ├ ● /producto/microdosis-relax                 5m      1y
-│ └ ● [+25 more paths]
-└ ○ /rastrear
+node:internal/errors:986
+  const err = new Error(message);
+              ^
 
+Error: Command failed: npx next build --webpack
+    at genericNodeError (node:internal/errors:986:15)
+    at wrappedFn (node:internal/errors:540:14)
+    at checkExecSyncError (node:child_process:943:11)
+    at execSync (node:child_process:1015:15)
+    at file:///C:/Users/andre/OneDrive/Documentos/Proyectos/SumarHerbal/web/scripts/demo-pages.mjs:59:1 {
+  status: 1,
+  signal: null,
+  output: [ null, null, null ],
+  pid: 29624,
+  stdout: null,
+  stderr: null
+}
 
-○  (Static)  prerendered as static content
-●  (SSG)     prerendered as static HTML (uses generateStaticParams)
-
-demo: portada sin React hasta la primera señal (5 trozos de datos, 191 KB fuera del HTML)
-demo: sitio en C:\Users\andre\OneDrive\Documentos\Proyectos\SumarHerbal\sitio con base /sumar-herbal
+Node.js v24.22.3

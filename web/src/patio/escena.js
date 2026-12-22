@@ -369,7 +369,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   const ojo = new T.Vector3(), mira = new T.Vector3(), puntero = { x: 0, y: 0, sx: 0, sy: 0 }
   let s = 0, sMeta = 0, ficha = 0, fichaMeta = 0, sucio = true, entrada = quieto ? 1 : 0
   const toma = q => {
-    if (q <= 0) return vertical ? { az: -0.62, r: 52, y: 43, mr: 0, my: A < 620 ? -13.5 : -12, fov: 34, sol: 0.75, se: 0.92, dx: 0 } : { az: 0.1, r: 36.6, y: 34.4, mr: 0, my: 0.1, fov: 33, sol: 0.8, se: 0.86, dx: 12.4 + Math.max(0, W / A - 1.6) * 2.6 }
+    if (q <= 0) return vertical ? { az: -0.36, r: 52, y: 43, mr: 0, my: A < 620 ? -13.5 : -12, fov: 34, sol: 0.75, se: 0.92, dx: 0 } : { az: 0.1, r: 36.6, y: 34.4, mr: 0, my: 0.1, fov: 33, sol: 0.8, se: 0.86, dx: 12.4 + Math.max(0, W / A - 1.6) * 2.6 }
     const i = Math.min(N, q) - 1, az = MED + i * GIRO
     const base = vertical ? { az: az + 0.06, r: 20.5, y: 3.6, mr: 4.4, my: 0.2, fov: 39, sol: 0.62, se: 0.86, dx: 0 } : { az: az + 0.02, r: 17.8, y: 3.1, mr: 4.9, my: 2.3, fov: 32, sol: 0.62, se: 0.82, dx: 2.35 }
     return q > N ? { ...base, az: az + 0.7, r: 24, y: 15, mr: 0, my: 0 } : base
