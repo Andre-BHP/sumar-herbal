@@ -135,19 +135,25 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
 
     const vePatio = (i: number) =>
       scrollTo({ top: (i + 1.18) * pasos[0].offsetHeight, behavior: quieto ? 'instant' : 'smooth' })
-    // Las puertas y los patios de la barra llevan justo al punto donde la cámara ya llegó.
-    enDoc('click', (e) => {
-      const a = (e.target as Element).closest?.(
-        'a[href^="#"],a[href^="/#"]',
-      ) as HTMLAnchorElement | null
-      const i = a ? indice(a.hash.slice(1)) : -1
-      if (i < 0) return
-      e.preventDefault()
-      cr.current.abrir(false)
-      // Sin pasar por el replaceState de Next, que vuelve a pintar toda la página (60 ms con CPU 4x) por un simple #.
-      History.prototype.replaceState.call(history, history.state, '', location.pathname + '#' + lineas[i].id)
-      vePatio(i)
-    })
+    // Las puertas y los patios de la barra llevan justo al punto donde la cámara ya llegó. Se atiende antes que
+    // React (captura): si no, el <Link> de Next hace una navegación completa y vuelve a pintar toda la página.
+    enDoc(
+      'click',
+      (ev) => {
+        const e = ev as MouseEvent
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+        const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href*="#"]')
+        if (!a || a.origin !== location.origin || a.pathname !== location.pathname) return
+        const i = indice(a.hash.slice(1))
+        if (i < 0) return
+        e.preventDefault()
+        cr.current.abrir(false)
+        // Sin pasar por el replaceState de Next, que también repinta (60 ms con CPU 4x) por un simple #.
+        History.prototype.replaceState.call(history, history.state, '', location.pathname + '#' + lineas[i].id)
+        vePatio(i)
+      },
+      true,
+    )
 
     // El ratón: mira, entra a un patio desde arriba y abre el producto al tocarlo.
     const punto = (e: MouseEvent) => [
@@ -523,25 +529,76 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       filtra()
       campo.focus()
     })
-    // El catálogo llega en un <template> (plantilla.ts): se arma al acercarse, al buscar o al filtrar.
+    // El catálogo llega en un <template> (plantilla.ts). Acomodarlo entero de golpe detenía la página hasta un
+    // segundo en un celular lento, justo al llegar a Aromaterapia. Se arma pieza por pieza: en los ratos libres en
+    // cuanto el 3D está puesto, o una por cuadro si la persona llega antes. Al buscar o filtrar, todo de una vez.
     const molde = $<HTMLTemplateElement>('template[data-piezas]', caja)
     let piezasListas = !molde
-    function armarPiezas() {
-      if (piezasListas || !vivo) return
-      piezasListas = true
-      molde!.parentNode!.insertBefore(molde!.content, molde)
-      molde!.remove()
-      $$<HTMLImageElement>('.piezas .frascos img').forEach((i) => {
+    let porArmar: (() => void)[] | null = null
+    let armando = 0 // 1: en ratos libres, 2: una por cuadro
+    const alista = (e: HTMLElement) => {
+      $$<HTMLImageElement>('.frascos img', e).forEach((i) => {
         i.loading = 'lazy'
         i.decoding = 'async'
         i.srcset = `${D.fotos[i.dataset.de!]} 1x, ${D.fotos[i.dataset.de!].replace(/\.webp$/, '-hd.webp')} 2x`
         i.src = D.fotos[i.dataset.de!]
       })
-      filtra()
-      pintar.current()
-      pintaFavs()
-      if (caja.dataset.semitono) $$('.piezas .frascos').forEach(semitono)
+      $$('.agregador', e).forEach(ajusta)
+      $$('.fav', e).forEach(pintaFav)
     }
+    const reparte = () => {
+      const pasos: (() => void)[] = []
+      for (const estante of [...molde!.content.children] as HTMLElement[]) {
+        const piezas = $$('.pieza', estante)
+        piezas.forEach((x) => x.remove())
+        pasos.push(() => {
+          molde!.before(estante)
+          alista(estante)
+          if (caja.dataset.semitono) $$('.frascos', estante).forEach(semitono)
+        })
+        for (const x of piezas)
+          pasos.push(() => {
+            alista(x)
+            estante.append(x)
+          })
+      }
+      return pasos
+    }
+    const terminaPiezas = () => {
+      piezasListas = true
+      molde!.remove()
+      todos.style.contentVisibility = todos.style.minHeight = ''
+      filtra()
+    }
+    function armarPiezas() {
+      if (piezasListas) return
+      porArmar ??= reparte()
+      porArmar.splice(0).forEach((f) => f())
+      terminaPiezas()
+    }
+    const armaPocoAPoco = (modo: 1 | 2) => {
+      if (piezasListas || armando >= modo) return
+      if (!porArmar) {
+        porArmar = reparte()
+        // Visible para el navegador, así cada pieza queda acomodada en su turno; el alto no cambia mientras.
+        todos.style.minHeight = todos.offsetHeight + 'px'
+        todos.style.contentVisibility = 'visible'
+      }
+      armando = modo
+      const turno = () => {
+        if (modo === 2 || !window.requestIdleCallback) requestAnimationFrame(() => setTimeout(sigue))
+        else requestIdleCallback(sigue, { timeout: 400 })
+      }
+      const sigue = () => {
+        if (piezasListas || !vivo || armando !== modo) return
+        porArmar!.shift()?.()
+        if (porArmar!.length) turno()
+        else terminaPiezas()
+      }
+      turno()
+    }
+    // Si la página se vuelve a montar a medio armar, no se pierden piezas.
+    limpiar.push(() => porArmar && armarPiezas())
     if (piezasListas) filtra()
     else {
       $('.cuantos', caja).textContent = prods.length + ' productos'
@@ -549,7 +606,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         ([e]) => {
           if (!e.isIntersecting) return
           cerca.disconnect()
-          armarPiezas()
+          armaPocoAPoco(2)
         },
         { rootMargin: '1500px 0px' },
       )
@@ -719,6 +776,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             raiz.classList.add('con3d')
+            armaPocoAPoco(1)
             // Para las pruebas y para sacar las imágenes de respaldo (scripts/quietas.mjs).
             ;(window as unknown as { patio?: Patio3D | null }).patio = patio
           }),
