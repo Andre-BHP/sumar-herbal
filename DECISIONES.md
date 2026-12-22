@@ -21,7 +21,7 @@ Noche del 2026-12-21 al 22, con autorización de André para decidir diseño y e
 | Muros de cal mate, sin mapa de rugosidad | Dejaba manchas brillantes en bloques que parecían compresión | `cambia` de `roughness: 1` en `patio.py` |
 | El desenfoque reparte sus muestras en el radio que hace falta | Salían puntitos blancos en letreros y tapas. Mismo costo por cuadro | `cambia` con `e=mix(.02` en `patio.py` |
 | El catálogo llega pintado en el HTML | Esperaba a JavaScript: LCP de 3.8 s | `CatalogoVista` como respaldo en `catalogo/page.tsx` |
-| En celular la vitrina del catálogo va sin grano | Era un filtro SVG que retrasaba el primer pintado y no se notaba | Final de `web/scripts/patio-extra.css` |
+| En celular la vitrina del catálogo va sin grano | Es un filtro SVG caro de pintar y a ese tamaño no se nota. La ganancia en Lighthouse no es estable entre corridas | Final de `web/scripts/patio-extra.css` |
 | «Destacados» abre con el producto que recibe en cada patio | Los primeros eran Hipertensión y Diabetes | `lugarInicial` en `Catalogo.tsx` |
 | Al pie de la ficha van productos de las otras líneas («De los otros patios»), no «Combina bien con» | Sugerir otras fórmulas de padecimientos sonaba a consejo de salud | `relacionados` en `producto/[slug]/page.tsx` |
 | Pie de noche en vino oscuro con letra clara | Se conserva el tono contrario que pidió André; era lo más claro de la página | `html.oscuro{--pie...}` en `patio-extra.css` |
@@ -42,3 +42,6 @@ Después de la tercera calificación externa (2026-12-22):
 | La cantidad va en blanco y «Agregar» en su propio renglón | Los dos eran amarillos y competían | `CompraProducto.module.css` |
 | De noche, aro claro en los puntos de patio y en los botones | El azul se perdía sobre lo oscuro. Los colores contrarios no cambian | Final de `patio-extra.css` |
 | Se quitó «lotes pequeños, con plantas seleccionadas» de Nosotros | Venía del sitio anterior y no hay fuente que lo respalde | `nosotros/page.tsx` |
+| Portada de celular girada 15 grados | «Aromaterapia» quedaba de canto en su muro | `cambia` de `az: -0.36` en `patio.py` |
+| De noche, la tarjeta de línea muestra los frascos reales en vez del punteado | El punteado casi no se leía sobre lo oscuro | `html.oscuro .frascos` en `patio-extra.css` |
+| Barra más apretada hasta 540 px | El quinto punto de patio quedaba cortado | Bloque «Celular angosto» en `patio-extra.css` |

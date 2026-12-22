@@ -24,7 +24,8 @@ export function CompraProducto({ p, soloFoto = false }: { p: ProductoVista; solo
       >
         {r ? (
           <>
-            <img className="sombra" src={r.src} alt="" width={r.w} height={r.h} />
+            {/* La sombra usa la misma foto y va primero: si no lleva la prioridad, la precarga sale sin ella. */}
+            <img className="sombra" src={r.src} alt="" width={r.w} height={r.h} fetchPriority="high" />
             <img
               src={r.src}
               alt={p.nombre + (p.presentacion ? `, ${p.presentacion}` : '')}

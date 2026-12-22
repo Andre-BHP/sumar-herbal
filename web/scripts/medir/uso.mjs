@@ -1,8 +1,8 @@
 // Fluidez al usar la portada en un celular emulado: tareas largas con su origen, INP aproximado y cuadros por segundo.
-// Uso: node scripts/medir/uso.mjs URL [CPU=4] [corridas=3]
+// Uso: node scripts/medir/uso.mjs URL [CPU=4] [corridas=3] [patio que se toca=3]
 import { abrir } from './navegador.mjs'
 
-const [url, cpu = '4', corridas = '3'] = process.argv.slice(2)
+const [url, cpu = '4', corridas = '3', patio = '3'] = process.argv.slice(2)
 const corto = (u) => (u || '').split('/').pop().split('?')[0]
 
 for (let n = 0; n < +corridas; n++) {
@@ -26,7 +26,9 @@ for (let n = 0; n < +corridas; n++) {
   const t0 = await p.evaluate(() => performance.now())
   for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(400) }
   const t1 = await p.evaluate(() => performance.now())
-  await p.touchscreen.tap(206, 40)
+  // Por patio y no por coordenada: si la barra cambia de medidas, el toque cae en otro lado y la comparación no vale.
+  const punto = await p.locator('.ruta a').nth(+patio - 1).boundingBox()
+  await p.touchscreen.tap(punto.x + punto.width / 2, punto.y + punto.height / 2)
   await p.waitForTimeout(2500)
   const m = await p.evaluate(() => __m)
   await cerrar()

@@ -24,7 +24,7 @@ for (const u of urls) {
   for (const x of r) if (x.audits['cumulative-layout-shift'].numericValue > 0.05) console.log('  salto:', x.audits['cumulative-layout-shift'].displayValue, JSON.stringify((x.audits['layout-shifts']?.details?.items ?? []).slice(0, 3).map((i) => [i.score, i.node?.selector, i.subItems?.items?.map((s) => s.cause)])).slice(0, 500))
   const a = (k) => med(r.map((x) => x.audits[k].numericValue ?? NaN))
   const c = (k) => Math.round(med(r.map((x) => x.categories[k].score)) * 100)
-  console.log(`${equipo} ${c('performance')} (a11y ${c('accessibility')}, prácticas ${c('best-practices')}, seo ${c('seo')}) LCP ${(a('largest-contentful-paint') / 1000).toFixed(1)} s, TBT ${Math.round(a('total-blocking-time'))} ms, CLS ${a('cumulative-layout-shift').toFixed(3)}  ${new URL(u).pathname}  n=${r.length}, equipo ${Math.round(med(r.map((x) => x.environment.benchmarkIndex)))}`)
+  console.log(`${equipo} ${c('performance')} (a11y ${c('accessibility')}, prácticas ${c('best-practices')}, seo ${c('seo')}) LCP ${(a('largest-contentful-paint') / 1000).toFixed(1)} s, TBT ${Math.round(a('total-blocking-time'))} ms, CLS ${a('cumulative-layout-shift').toFixed(3)}  ${new URL(u).pathname}  n=${r.length}, equipo ${Math.round(med(r.map((x) => x.environment.benchmarkIndex)))}, LCP de cada una ${r.map((x) => (x.audits['largest-contentful-paint'].numericValue / 1000).toFixed(1)).join(' ')}, observado ${r.map((x) => Math.round(x.audits.metrics?.details?.items?.[0]?.observedLargestContentfulPaint ?? NaN)).join(' ')} ms`)
 }
 const cierra = () => { try { execFileSync('taskkill', ['/PID', String(nav.pid), '/T', '/F'], { stdio: 'ignore' }) } catch {} }
 cierra()
