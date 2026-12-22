@@ -33,7 +33,9 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
-La portada ya no se congela con el primer toque, 2026-12-22 (commit `af00bc3`). GitHub Pages no era la causa: responde en 30 a 130 ms. Al pasar React y el 3D a la primera señal (`9a2ca55`), todo el armado del patio caía sobre el primer toque; Lighthouse daba 99 porque nunca toca la página.
+3D más ligero y nítido, catálogo desde el HTML, ficha, pie, pago de prueba y tema oscuro corregidos, 2026-12-22 (código `a463758`). Recorrido en vivo: 104 pasos, 0 con defecto. Fluidez aún bajo la meta.
+
+Anterior: La portada ya no se congela con el primer toque, 2026-12-22 (commit `af00bc3`). GitHub Pages no era la causa: responde en 30 a 130 ms. Al pasar React y el 3D a la primera señal (`9a2ca55`), todo el armado del patio caía sobre el primer toque; Lighthouse daba 99 porque nunca toca la página.
 
 Medido en la publicada, del primer toque al 3D:
 
