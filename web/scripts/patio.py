@@ -431,6 +431,30 @@ export function frasco(tipo, mat) {
 function armaFrasco(tipo, mat) {""")]:
     assert _f.count(_x) == 1, _x
     _f = _f.replace(_x, _y)
+# El 3D corre en un worker (patio.worker.js, puente.ts): mandar el dibujo a la tarjeta de video ocupaba 45 % del hilo
+# de la página al desplazar, y los toques esperaban. Sin `document`, los lienzos de las texturas son OffscreenCanvas.
+_c = "document.createElement('canvas')"
+assert e.count(_c) == 4 and _f.count(_c) == 4, (e.count(_c), _f.count(_c))
+e = e.replace(_c, 'PL.lienzoNuevo()'); _f = _f.replace(_c, 'lienzoNuevo()')
+_x = "import * as T from 'three'\n"; assert _f.count(_x) == 1
+_f = _f.replace(_x, _x + "import { lienzoNuevo } from './plantas.js'\n")
+_p = (DEST / 'plantas.js').read_text('utf-8')
+(DEST / 'plantas.js').write_text(_p.rstrip() + "\n\n// Lienzo para texturas: en la página o en un worker (sin document).\nexport const lienzoNuevo = () => typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')\n", 'utf-8', newline='\n')
+# Dónde queda en pantalla cada producto que se puede tocar. La página lo consulta sin preguntarle al worker.
+cambia("""const h = (it.f.userData.alto || 3) * it.f.scale.x; it.f.getWorldPosition(q1); q2.copy(q1); q1.y += h * 0.5; q2.y += h; q1.project(cam); q2.project(cam)
+      const d = Math.hypot((q1.x - x) * W / 2, (q1.y - y) * A / 2), r = Math.max(24, Math.abs(q2.y - q1.y) * A / 2 * 1.15); if (d < r""", """const [zx, zy, r] = zona(it), d = Math.hypot((zx - x) * W / 2, (zy - y) * A / 2); if (d < r""")
+cambia("  const cerca = (i, x, y) => {", """  // Centro (de -1 a 1) y radio en píxeles de un producto del graderío.
+  const zona = it => { const h = (it.f.userData.alto || 3) * it.f.scale.x; it.f.getWorldPosition(q1); q2.copy(q1); q1.y += h * 0.5; q2.y += h; q1.project(cam); q2.project(cam); return [q1.x, q1.y, Math.max(24, Math.abs(q2.y - q1.y) * A / 2 * 1.15)] }
+  const cerca = (i, x, y) => {""")
+cambia("    // ¿el punto cae sobre el producto?\n", """    resalta(slug) { for (const c of cuartos) c.hover = c.items.find(it => slug && it.p.slug === slug) ?? null },
+    // Lo que la página necesita para saber qué se tocó: la cámara y las zonas del cuarto que se ve.
+    zonas() {
+      const i = Math.round(s) - 1, c = cuartos[i], de = v => Math.round(v * 1000) / 1000, rayo = new T.Matrix4().multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse).elements.map(v => Math.round(v * 1e5) / 1e5)
+      if (!c) return { i, rayo, items: [], toca: null }
+      const q = new T.Vector3(); c.frasco.getWorldPosition(q); q.y += 1.4; const k = 1 / (cam.position.distanceTo(q) * Math.tan(cam.fov * P / 360)); q.project(cam)
+      return { i, rayo, items: c.items.filter(it => it !== c.principal && it.f.visible && it.t <= 0.05).map(it => { const [x, y, r] = zona(it); return [it.p.slug, de(x), de(y), Math.round(r)] }), toca: [de(q.x), de(q.y), de(0.85 * k / cam.aspect), de(1.7 * k)] }
+    },
+    // ¿el punto cae sobre el producto?\n""")
 (DEST / 'frascos.js').write_text(_f, 'utf-8', newline='\n')
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')
 

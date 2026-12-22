@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef } from 'react'
 import { useCarrito, type LineaCarrito } from '@/tienda/carrito'
-import type { crearPatio } from './escena.js'
+import type { Patio3D } from './puente'
 import { semitono, topografia } from './fondos.js'
 import { trazos } from './trazos'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
@@ -14,7 +14,6 @@ import type { DatosPatio } from './plantilla'
 import { pub } from '@/tienda/ruta'
 
 type P = (typeof PRODUCTOS)[number] & DatosPatio['productos'][string]
-type Patio3D = Awaited<ReturnType<typeof crearPatio>>
 
 export function Patio({ datos, children }: { datos: DatosPatio; children: React.ReactNode }) {
   const raizRef = useRef<HTMLDivElement>(null)
@@ -682,7 +681,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     ;(async () => {
       await primeraSenal()
       if (!vivo) return
-      const { crearPatio } = await import('./escena.js')
+      const { abrirPatio } = await import('./puente')
       const logo = new Image()
       logo.src = pub('/img/patio/logo.webp')
       await Promise.all([
@@ -695,7 +694,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       if (!vivo) return
       try {
         if (!document.createElement('canvas').getContext('webgl2')) return
-        const nuevo = await crearPatio({
+        const nuevo = await abrirPatio({
           lienzo: $('.escena canvas', caja),
           lineas,
           productos: prods,

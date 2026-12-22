@@ -1,5 +1,6 @@
 // Frascos 3D y etiquetas redibujadas a partir de las fotos reales.
 import * as T from 'three'
+import { lienzoNuevo } from './plantas.js'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const torno = (pts, n = 72) => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), n)
@@ -18,7 +19,7 @@ function estriada(r, h, n = 48, hondo = 0.035) {
 
 // Texturas de superficie hechas en canvas (una vez): piel de naranja del plástico inyectado, grano del papel
 // y huellas en el vidrio. Dan los brillos irregulares que separan un objeto real de uno de computadora.
-const lienzo = (n, pinta) => { const c = document.createElement('canvas'); c.width = c.height = n; pinta(c.getContext('2d', { willReadFrequently: n === 256 }), n); return c }
+const lienzo = (n, pinta) => { const c = lienzoNuevo(); c.width = c.height = n; pinta(c.getContext('2d', { willReadFrequently: n === 256 }), n); return c }
 const azar = s => () => (s = (s * 16807) % 2147483647) / 2147483647
 function normalDe(alturas, fuerza) {
   const n = alturas.width, a = alturas.getContext('2d').getImageData(0, 0, n, n).data, o = new ImageData(n, n), h = (x, y) => a[(((y + n) % n) * n + ((x + n) % n)) * 4] / 255
@@ -26,7 +27,7 @@ function normalDe(alturas, fuerza) {
     const dx = (h(x + 1, y) - h(x - 1, y)) * fuerza, dy = (h(x, y + 1) - h(x, y - 1)) * fuerza, l = Math.hypot(dx, dy, 1), i = (y * n + x) * 4
     o.data[i] = (-dx / l * 0.5 + 0.5) * 255; o.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; o.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; o.data[i + 3] = 255
   }
-  const c = document.createElement('canvas'); c.width = c.height = n; c.getContext('2d').putImageData(o, 0, 0); return c
+  const c = lienzoNuevo(); c.width = c.height = n; c.getContext('2d').putImageData(o, 0, 0); return c
 }
 const repite = (c, u, v, color) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(u, v); t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; return t }
 let SUP = null
@@ -181,7 +182,7 @@ const cache = new Map()
 export function etiqueta(p, aspecto, logo, escala = 1) {
   const llave = p.slug + ':' + escala
   if (cache.has(llave)) { const t = cache.get(llave); cache.delete(llave); cache.set(llave, t); return t }
-  const H = 1024, W = Math.round(H * aspecto), cv = document.createElement('canvas'); cv.width = W; cv.height = H
+  const H = 1024, W = Math.round(H * aspecto), cv = lienzoNuevo(); cv.width = W; cv.height = H
   const c = cv.getContext('2d'), x = W / 2, e = p.etiqueta, tinta = '#2b2a33'
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'
   const an = W * 0.335
@@ -274,7 +275,7 @@ export function etiqueta(p, aspecto, logo, escala = 1) {
     c.fillStyle = e.pie; c.fillRect(0, H - 110, W, 110); linea(c, 'CONT. NETO 30 ML', x, H - 35, an, 500, 56, 'normal', '#fff')
   }
   let fuente = cv
-  if (escala < 1) { fuente = document.createElement('canvas'); fuente.width = Math.round(W * escala); fuente.height = Math.round(H * escala); const k = fuente.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(cv, 0, 0, fuente.width, fuente.height); cv.width = cv.height = 1 }
+  if (escala < 1) { fuente = lienzoNuevo(); fuente.width = Math.round(W * escala); fuente.height = Math.round(H * escala); const k = fuente.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(cv, 0, 0, fuente.width, fuente.height); cv.width = cv.height = 1 }
   const t = new T.CanvasTexture(fuente); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; cache.set(llave, t)
   // pocas grandes en memoria: la más vieja se suelta (si sigue a la vista, se vuelve a subir sola)
   if (escala === 1) { const g = [...cache.keys()].filter(k => k.endsWith(':1')); if (g.length > 7) { cache.get(g[0]).dispose(); cache.delete(g[0]) } }

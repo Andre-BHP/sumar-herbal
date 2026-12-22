@@ -1,0 +1,144 @@
+/**
+ * El patio 3D desde la página. Si el navegador puede, la escena vive en un worker (patio.worker.js) y aquí solo se
+ * mandan órdenes; si no, corre en la página como antes. Las dos formas se usan igual.
+ */
+import { pub } from '@/tienda/ruta'
+
+type Opciones = {
+  lienzo: HTMLCanvasElement
+  logo: HTMLImageElement
+  lineas: { id: string }[]
+  productos: { slug: string }[]
+  movil: boolean
+  quieto: boolean
+  oscuro: unknown
+  noche: boolean
+}
+type Zonas = { i: number; rayo: number[]; items: [string, number, number, number][]; toca: number[] | null }
+export type Patio3D = {
+  listo: Promise<void>
+  destruir(): void
+  ir(s: number): void
+  cede(): void
+  tema(oscuro: boolean): void
+  saltar(s: number): void
+  puntero(x: number, y: number): void
+  ficha(si: boolean): void
+  producto(i: number, p: { slug: string }): void
+  agarrar(i: number): void
+  girar(i: number, d: number): void
+  soltar(i: number): void
+  activar(si: boolean): void
+  fijar(escala: number): void
+  elegir(i: number, x: number, y: number, marca?: boolean): string | null
+  cuarto(x: number, y: number): number
+  toca(i: number, x: number, y: number): boolean
+}
+
+const FUENTES: [string, string, FontFaceDescriptors][] = [
+  ['Sansita Swashed', '/fuentes/sansita-swashed-var.woff2', { weight: '300 900' }],
+  ['Archivo Etiqueta', '/fuentes/archivo-var.woff2', { weight: '100 900', stretch: '62% 125%' }],
+]
+
+/** Un lienzo ya entregado a un worker (o con contexto) no se puede volver a usar: se cambia por uno nuevo. */
+const fresco = (lienzo: HTMLCanvasElement) => {
+  if (!lienzo.dataset.usado) return lienzo
+  const otro = lienzo.cloneNode() as HTMLCanvasElement
+  delete otro.dataset.usado
+  lienzo.replaceWith(otro)
+  return otro
+}
+
+async function aparte(o: Opciones): Promise<Patio3D> {
+  const lienzo = o.lienzo
+  const mide = () => ({ ancho: lienzo.clientWidth, alto: lienzo.clientHeight, dpr: devicePixelRatio || 1 })
+  const w = new Worker(new URL('./patio.worker.js', import.meta.url))
+  const orden = (m: string, ...a: unknown[]) => w.postMessage({ m, a })
+  const cambia = () => w.postMessage({ medidas: mide() })
+  let zonas: Zonas = { i: -1, rayo: [], items: [], toca: null }
+  let resaltado: string | null = null
+  const destruir = () => {
+    removeEventListener('resize', cambia)
+    w.terminate()
+  }
+  let creado!: () => void, falla!: (e: Error) => void, avisa!: () => void
+  const nace = new Promise<void>((si, no) => ((creado = si), (falla = no)))
+  const listo = new Promise<void>((si) => (avisa = si))
+  w.onmessage = ({ data: d }) => {
+    if (d.zonas) zonas = d.zonas
+    else if (d.creado) creado()
+    else if (d.listo) avisa()
+    else if (d.error) falla(new Error(d.error))
+  }
+  w.onerror = (e) => falla(new Error(e.message || 'el worker no cargó'))
+  try {
+    const logo = await createImageBitmap(o.logo)
+    lienzo.dataset.usado = '1'
+    const fuera = lienzo.transferControlToOffscreen()
+    const { lienzo: _l, logo: _g, ...opciones } = o
+    const fuentes = FUENTES.map(([f, u, r]) => [f, new URL(pub(u), location.href).href, r])
+    w.postMessage({ crear: { opciones, lienzo: fuera, logo, fuentes, medidas: mide() } }, [fuera, logo])
+    addEventListener('resize', cambia)
+    await nace
+  } catch (e) {
+    destruir()
+    throw e
+  }
+  const punto = (x: number, y: number, z: number) => {
+    const m = zonas.rayo
+    const k = 1 / (m[3] * x + m[7] * y + m[11] * z + m[15])
+    return [0, 1, 2].map((f) => (m[f] * x + m[f + 4] * y + m[f + 8] * z + m[f + 12]) * k)
+  }
+  return {
+    listo,
+    destruir,
+    ir: (v) => orden('ir', v),
+    cede: () => {}, // en su propio hilo no hay a quién ceder
+    tema: (v) => orden('tema', v),
+    saltar: (v) => orden('saltar', v),
+    puntero: (x, y) => orden('puntero', x, y),
+    ficha: (v) => orden('ficha', v),
+    producto: (i, p) => orden('producto', i, p),
+    agarrar: (i) => orden('agarrar', i),
+    girar: (i, d) => orden('girar', i, d),
+    soltar: (i) => orden('soltar', i),
+    activar: (v) => orden('activar', v),
+    fijar: (v) => orden('fijar', v),
+    elegir(i, x, y, marca) {
+      let slug: string | null = null, md = Infinity
+      if (i === zonas.i)
+        for (const [s, zx, zy, r] of zonas.items) {
+          const d = Math.hypot(((zx - x) * lienzo.clientWidth) / 2, ((zy - y) * lienzo.clientHeight) / 2)
+          if (d < r && d < md) [md, slug] = [d, s]
+        }
+      if (marca && slug !== resaltado) orden('resalta', (resaltado = slug))
+      return slug
+    },
+    cuarto(x, y) {
+      if (!zonas.rayo.length) return -1
+      const a = punto(x, y, -1), b = punto(x, y, 1), k = a[1] / (a[1] - b[1])
+      const px = a[0] + (b[0] - a[0]) * k, pz = a[2] + (b[2] - a[2]) * k
+      if (!(k > 0) || Math.hypot(px, pz) > 13) return -1
+      const n = o.lineas.length, vuelta = Math.PI * 2
+      return Math.floor(((Math.atan2(px, pz) + vuelta) % vuelta) / (vuelta / n)) % n
+    },
+    toca: (i, x, y) => {
+      const t = zonas.toca
+      return !!t && i === zonas.i && Math.abs(t[0] - x) < t[2] && Math.abs(t[1] - y) < t[3]
+    },
+  }
+}
+
+export async function abrirPatio(o: Opciones): Promise<Patio3D> {
+  const lienzo = fresco(o.lienzo)
+  if (typeof Worker !== 'undefined' && 'transferControlToOffscreen' in lienzo)
+    try {
+      return await aparte({ ...o, lienzo })
+    } catch (e) {
+      console.info('3D en la página:', (e as Error).message)
+    }
+  const { crearPatio } = (await import('./escena.js')) as unknown as { crearPatio: (o: Opciones) => Promise<Patio3D> }
+  const propio = fresco(lienzo)
+  propio.dataset.usado = '1'
+  return crearPatio({ ...o, lienzo: propio })
+}

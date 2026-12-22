@@ -67,7 +67,7 @@ async function entorno(renderer) {
 
 // Aplanado: relieve de llana, por ruido.
 async function aplanado() {
-  const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N
+  const N = 512, cv = PL.lienzoNuevo(); cv.width = cv.height = N
   const c = cv.getContext('2d'), im = c.createImageData(N, N), ru = await ruido(N, [[4, 0.35], [11, 0.3], [32, 0.2], [128, 0.22]], PL.azar(7))
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const v = ru[y * N + x], k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = Math.min(255, v * 240); im.data[k + 3] = 255
@@ -79,7 +79,7 @@ async function aplanado() {
 
 // Manchas de tono del aplanado: el sol no deja ningún muro parejo.
 async function manchas() {
-  const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N
+  const N = 256, cv = PL.lienzoNuevo(); cv.width = cv.height = N
   const c = cv.getContext('2d'), im = c.createImageData(N, N), ru = await ruido(N, [[3, 0.55], [7, 0.3], [19, 0.15]], PL.azar(11))
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const v = ru[y * N + x], k = (y * N + x) * 4; im.data[k] = im.data[k + 1] = im.data[k + 2] = 214 + v * 41; im.data[k + 3] = 255
@@ -90,7 +90,7 @@ async function manchas() {
 
 // Piso de losas de cantera, 8 por lado en cada repetición, con junta y poro.
 function losas() {
-  const N = 1024, L = N / 8, cv = document.createElement('canvas'); cv.width = cv.height = N
+  const N = 1024, L = N / 8, cv = PL.lienzoNuevo(); cv.width = cv.height = N
   const c = cv.getContext('2d'), r = PL.azar(5)
   for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
     const g = 222 + (r() - 0.5) * 30; c.fillStyle = `rgb(${g},${g},${g})`; c.fillRect(i * L, j * L, L, L)
@@ -286,7 +286,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     const alto = 0.62, ped = new T.Mesh(i % 2 ? (() => { const g = new T.CylinderGeometry(0.86, 0.86, alto, 72); const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, u.getX(i) * 1.0, p.getY(i) * 0.16 + p.getZ(i) * (Math.abs(g.attributes.normal.getY(i)) > 0.5 ? 0.16 : 0)); return g })() : caja(1.5, alto, 1.5), c.canto)
     ped.position.set(0, alto / 2, zB); ped.castShadow = ped.receiveShadow = true; c.g.add(ped)
     c.frasco = new T.Group(); c.frasco.position.set(0, alto, zB); c.g.add(c.frasco); c.tipos = {}; c.giro = { a: -0.16, v: 0, meta: -0.16 }
-    const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1300; const x = cv.getContext('2d'), FU = t => { x.font = `900 ${t}px "Sansita Swashed"` }, ren = c.l.rotulo || [c.l.nombre]
+    const cv = PL.lienzoNuevo(); cv.width = 2048; cv.height = 1300; const x = cv.getContext('2d'), FU = t => { x.font = `900 ${t}px "Sansita Swashed"` }, ren = c.l.rotulo || [c.l.nombre]
     FU(100); const tam = Math.min(760, 100 * 1900 / Math.max(...ren.map(t => x.measureText(t).width))); FU(tam)
     const asc = x.measureText(ren[0]).actualBoundingBoxAscent, baja = x.measureText(ren.at(-1)).actualBoundingBoxDescent, paso = tam * 0.84
     x.fillStyle = '#fff'; ren.forEach((t, k) => x.fillText(t, 60, 30 + asc + k * paso)); c.pintaRotulo = () => c.rotulo.material.color.set(noche ? (c.l.pintura ? oscuro.pinturas[c.l.id] : '#e9dfd2') : (c.l.pintura || '#fff'))
@@ -337,12 +337,13 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
       it.f.rotation.y = mezcla(mira, prop, e)
     }
   }
+  // Centro (de -1 a 1) y radio en píxeles de un producto del graderío.
+  const zona = it => { const h = (it.f.userData.alto || 3) * it.f.scale.x; it.f.getWorldPosition(q1); q2.copy(q1); q1.y += h * 0.5; q2.y += h; q1.project(cam); q2.project(cam); return [q1.x, q1.y, Math.max(24, Math.abs(q2.y - q1.y) * A / 2 * 1.15)] }
   const cerca = (i, x, y) => {
     const c = cuartos[i]; let mejor = null, md = 1e9
     for (const it of c.items) {
       if (it === c.principal || !it.f.visible || it.t > 0.05) continue
-      const h = (it.f.userData.alto || 3) * it.f.scale.x; it.f.getWorldPosition(q1); q2.copy(q1); q1.y += h * 0.5; q2.y += h; q1.project(cam); q2.project(cam)
-      const d = Math.hypot((q1.x - x) * W / 2, (q1.y - y) * A / 2), r = Math.max(24, Math.abs(q2.y - q1.y) * A / 2 * 1.15); if (d < r && d < md) { md = d; mejor = it }
+      const [zx, zy, r] = zona(it), d = Math.hypot((zx - x) * W / 2, (zy - y) * A / 2); if (d < r && d < md) { md = d; mejor = it }
     }
     return mejor
   }
@@ -509,6 +510,14 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     agarrar(i) { const g = cuartos[i].giro; g.arrastra = true; g.meta = g.a }, girar(i, d) { cuartos[i].giro.meta += d }, soltar(i) { const g = cuartos[i].giro; g.arrastra = false; g.v = 0; g.meta = Math.round((g.a + 0.16) / (P * 2)) * P * 2 - 0.16 },
     activar(v) { if (v && !activo) { activo = true; previo = 0; if (pronto) id = requestAnimationFrame(ciclo) } else if (!v) { activo = false; cancelAnimationFrame(id) } },
     cuarto: (x, y) => { const r = new T.Raycaster(); r.setFromCamera(new T.Vector2(x, y), cam); const pl = new T.Plane(new T.Vector3(0, 1, 0), 0), q = new T.Vector3(); if (!r.ray.intersectPlane(pl, q) || q.length() > RAD + 2) return -1; let a = Math.atan2(q.x, q.z); if (a < 0) a += P * 2; return Math.floor(a / GIRO) % N },
+    resalta(slug) { for (const c of cuartos) c.hover = c.items.find(it => slug && it.p.slug === slug) ?? null },
+    // Lo que la página necesita para saber qué se tocó: la cámara y las zonas del cuarto que se ve.
+    zonas() {
+      const i = Math.round(s) - 1, c = cuartos[i], de = v => Math.round(v * 1000) / 1000, rayo = new T.Matrix4().multiplyMatrices(cam.matrixWorld, cam.projectionMatrixInverse).elements.map(v => Math.round(v * 1e5) / 1e5)
+      if (!c) return { i, rayo, items: [], toca: null }
+      const q = new T.Vector3(); c.frasco.getWorldPosition(q); q.y += 1.4; const k = 1 / (cam.position.distanceTo(q) * Math.tan(cam.fov * P / 360)); q.project(cam)
+      return { i, rayo, items: c.items.filter(it => it !== c.principal && it.f.visible && it.t <= 0.05).map(it => { const [x, y, r] = zona(it); return [it.p.slug, de(x), de(y), Math.round(r)] }), toca: [de(q.x), de(q.y), de(0.85 * k / cam.aspect), de(1.7 * k)] }
+    },
     // ¿el punto cae sobre el producto?
     toca: (i, x, y) => { const q = new T.Vector3(); cuartos[i].frasco.getWorldPosition(q); q.y += 1.4; const d = cam.position.distanceTo(q); q.project(cam); const u = 1 / (d * Math.tan(cam.fov * P / 360)); return Math.abs(q.y - y) < 1.7 * u && Math.abs(q.x - x) < 0.85 * u / cam.aspect },
     destruir() { muerto = true; activo = false; cancelAnimationFrame(id); removeEventListener('resize', medir); renderer.dispose(); renderer.forceContextLoss() }, fijar: v => { fijo = v; medir() }, cuadro: t => paso(t), info: () => ({ escala, ...medida, programas: renderer.info.programs?.length }), estado: () => ({ s, sMeta, ficha, entrada }),

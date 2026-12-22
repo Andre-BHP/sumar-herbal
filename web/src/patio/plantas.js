@@ -231,3 +231,6 @@ export function bugambilia(sem, H = 3, n = 13) {
   }
   return { tallos: unir(tallos), flor: unir(flor) }
 }
+
+// Lienzo para texturas: en la página o en un worker (sin document).
+export const lienzoNuevo = () => typeof document === 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas')
