@@ -1,5 +1,6 @@
 // Frascos 3D y etiquetas redibujadas a partir de las fotos reales.
 import * as T from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
 const torno = (pts, n = 72) => new T.LatheGeometry(pts.map(p => new T.Vector2(p[0], p[1])), n)
 const arco = (cx, cy, r, a0, a1, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r] })
@@ -74,7 +75,31 @@ export function materiales(env, real = false) {
 }
 
 // Medidas en unidades de escena. Todos miden cerca de 3 de alto.
+const moldes = new WeakMap()
+function molde(tipo, mat) {
+  if (!moldes.has(mat)) moldes.set(mat, new Map())
+  const de = moldes.get(mat); if (de.has(tipo)) return de.get(tipo)
+  const g = armaFrasco(tipo, mat), juntos = new Map(); g.updateMatrixWorld(true)
+  g.traverse(o => { if (!o.isMesh) return; const k = o.material.uuid + o.castShadow; if (!juntos.has(k)) juntos.set(k, { m: o.material, sombra: o.castShadow, geos: [] }); const b = o.geometry.clone().applyMatrix4(o.matrixWorld); for (const n in b.attributes) if (!['position', 'normal', 'uv'].includes(n)) b.deleteAttribute(n); juntos.get(k).geos.push(b) })
+  const partes = [...juntos.values()].sort((a, b) => b.sombra - a.sombra), geo = mergeGeometries(partes.flatMap(p => p.geos), false); geo.computeBoundingSphere(); geo.computeBoundingBox()
+  let desde = 0, sombra = 0
+  for (const p of partes) {
+    p.desde = desde; p.cuantos = p.geos.reduce((s, b) => s + b.index.count, 0); desde += p.cuantos; if (p.sombra) sombra = desde
+    p.geo = new T.BufferGeometry(); p.geo.setIndex(geo.index); for (const n in geo.attributes) p.geo.setAttribute(n, geo.attributes[n])
+    p.geo.boundingSphere = geo.boundingSphere; p.geo.boundingBox = geo.boundingBox; p.geo.setDrawRange(p.desde, p.cuantos)
+  }
+  const r = { partes, sombra, datos: g.userData }; de.set(tipo, r); return r
+}
 export function frasco(tipo, mat) {
+  const { partes, sombra, datos } = molde(tipo, mat), g = new T.Group(), et = datos.etiqueta.clone()
+  partes.forEach((p, i) => {
+    const o = new T.Mesh(p.geo, p.m === datos.etiqueta ? et : p.m); g.add(o)
+    // La primera malla da la sombra de todo el frasco.
+    if (!i && p.sombra) { o.castShadow = true; o.onBeforeShadow = () => p.geo.setDrawRange(0, sombra); o.onAfterShadow = () => p.geo.setDrawRange(p.desde, p.cuantos) }
+  })
+  g.userData = { ...datos, etiqueta: et }; return g
+}
+function armaFrasco(tipo, mat) {
   const g = new T.Group(), suma = (geo, m, y = 0, sombra = true) => { const o = new T.Mesh(geo, m); o.position.y = y; o.castShadow = sombra; o.receiveShadow = false; g.add(o); return o }
   let et
   if (tipo === 'gotero' || tipo === 'negro') {

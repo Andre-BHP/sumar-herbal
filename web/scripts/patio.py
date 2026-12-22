@@ -295,6 +295,71 @@ e = _re.sub(r"  renderer\.setRenderTarget\(rt\); const ocultos = \[\].*?id = req
 cambia("destruir() { activo = false;", "destruir() { muerto = true; activo = false;")
 cambia("activo = true; previo = 0; id = requestAnimationFrame(ciclo) }", "activo = true; previo = 0; if (pronto) id = requestAnimationFrame(ciclo) }")
 cambia("sucio = true; if (activo) { colocar(0);", "sucio = true; if (activo && pronto) { colocar(0);")
+# Más cuadros sin cambiar la imagen (2026-12-22).
+# 1. Desenfoque: cada pixel hacía 22 muestras aunque nada a su alrededor estuviera desenfocado. Dos pases chicos guardan
+#    el mayor desenfoque de cada bloque de 16 pixeles y sus vecinos; el pase final se detiene en la primera muestra que
+#    ya no puede aportar (su peso sería cero). La cuenta es la misma.
+cambia("const FINAL = `", """const BLOQUE = `
+precision highp float; varying vec2 v; uniform sampler2D prof; uniform float cerca,lejos,foco,apert;
+float coc(float p){float d=cerca*lejos/(lejos-p*(lejos-cerca)),k=(d-foco)/d*apert;return abs(clamp(k>0.?k*.5:k*1.1,-1.,1.));}
+void main(){ivec2 t=textureSize(prof,0),b=ivec2(gl_FragCoord.xy)*16;float a=1.,z=0.;
+  for(int y=0;y<16;y++)for(int x=0;x<16;x++){float d=texelFetch(prof,min(b+ivec2(x,y),t-1),0).x;a=min(a,d);z=max(z,d);}
+  gl_FragColor=vec4(ceil(max(coc(a),coc(z))*255.)/255.);
+}`
+const VECINOS = `
+precision highp float; varying vec2 v; uniform sampler2D bloque; uniform int alcance;
+void main(){ivec2 t=textureSize(bloque,0),b=ivec2(gl_FragCoord.xy);float m=0.;
+  for(int y=-alcance;y<=alcance;y++)for(int x=-alcance;x<=alcance;x++)m=max(m,texelFetch(bloque,clamp(b+ivec2(x,y),ivec2(0),t-1),0).x);
+  gl_FragColor=vec4(m);
+}`
+const FINAL = `""")
+cambia("uniform float cerca,lejos,foco,apert,asp,t,velo; uniform vec3 sol;", "uniform float cerca,lejos,foco,apert,asp,t,velo; uniform vec3 sol; uniform sampler2D tope;")
+cambia("float w=1.; float g=az(gl_FragCoord.xy)*6.283;\n  for(int i=1;i<MUESTRAS;i++){float f=sqrt(float(i)/float(MUESTRAS)),a=", "float w=1.; float g=az(gl_FragCoord.xy)*6.283,mx=texelFetch(tope,ivec2(v*vec2(textureSize(prof,0)))/16,0).x;\n  for(int i=1;i<MUESTRAS;i++){float f=sqrt(float(i)/float(MUESTRAS)); if(f-.12>=mx)break; float a=")
+cambia("float k=smoothstep(f-.12,f+.12,cq); s+=una(q)*k;w+=k;}", "float k=smoothstep(f-.12,f+.12,cq); if(k>0.){s+=una(q)*k;w+=k;}}")
+cambia("  const rtAo = new T.WebGLRenderTarget(4, 4)\n", """  const rtAo = new T.WebGLRenderTarget(4, 4)
+  const chico = { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }, rtB = new T.WebGLRenderTarget(4, 4, chico), rtV = new T.WebGLRenderTarget(4, 4, chico)
+""")
+cambia("ao: { value: rtAo.texture },", "ao: { value: rtAo.texture }, bloque: { value: rtB.texture }, tope: { value: rtV.texture }, alcance: { value: 2 },")
+cambia("  const pase = new T.Mesh(new T.PlaneGeometry(2, 2), mFin)", """  const mBloque = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: BLOQUE, uniforms: u, depthTest: false, depthWrite: false })
+  const mVecinos = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: VECINOS, uniforms: u, depthTest: false, depthWrite: false })
+  const pase = new T.Mesh(new T.PlaneGeometry(2, 2), mFin)""")
+cambia("rtAo.setSize(w >> 1, h >> 1);", "rtAo.setSize(w >> 1, h >> 1); rtB.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); rtV.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); u.alcance.value = Math.ceil(0.022 * h / 16 + 0.1);")
+cambia("    pase.material = mFin; renderer.setRenderTarget(null); renderer.render(eP, cP)\n", "    pase.material = mBloque; renderer.setRenderTarget(rtB); renderer.render(eP, cP); pase.material = mVecinos; renderer.setRenderTarget(rtV); renderer.render(eP, cP)\n    pase.material = mFin; renderer.setRenderTarget(null); renderer.render(eP, cP)\n")
+cambia("[[mAo, rtAo], [mFin, null]]", "[[mAo, rtAo], [mBloque, rtB], [mVecinos, rtV], [mFin, null]]")
+# 2. Vidrio: para que deje pasar la luz, three dibuja la escena opaca otra vez. Lo que se ve a través del ámbar va a la
+#    mitad de resolución (detrás del vidrio ya es borroso).
+cambia("renderer.localClippingEnabled = true", "renderer.localClippingEnabled = true; renderer.transmissionResolutionScale = 0.5")
+# 3. Frascos: cada uno eran 6 a 9 mallas, dibujadas también una por una en las sombras. Se une lo que comparte material,
+#    las medidas se reutilizan entre frascos del mismo envase y la sombra sale en una sola llamada.
+for _x, _y in [("import * as T from 'three'\n", "import * as T from 'three'\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'\n"),
+               ("export function frasco(tipo, mat) {", """const moldes = new WeakMap()
+function molde(tipo, mat) {
+  if (!moldes.has(mat)) moldes.set(mat, new Map())
+  const de = moldes.get(mat); if (de.has(tipo)) return de.get(tipo)
+  const g = armaFrasco(tipo, mat), juntos = new Map(); g.updateMatrixWorld(true)
+  g.traverse(o => { if (!o.isMesh) return; const k = o.material.uuid + o.castShadow; if (!juntos.has(k)) juntos.set(k, { m: o.material, sombra: o.castShadow, geos: [] }); const b = o.geometry.clone().applyMatrix4(o.matrixWorld); for (const n in b.attributes) if (!['position', 'normal', 'uv'].includes(n)) b.deleteAttribute(n); juntos.get(k).geos.push(b) })
+  const partes = [...juntos.values()].sort((a, b) => b.sombra - a.sombra), geo = mergeGeometries(partes.flatMap(p => p.geos), false); geo.computeBoundingSphere(); geo.computeBoundingBox()
+  let desde = 0, sombra = 0
+  for (const p of partes) {
+    p.desde = desde; p.cuantos = p.geos.reduce((s, b) => s + b.index.count, 0); desde += p.cuantos; if (p.sombra) sombra = desde
+    p.geo = new T.BufferGeometry(); p.geo.setIndex(geo.index); for (const n in geo.attributes) p.geo.setAttribute(n, geo.attributes[n])
+    p.geo.boundingSphere = geo.boundingSphere; p.geo.boundingBox = geo.boundingBox; p.geo.setDrawRange(p.desde, p.cuantos)
+  }
+  const r = { partes, sombra, datos: g.userData }; de.set(tipo, r); return r
+}
+export function frasco(tipo, mat) {
+  const { partes, sombra, datos } = molde(tipo, mat), g = new T.Group(), et = datos.etiqueta.clone()
+  partes.forEach((p, i) => {
+    const o = new T.Mesh(p.geo, p.m === datos.etiqueta ? et : p.m); g.add(o)
+    // La primera malla da la sombra de todo el frasco.
+    if (!i && p.sombra) { o.castShadow = true; o.onBeforeShadow = () => p.geo.setDrawRange(0, sombra); o.onAfterShadow = () => p.geo.setDrawRange(p.desde, p.cuantos) }
+  })
+  g.userData = { ...datos, etiqueta: et }; return g
+}
+function armaFrasco(tipo, mat) {""")]:
+    assert _f.count(_x) == 1, _x
+    _f = _f.replace(_x, _y)
+(DEST / 'frascos.js').write_text(_f, 'utf-8', newline='\n')
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')
 
 # Retratos de producto sobre transparente, mismo recorte que construir.py.

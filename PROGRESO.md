@@ -2,6 +2,14 @@
 
 Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/sumar-herbal` (público desde 2026-12-11; Pages solo publica la muestra de diseño).
 
+## En curso (noche 2026-12-22, cortado por límite de uso)
+
+- Hecho, en commit local, SIN publicar: el 3D cuesta menos por cuadro (desenfoque que se detiene donde ya no aporta, vidrio a media resolución, frascos unidos por material). Banco de escritorio, claro, con otra sesión midiendo al mismo tiempo: 34.6 a 20.6 ms, 31.6 a 18.1, 39.5 a 19.6 y 37.8 a 26.2. La meta de 55 cuadros (18.2 ms) solo se cumple en una de las cuatro vistas.
+- Imagen: cambia menos de 0.5 % de los pixeles, en reflejos del vidrio. Defecto por corregir: la sombra bajo la rueda del desodorante en barra se perdió (probable causa: la primera malla presta su material de sombra a todo el frasco).
+- Sin verificar: celular (la pestaña del banco se cae al sacar fotos, también con la versión anterior), tema oscuro, tipos, pruebas, axe.
+- Siguiente paso exacto: corregir esa sombra en `web/scripts/patio.py` (función `frasco`), `sh scripts/medir/escena.sh`, `node scripts/medir/banco.mjs src/patio SALIDA escritorio` y `python scripts/medir/compara.py ANTES SALIDA`. Luego tareas largas en celular con CPU 4x, recorrido como cliente, pruebas y publicar.
+- Sin empezar: recorrido completo, capturas de `capturas/backend` (las modificadas se descartaron con git checkout antes de af00bc3; se regeneran con el e2e), notas A y B, `CALIFICACION.md`, `DECISIONES.md`.
+
 ## Fases
 
 - [x] **S0** Repositorio, copia del backend y de las fotos, inventario en `datos/productos.csv`

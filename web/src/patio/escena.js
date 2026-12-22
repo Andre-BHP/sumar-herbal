@@ -115,8 +115,21 @@ void main(){
     vec3 e=pos(q)-p;float l=length(e);o+=max(0.,dot(n,e/l)-.06)*smoothstep(R*1.3,0.,l);}
   gl_FragColor=vec4(vec3(clamp(1.-o/14.*2.5,0.,1.)),1.);
 }`
+const BLOQUE = `
+precision highp float; varying vec2 v; uniform sampler2D prof; uniform float cerca,lejos,foco,apert;
+float coc(float p){float d=cerca*lejos/(lejos-p*(lejos-cerca)),k=(d-foco)/d*apert;return abs(clamp(k>0.?k*.5:k*1.1,-1.,1.));}
+void main(){ivec2 t=textureSize(prof,0),b=ivec2(gl_FragCoord.xy)*16;float a=1.,z=0.;
+  for(int y=0;y<16;y++)for(int x=0;x<16;x++){float d=texelFetch(prof,min(b+ivec2(x,y),t-1),0).x;a=min(a,d);z=max(z,d);}
+  gl_FragColor=vec4(ceil(max(coc(a),coc(z))*255.)/255.);
+}`
+const VECINOS = `
+precision highp float; varying vec2 v; uniform sampler2D bloque; uniform int alcance;
+void main(){ivec2 t=textureSize(bloque,0),b=ivec2(gl_FragCoord.xy);float m=0.;
+  for(int y=-alcance;y<=alcance;y++)for(int x=-alcance;x<=alcance;x++)m=max(m,texelFetch(bloque,clamp(b+ivec2(x,y),ivec2(0),t-1),0).x);
+  gl_FragColor=vec4(m);
+}`
 const FINAL = `
-precision highp float; varying vec2 v; uniform sampler2D img,prof,ao; uniform vec2 px; uniform float cerca,lejos,foco,apert,asp,t,velo; uniform vec3 sol;
+precision highp float; varying vec2 v; uniform sampler2D img,prof,ao; uniform vec2 px; uniform float cerca,lejos,foco,apert,asp,t,velo; uniform vec3 sol; uniform sampler2D tope;
 float z(vec2 p){float d=texture2D(prof,p).x;return cerca*lejos/(lejos-d*(lejos-cerca));}
 float az(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float coc(float d){float k=(d-foco)/d*apert;return clamp(k>0.?k*.5:k*1.1,-1.,1.);}
@@ -125,9 +138,9 @@ vec3 toma(vec2 p){float o=0.;o+=texture2D(ao,p+px*vec2(1.,.5)).x+texture2D(ao,p+
   vec3 c=min(texture2D(img,p).rgb,vec3(6.)); vec3 m=c/max(.001,max(c.r,max(c.g,c.b))); return c*mix(mix(m*.55,vec3(.1),.2),vec3(1.),o);}
 vec3 una(vec2 p){float o=texture2D(ao,p).x;vec3 c=min(texture2D(img,p).rgb,vec3(6.));vec3 m=c/max(.001,max(c.r,max(c.g,c.b)));return c*mix(mix(m*.55,vec3(.1),.2),vec3(1.),o);}
 void main(){
-  float d0=z(v),c0=coc(d0); vec3 s=toma(v); float w=1.; float g=az(gl_FragCoord.xy)*6.283;
-  for(int i=1;i<MUESTRAS;i++){float f=sqrt(float(i)/float(MUESTRAS)),a=g+float(i)*2.39996;vec2 q=v+vec2(cos(a)/asp,sin(a))*f*.022;
-    float dq=z(q),cq=abs(coc(dq)); if(dq>d0)cq=min(cq,abs(c0)*1.5); float k=smoothstep(f-.12,f+.12,cq); s+=una(q)*k;w+=k;}
+  float d0=z(v),c0=coc(d0); vec3 s=toma(v); float w=1.; float g=az(gl_FragCoord.xy)*6.283,mx=texelFetch(tope,ivec2(v*vec2(textureSize(prof,0)))/16,0).x;
+  for(int i=1;i<MUESTRAS;i++){float f=sqrt(float(i)/float(MUESTRAS)); if(f-.12>=mx)break; float a=g+float(i)*2.39996;vec2 q=v+vec2(cos(a)/asp,sin(a))*f*.022;
+    float dq=z(q),cq=abs(coc(dq)); if(dq>d0)cq=min(cq,abs(c0)*1.5); float k=smoothstep(f-.12,f+.12,cq); if(k>0.){s+=una(q)*k;w+=k;}}
   vec3 c=s/w;
   if(texture2D(prof,v).x>.99999)c*=mix(1.13,.9,v.y);
   float lu=dot(c,vec3(.2126,.7152,.0722));c*=mix(vec3(.965,.985,1.05),vec3(1.035,1.,.955),smoothstep(.04,.7,lu));
@@ -171,7 +184,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   const N = lineas.length, GIRO = P * 2 / N, MED = P / N // ángulo de cada cuarto y su mitad
   const renderer = new T.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap
-  renderer.toneMapping = T.NoToneMapping; renderer.localClippingEnabled = true
+  renderer.toneMapping = T.NoToneMapping; renderer.localClippingEnabled = true; renderer.transmissionResolutionScale = 0.5
   const escena = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.5, 140)
   const envListo = entorno(renderer); escena.environmentIntensity = 0.34
   const fondo = new T.Color(lineas[0].cielo); escena.background = fondo.clone()
@@ -338,15 +351,18 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   const PUNTOS = movil ? 10 : 22
   const rt = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: movil ? 0 : 4 }); rt.depthTexture = new T.DepthTexture(4, 4, T.UnsignedIntType)
   const rtAo = new T.WebGLRenderTarget(4, 4)
-  const u = { img: { value: rt.texture }, prof: { value: rt.depthTexture }, ao: { value: rtAo.texture }, px: { value: new T.Vector2() }, cerca: { value: cam.near }, lejos: { value: cam.far }, tanf: { value: 1 }, asp: { value: 1 }, foco: { value: 9 }, apert: { value: 1 }, t: { value: 0 }, velo: { value: 0 }, sol: { value: new T.Vector3() } }
+  const chico = { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }, rtB = new T.WebGLRenderTarget(4, 4, chico), rtV = new T.WebGLRenderTarget(4, 4, chico)
+  const u = { img: { value: rt.texture }, prof: { value: rt.depthTexture }, ao: { value: rtAo.texture }, bloque: { value: rtB.texture }, tope: { value: rtV.texture }, alcance: { value: 2 }, px: { value: new T.Vector2() }, cerca: { value: cam.near }, lejos: { value: cam.far }, tanf: { value: 1 }, asp: { value: 1 }, foco: { value: 9 }, apert: { value: 1 }, t: { value: 0 }, velo: { value: 0 }, sol: { value: new T.Vector3() } }
   const mAo = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: OCLUSION, uniforms: u, depthTest: false, depthWrite: false })
   const mFin = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: FINAL, uniforms: u, defines: { MUESTRAS: PUNTOS }, depthTest: false, depthWrite: false })
+  const mBloque = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: BLOQUE, uniforms: u, depthTest: false, depthWrite: false })
+  const mVecinos = new T.ShaderMaterial({ vertexShader: VERT, fragmentShader: VECINOS, uniforms: u, depthTest: false, depthWrite: false })
   const pase = new T.Mesh(new T.PlaneGeometry(2, 2), mFin); pase.frustumCulled = false; const eP = new T.Scene(); eP.add(pase); const cP = new T.Camera()
 
   let W = 1, A = 1, vertical = false, escala = 1, reposo = false, quietud = 0, fijo = 0
   const medir = () => {
     W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * 1.45) : escala)); renderer.setDrawingBufferSize(W, A, q)
-    const w = Math.round(W * q), h = Math.round(A * q); rt.setSize(w, h); rtAo.setSize(w >> 1, h >> 1); u.px.value.set(1 / w, 1 / h); u.asp.value = W / A; cam.aspect = W / A; vertical = W / A < 0.95 || (W <= 820 && W / A < 1.3); cuartos.forEach(c => c.acomoda(vertical)); cam.updateProjectionMatrix(); sucio = true
+    const w = Math.round(W * q), h = Math.round(A * q); rt.setSize(w, h); rtAo.setSize(w >> 1, h >> 1); rtB.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); rtV.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); u.alcance.value = Math.ceil(0.022 * h / 16 + 0.1); u.px.value.set(1 / w, 1 / h); u.asp.value = W / A; cam.aspect = W / A; vertical = W / A < 0.95 || (W <= 820 && W / A < 1.3); cuartos.forEach(c => c.acomoda(vertical)); cam.updateProjectionMatrix(); sucio = true
   }
 
   // Tomas: 0 = vista aérea, 1..N = cuartos.
@@ -379,6 +395,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     u.t.value = t * 0.001 % 10; if (!quieto) viento.value = t * 0.001 % 3600
     renderer.setRenderTarget(rt); renderer.render(escena, cam); medida.calls = renderer.info.render.calls; medida.tri = renderer.info.render.triangles
     pase.material = mAo; renderer.setRenderTarget(rtAo); renderer.render(eP, cP)
+    pase.material = mBloque; renderer.setRenderTarget(rtB); renderer.render(eP, cP); pase.material = mVecinos; renderer.setRenderTarget(rtV); renderer.render(eP, cP)
     pase.material = mFin; renderer.setRenderTarget(null); renderer.render(eP, cP)
   }
   function paso(t) {
@@ -454,7 +471,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
      ; if (muerto) return
     }
     for (const o of gS.children) { espera.push(compila(o, sol.shadow.camera, escena)); await gpuLibre(renderer); if (muerto) return }
-    for (const [m, d] of [[mAo, rtAo], [mFin, null]]) { pase.material = m; espera.push(compila(eP, cP, null, d)) }
+    for (const [m, d] of [[mAo, rtAo], [mBloque, rtB], [mVecinos, rtV], [mFin, null]]) { pase.material = m; espera.push(compila(eP, cP, null, d)) }
     await Promise.all(espera); marca('texturas')
     for (const t of texturas) { await respiro(); if (muerto) return; renderer.initTexture(t) }
     marca('uniformes'); await alista(renderer); if (muerto) return
