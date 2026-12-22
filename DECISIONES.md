@@ -17,3 +17,15 @@ Noche del 2026-12-21 al 22, con autorización de André para decidir diseño y e
 | 404 a dos columnas, con marca, foto y tema oscuro | Salía pegado a la orilla, con el botón estirado y sin barra | `NoEncontrado.tsx` y `global-not-found.tsx` |
 | En celular, objetivo, precio y orden del catálogo se abren con un botón | Ocupaban la primera pantalla y los productos quedaban abajo | `.mas-filtros` en `Catalogo.tsx` y `globales.css` |
 | La demostración vuelve a tener un pago de prueba, junto a «Pagar por WhatsApp», y dice que no cobra | Sin él no se podía ver el final de la compra ni el rastreo | Bloque `NEXT_PUBLIC_DEMO` en `Checkout.tsx` |
+| En pantallas casi cuadradas se abre el lente de la cámara | En tableta acostada se cortaban el nombre del patio y los frascos | `cambia` de `cam.aspect < 1.5` en `patio.py` |
+| Muros de cal mate, sin mapa de rugosidad | Dejaba manchas brillantes en bloques que parecían compresión | `cambia` de `roughness: 1` en `patio.py` |
+| El desenfoque reparte sus muestras en el radio que hace falta | Salían puntitos blancos en letreros y tapas. Mismo costo por cuadro | `cambia` con `e=mix(.02` en `patio.py` |
+| El catálogo llega pintado en el HTML | Esperaba a JavaScript: LCP de 3.8 s | `CatalogoVista` como respaldo en `catalogo/page.tsx` |
+| En celular la vitrina del catálogo va sin grano | Era un filtro SVG que retrasaba el primer pintado y no se notaba | Final de `web/scripts/patio-extra.css` |
+| «Destacados» abre con el producto que recibe en cada patio | Los primeros eran Hipertensión y Diabetes | `lugarInicial` en `Catalogo.tsx` |
+| Al pie de la ficha van productos de las otras líneas («De los otros patios»), no «Combina bien con» | Sugerir otras fórmulas de padecimientos sonaba a consejo de salud | `relacionados` en `producto/[slug]/page.tsx` |
+| Pie de noche en vino oscuro con letra clara | Se conserva el tono contrario que pidió André; era lo más claro de la página | `html.oscuro{--pie...}` en `patio-extra.css` |
+| La demostración solo anuncia pago por WhatsApp; la tienda real, PayPal, tarjeta, Google Pay y Apple Pay | En la demostración no hay pasarelas | `PAGOS` en `web/src/tienda/ruta.ts` |
+| El enlace «Panel de la tienda» pasa al último renglón del pie | Estaba entre los enlaces de compra | `Pie.tsx` |
+
+No se tocó, aunque la calificación externa lo señaló: los colores contrarios de noche (los pidió André), los nombres de producto con padecimientos y «Ungüento Analgésico CBD» (los decide André).

@@ -14,6 +14,12 @@ type Orden = 'destacados' | 'precio-asc' | 'precio-desc' | 'nombre'
 const lugarPatio = (n: string) => LINEAS_PATIO.findIndex((l) => l.id === lineaPatio(n)?.id)
 const POR_PATIO = [...LINEAS].sort((a, b) => lugarPatio(a.nombre) - lugarPatio(b.nombre))
 
+// Abre el catálogo el producto que recibe en cada patio; después, el resto en su orden.
+const lugarInicial = (slug: string) => {
+  const i = LINEAS_PATIO.findIndex((l) => l.inicial === slug)
+  return i < 0 ? LINEAS_PATIO.length : i
+}
+
 /** El filtro de línea vive en la dirección. Mientras se lee, la página ya trae el catálogo entero pintado (CatalogoVista como respaldo). */
 export function Catalogo({ productos }: { productos: ProductoVista[] }) {
   return <CatalogoVista productos={productos} linea={useSearchParams().get('linea')} />
@@ -72,7 +78,7 @@ export function CatalogoVista({ productos, linea = null }: { productos: Producto
     if (orden === 'precio-asc') return copia.sort((a, b) => a.precioCentavos - b.precioCentavos)
     if (orden === 'precio-desc') return copia.sort((a, b) => b.precioCentavos - a.precioCentavos)
     if (orden === 'nombre') return copia.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-    return copia.sort((a, b) => Number(b.destacado) - Number(a.destacado))
+    return copia.sort((a, b) => Number(b.destacado) - Number(a.destacado) || lugarInicial(a.slug) - lugarInicial(b.slug))
   }, [productos, linea, objetivo, precioMax, q, servidor, orden])
 
   const ponerLinea = (l: string | null) =>

@@ -375,6 +375,11 @@ cambia("noche ? oscuro.pinturas[c.l.id]", "noche ? (c.l.pintura ? oscuro.pintura
 cambia("cam.position.copy(ojo); cam.fov = fov;", "if (!vertical && cam.aspect < 1.5) fov = 360 / P * Math.atan(Math.tan(fov * P / 360) * 1.5 / cam.aspect)\n    cam.position.copy(ojo); cam.fov = fov;")
 # Muro de cal mate: el mapa de rugosidad dejaba zonas brillantes que se veían como manchas en bloques.
 cambia("roughness: 0.94, roughnessMap: relieve, bumpMap: relieve", "roughness: 1, bumpMap: relieve")
+# Puntitos blancos en los bordes: donde el desenfoque es chico solo 1 o 2 muestras caían dentro del radio. Ahora el disco
+# se ajusta al radio que pide el bloque, con 10 muestras cuando menos, y lo que está a foco no se toca.
+cambia(";\n  for(int i=1;i<MUESTRAS;i++){float f=sqrt(float(i)/float(MUESTRAS)); if(f-.12>=mx)break; float a=",
+       ",e=mix(.02,.12,smoothstep(.05,.5,mx)),R=min(1.,mx+e); int n=mx<.02?1:int(clamp(ceil(float(MUESTRAS)*R*R),min(10.,float(MUESTRAS)),float(MUESTRAS)));\n  for(int i=1;i<n;i++){float f=sqrt(float(i)/float(n))*R; float a=")
+cambia("float k=smoothstep(f-.12,f+.12,cq);", "float k=smoothstep(f-e,f+e,cq); if(dq<d0-.3)k*=smoothstep(0.,.06,cq);")
 # 3. Frascos: cada uno eran 6 a 9 mallas, dibujadas también una por una en las sombras. Se une lo que comparte material,
 #    las medidas se reutilizan entre frascos del mismo envase y la sombra sale en una sola llamada.
 for _x, _y in [("import * as T from 'three'\n", "import * as T from 'three'\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'\n"),

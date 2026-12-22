@@ -361,7 +361,10 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                   {!pagos.paypalClientId && !pagos.stripeLlavePublicable && (
                     <>
                       <p className={s.ayuda}>Mándanos tu folio por WhatsApp y te decimos cómo pagar.</p>
-                      <a className="boton boton-secundario" href={whatsapp(`Hola, quiero pagar mi pedido ${pedido.folio}.`)} target="_blank" rel="noopener">Pagar por WhatsApp</a>
+                      <a className="boton pagar-wa" href={whatsapp(`Hola, quiero pagar mi pedido ${pedido.folio}.`)} target="_blank" rel="noopener">
+                        <svg className="i" aria-hidden="true"><use href="#i-wa" /></svg>
+                        Pagar por WhatsApp
+                      </a>
                       {process.env.NEXT_PUBLIC_DEMO === '1' && (
                         <div className={s.metodo}>
                           <h3>Ver cómo termina la compra</h3>

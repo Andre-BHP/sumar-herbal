@@ -413,15 +413,6 @@ main#contenido .leyenda {
   flex: 1;
   hyphens: auto;
 }
-.pieza h3 {
-  overflow-wrap: break-word;
-}
-@media (max-width: 640px) {
-  .pieza h3 {
-    font-size: 1.0625rem;
-    hyphens: manual;
-  }
-}
 .pieza h3 a {
   text-decoration: none;
 }
@@ -448,7 +439,9 @@ main#contenido .leyenda {
   .catalogo .cab {
     grid-template-columns: 1fr;
   }
+  /* La palabra más larga («Desparasitante») cabe sin cortarse a 360 px. */
   .pieza h3 {
-    font-size: 1.1875rem;
+    font-size: clamp(0.875rem, 4.2vw, 1.1875rem);
+    hyphens: manual;
   }
 }

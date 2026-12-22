@@ -138,9 +138,9 @@ vec3 toma(vec2 p){float o=0.;o+=texture2D(ao,p+px*vec2(1.,.5)).x+texture2D(ao,p+
   vec3 c=min(texture2D(img,p).rgb,vec3(6.)); vec3 m=c/max(.001,max(c.r,max(c.g,c.b))); return c*mix(mix(m*.55,vec3(.1),.2),vec3(1.),o);}
 vec3 una(vec2 p){float o=texture2D(ao,p).x;vec3 c=min(texture2D(img,p).rgb,vec3(6.));vec3 m=c/max(.001,max(c.r,max(c.g,c.b)));return c*mix(mix(m*.55,vec3(.1),.2),vec3(1.),o);}
 void main(){
-  float d0=z(v),c0=coc(d0); vec3 s=toma(v); float w=1.; float g=az(gl_FragCoord.xy)*6.283,mx=texelFetch(tope,ivec2(v*vec2(textureSize(prof,0)))/16,0).x;
-  for(int i=1;i<MUESTRAS;i++){float f=sqrt(float(i)/float(MUESTRAS)); if(f-.12>=mx)break; float a=g+float(i)*2.39996;vec2 q=v+vec2(cos(a)/asp,sin(a))*f*.022;
-    float dq=z(q),cq=abs(coc(dq)); if(dq>d0)cq=min(cq,abs(c0)*1.5); float k=smoothstep(f-.12,f+.12,cq); if(k>0.){s+=una(q)*k;w+=k;}}
+  float d0=z(v),c0=coc(d0); vec3 s=toma(v); float w=1.; float g=az(gl_FragCoord.xy)*6.283,mx=texelFetch(tope,ivec2(v*vec2(textureSize(prof,0)))/16,0).x,e=mix(.02,.12,smoothstep(.05,.5,mx)),R=min(1.,mx+e); int n=mx<.02?1:int(clamp(ceil(float(MUESTRAS)*R*R),min(10.,float(MUESTRAS)),float(MUESTRAS)));
+  for(int i=1;i<n;i++){float f=sqrt(float(i)/float(n))*R; float a=g+float(i)*2.39996;vec2 q=v+vec2(cos(a)/asp,sin(a))*f*.022;
+    float dq=z(q),cq=abs(coc(dq)); if(dq>d0)cq=min(cq,abs(c0)*1.5); float k=smoothstep(f-e,f+e,cq); if(dq<d0-.3)k*=smoothstep(0.,.06,cq); if(k>0.){s+=una(q)*k;w+=k;}}
   vec3 c=s/w;
   if(texture2D(prof,v).x>.99999)c*=mix(1.13,.9,v.y);
   float lu=dot(c,vec3(.2126,.7152,.0722));c*=mix(vec3(.965,.985,1.05),vec3(1.035,1.,.955),smoothstep(.04,.7,lu));
