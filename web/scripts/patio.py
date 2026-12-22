@@ -25,6 +25,10 @@ for _x, _y in [("lienzo.className = 'semitono'; caja.append(lienzo)", "lienzo.cl
                ("  async function preparar() {\n", "  async function preparar() {\n    if (!lienzo.isConnected) caja.append(lienzo)\n")]:
     assert _x in _g, _x
     _g = _g.replace(_x, _y)
+# El semitono de los frascos era de punto grueso y parejo: no se reconocía el producto. Punto más fino y con contraste.
+for _x, _y in [("CELDA = 7", "CELDA = 4"), ("v = (clara ? L : 1 - L) * 0.85 + 0.15,", "v = Math.min(1, Math.max(0, ((clara ? L : 1 - L) - 0.12) / 0.8)) ** 1.7 * 0.94 + 0.06,")]:
+    assert _g.count(_x) == 1, _x
+    _g = _g.replace(_x, _y)
 (DEST / 'fondos.js').write_text(_g, 'utf-8', newline='\n')
 # Etiquetas de los frascos con la Archivo de ancho variable (ver las fuentes abajo).
 _f = (DEST / 'frascos.js').read_text('utf-8')
@@ -344,6 +348,26 @@ cambia("    id = requestAnimationFrame(ciclo)\n    const mueve", """    id = req
     if (valla) { if (gl.getSyncParameter(valla, gl.SYNC_STATUS) !== gl.SIGNALED && t - previo < 400) return; gl.deleteSync(valla); valla = null }
     const mueve""")
 cambia("  let par = 0, movido = 0\n", "  let par = 0, movido = 0, valla = null; const gl = renderer.getContext()\n")
+# En celular las sombras se dibujan en una tarea aparte, después del cuadro: juntas pasaban de 50 ms con CPU 4x. Una
+# cámara que no ve nada hace que three solo rehaga las sombras.
+cambia("    dibujar(t)\n    if (!quieto && !fijo", """    const aparte = movil && !fijo && renderer.shadowMap.needsUpdate && cuadros > 1; if (aparte) renderer.shadowMap.needsUpdate = false
+    dibujar(t); if (aparte) setTimeout(sombras)
+    if (!quieto && !fijo""")
+cambia("  function paso(t) {", """  const nada = new T.PerspectiveCamera(1, 1, 0.01, 0.02), rtN = new T.WebGLRenderTarget(1, 1); nada.position.set(0, 5000, 0); nada.lookAt(0, 6000, 1); nada.updateMatrixWorld()
+  function sombras() {
+    if (!activo) return
+    renderer.shadowMap.needsUpdate = true; escena.matrixWorldAutoUpdate = false; renderer.setRenderTarget(rtN); renderer.render(escena, nada); renderer.setRenderTarget(null); escena.matrixWorldAutoUpdate = true
+  }
+  function paso(t) {""")
+# cede(n): la página acaba de cambiar (se cruzó un patio o se tocó algo); el 3D le deja esos cuadros.
+cambia("    if (valla) {", "    if (cedidos > 0) { cedidos--; return }\n    if (valla) {")
+cambia("  let par = 0, movido = 0, valla = null;", "  let par = 0, movido = 0, valla = null, cedidos = 0;")
+cambia("    listo, ir: v => { sMeta = v },", "    listo, ir: v => { sMeta = v }, cede: () => { if (movil) cedidos = 1 },")
+# En celular el nombre del patio quedaba detrás del frasco y de las plantas («Microdos», «Cuidado per...»): sube en el muro.
+cambia("h = v ? 3.75 :", "h = v ? Math.min(H[i] - al * e / 2 - 0.3, 4.8) :")
+# En escritorio el nombre salía cortado por la orilla izquierda («Aromaterapia») y el frasco tapaba «personal».
+cambia("(v ? 0.5 : 1.04) * (c.l.rotulo ? 0.86 : 1)", "(v ? 0.5 : 0.9) * (c.l.rotulo ? 0.86 : 1)")
+cambia("Math.min(H[i] - al * e / 2 - 0.35, 5.15 - al * e / 2)", "Math.min(H[i] - al * e / 2 - 0.3, 5.45 - al * e / 2)")
 # 3. Frascos: cada uno eran 6 a 9 mallas, dibujadas también una por una en las sombras. Se une lo que comparte material,
 #    las medidas se reutilizan entre frascos del mismo envase y la sombra sale en una sola llamada.
 for _x, _y in [("import * as T from 'three'\n", "import * as T from 'three'\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'\n"),
@@ -367,7 +391,7 @@ function molde(tipo, mat) {
 export function frasco(tipo, mat) {
   const { partes, datos } = molde(tipo, mat), g = new T.Group(), et = datos.etiqueta.clone()
   for (const p of partes) {
-    const o = new T.Mesh(p.geo, p.m === datos.etiqueta ? et : p.m); g.add(o)
+    const o = new T.Mesh(p.geo, p.m === datos.etiqueta ? et : p.m); o.matrixAutoUpdate = false; g.add(o)
     // Una malla da la sombra de todas las de su misma cara.
     if (p.sombra) { o.castShadow = true; o.onBeforeShadow = () => p.geo.setDrawRange(p.desde, p.sombra); o.onAfterShadow = () => p.geo.setDrawRange(p.desde, p.cuantos) }
   }

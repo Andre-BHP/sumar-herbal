@@ -293,7 +293,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     const usado = Math.min(1300, asc + baja + (ren.length - 1) * paso + 60), tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 16; tx.repeat.set(1, usado / 1300); tx.offset.set(0, 1 - usado / 1300)
     const an = 5.6, al = an * usado / 2048, rot = new T.Mesh(new T.PlaneGeometry(an, al), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.9, bumpMap: relieve, bumpScale: 0.9, polygonOffset: true, polygonOffsetFactor: -2, envMapIntensity: 0.6 }))
     rot.receiveShadow = true; c.rotulo = rot; c.pintaRotulo()
-    c.acomoda = v => { const e = (v ? 0.5 : 1.04) * (c.l.rotulo ? 0.86 : 1), d = (v ? 0.9 : 0.55) + an * e / 2, n = MED, h = v ? 3.75 : Math.min(H[i] - al * e / 2 - 0.35, 5.15 - al * e / 2); rot.scale.setScalar(e); rot.position.set(-Math.sin(n) * d + Math.cos(n) * (GRUESO / 2 + 0.006), h, Math.cos(n) * d + Math.sin(n) * (GRUESO / 2 + 0.006)) }
+    c.acomoda = v => { const e = (v ? 0.5 : 0.9) * (c.l.rotulo ? 0.86 : 1), d = (v ? 0.9 : 0.55) + an * e / 2, n = MED, h = v ? Math.min(H[i] - al * e / 2 - 0.3, 4.8) : Math.min(H[i] - al * e / 2 - 0.3, 5.45 - al * e / 2); rot.scale.setScalar(e); rot.position.set(-Math.sin(n) * d + Math.cos(n) * (GRUESO / 2 + 0.006), h, Math.cos(n) * d + Math.sin(n) * (GRUESO / 2 + 0.006)) }
     rot.rotation.y = P / 2 - MED; c.g.add(rot)
   }
 
@@ -398,6 +398,11 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     pase.material = mBloque; renderer.setRenderTarget(rtB); renderer.render(eP, cP); pase.material = mVecinos; renderer.setRenderTarget(rtV); renderer.render(eP, cP)
     pase.material = mFin; renderer.setRenderTarget(null); renderer.render(eP, cP)
   }
+  const nada = new T.PerspectiveCamera(1, 1, 0.01, 0.02), rtN = new T.WebGLRenderTarget(1, 1); nada.position.set(0, 5000, 0); nada.lookAt(0, 6000, 1); nada.updateMatrixWorld()
+  function sombras() {
+    if (!activo) return
+    renderer.shadowMap.needsUpdate = true; escena.matrixWorldAutoUpdate = false; renderer.setRenderTarget(rtN); renderer.render(escena, nada); renderer.setRenderTarget(null); escena.matrixWorldAutoUpdate = true
+  }
   function paso(t) {
     const dt = Math.min(0.05, (t - previo) / 1000 || 0.016); previo = t
     if (entrada < 1) entrada = Math.min(1, entrada + dt / 2.6)
@@ -413,14 +418,16 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     })
     cuartos.forEach((c, i) => { const ver = s < 1.02 || Math.abs(s - 1 - i) < 1.6; c.gr.visible = ver; for (const p of c.plantas) p.o.visible = ver })
     cuadros++; renderer.shadowMap.needsUpdate = movil ? ((sucio || Math.abs(sMeta - s) > 0.004) && cuadros % 3 === 0) || cuadros % 6 === 0 : sucio || Math.abs(sMeta - s) > 0.004 || cuadros % 4 === 0; if (!movil || cuadros % 3 === 0) sucio = false
-    dibujar(t)
+    const aparte = movil && !fijo && renderer.shadowMap.needsUpdate && cuadros > 1; if (aparte) renderer.shadowMap.needsUpdate = false
+    dibujar(t); if (aparte) setTimeout(sombras)
     if (!quieto && !fijo && entrada >= 1 && quietud < 14) { lento += (dt - lento) * 0.06; if (++muestras > 24 && lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62) { escala = Math.max(0.6, escala * 0.85); muestras = 0; medir() } }
   }
   // En movimiento manda la fluidez; en reposo, la nitidez (la mitad de cuadros, más resolución).
-  let par = 0, movido = 0, valla = null; const gl = renderer.getContext()
+  let par = 0, movido = 0, valla = null, cedidos = 0; const gl = renderer.getContext()
   const ciclo = t => {
     if (!activo) return
     id = requestAnimationFrame(ciclo)
+    if (cedidos > 0) { cedidos--; return }
     if (valla) { if (gl.getSyncParameter(valla, gl.SYNC_STATUS) !== gl.SIGNALED && t - previo < 400) return; gl.deleteSync(valla); valla = null }
     const mueve = Math.abs(sMeta - s) > 0.002 || Math.abs(fichaMeta - ficha) > 0.004 || entrada < 1 || cuartos.some(c => c.giro.arrastra || Math.abs(c.giro.v) > 0.02 || c.reloj < 2.6 || c.items.some(it => it.t !== it.meta || it.sobre !== (c.hover === it ? 1 : 0)))
     quietud = mueve ? 0 : quietud + 1; if (mueve) movido = t; const calma = t - movido > 700
@@ -487,7 +494,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   })()
 
   return {
-    listo, ir: v => { sMeta = v },
+    listo, ir: v => { sMeta = v }, cede: () => { if (movil) cedidos = 1 },
     // Tema: de noche los muros toman su color contrario, el sol se vuelve luna y una lámpara alumbra los productos.
     tema(o) { if (o === noche) return; noche = o; ponLuz(); cuartos.forEach(c => { c.meta.copy(muroDe(c.principal.p, c)); pintar(c, true); c.pintaRotulo() }); sucio = true; if (activo && pronto) { colocar(0); renderer.shadowMap.needsUpdate = true; dibujar(performance.now()) } }, saltar: v => { s = sMeta = v; entrada = 1 }, puntero: (x, y) => { puntero.x = x; puntero.y = y }, ficha: v => { fichaMeta = v ? 1 : 0 },
     producto(i, p) {

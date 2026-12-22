@@ -95,7 +95,7 @@ function molde(tipo, mat) {
 export function frasco(tipo, mat) {
   const { partes, datos } = molde(tipo, mat), g = new T.Group(), et = datos.etiqueta.clone()
   for (const p of partes) {
-    const o = new T.Mesh(p.geo, p.m === datos.etiqueta ? et : p.m); g.add(o)
+    const o = new T.Mesh(p.geo, p.m === datos.etiqueta ? et : p.m); o.matrixAutoUpdate = false; g.add(o)
     // Una malla da la sombra de todas las de su misma cara.
     if (p.sombra) { o.castShadow = true; o.onBeforeShadow = () => p.geo.setDrawRange(p.desde, p.sombra); o.onAfterShadow = () => p.geo.setDrawRange(p.desde, p.cuantos) }
   }

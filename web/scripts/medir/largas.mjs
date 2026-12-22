@@ -1,7 +1,7 @@
 // Qué hay dentro de cada tarea larga al desplazar y tocar la portada en celular (traza de Edge + perfil de CPU).
-// Uso: node scripts/medir/largas.mjs URL [CPU=4] [cuántas=6]
+// Uso: node scripts/medir/largas.mjs URL [CPU=4] [cuántas=6] [simple: sin perfil de V8, estorba menos]
 import { abrir } from './navegador.mjs'
-const [url, cpu = '4', cuantas = '6'] = process.argv.slice(2)
+const [url, cpu = '4', cuantas = '6', simple] = process.argv.slice(2)
 const { ctx, p, b, cerrar } = await abrir('movil')
 const cdp = await ctx.newCDPSession(p)
 await cdp.send('Emulation.setCPUThrottlingRate', { rate: +cpu })
@@ -12,7 +12,7 @@ await p.waitForFunction(() => document.documentElement.classList.contains('con3d
 await p.waitForTimeout(4000)
 const ev = []
 cdp.on('Tracing.dataCollected', (d) => ev.push(...d.value))
-await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'toplevel', 'disabled-by-default-v8.cpu_profiler'] } })
+await cdp.send('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'toplevel', ...(simple ? [] : ['disabled-by-default-v8.cpu_profiler'])] } })
 for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(400) }
 await p.touchscreen.tap(206, 40)
 await p.waitForTimeout(1500)

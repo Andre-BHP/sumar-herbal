@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { vars } from '@/patio/vestir'
 import '@/patio/patio.css'
 import './(frontend)/globales.css'
+import { NoEncontrado } from '@/tienda/componentes/NoEncontrado'
 import { pub } from '@/tienda/ruta'
 
 export const metadata: Metadata = {
@@ -10,23 +10,25 @@ export const metadata: Metadata = {
   robots: { index: false },
 }
 
+// Mismo tema que la tienda, antes de pintar.
+const TEMA = `try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}`
+
 /** 404 para direcciones que no existen en ninguna sección (la app tiene dos layouts raíz: tienda y panel). */
 export default function NoEncontradoGlobal() {
   return (
-    <html lang="es-MX">
+    <html lang="es-MX" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: TEMA }} />
+      </head>
       <body>
-        <main id="contenido" className="contenedor no-encontrado">
-          <span className="arco flor-404" style={vars('lila')}>
-            <img src={pub('/img/patio/aromazen-lavanda-cbd.webp')} alt="" loading="lazy" />
-          </span>
-          <p className="antetitulo">Error 404</p>
-          <h1>
-            Esta página aún no <em>brota</em>
-          </h1>
-          <p>La dirección no existe o cambió de lugar.</p>
-          <Link href="/catalogo" className="boton boton-primario">
-            Ir al catálogo
+        <header className="barra">
+          <Link className="marca" href="/" prefetch={false} aria-label="Sumar Herbal, ir al inicio">
+            <img src={pub('/img/patio/logo-96.webp')} alt="" width={40} height={40} />
+            <span>Sumar Herbal</span>
           </Link>
+        </header>
+        <main id="contenido">
+          <NoEncontrado />
         </main>
       </body>
     </html>

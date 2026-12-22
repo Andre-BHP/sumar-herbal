@@ -81,7 +81,7 @@ export default async function PaginaProducto({ params }: Props) {
     ['Cómo se usa', p.modoUso, 'gota'],
     ['Contenido', p.presentacion, 'frasco'],
     ['Qué lleva', p.ingredientes, 'hoja'],
-    ['Para qué', p.objetivo, 'ojo'],
+    ['Para qué', p.objetivo, 'corazon'],
     ['Envío', 'Se calcula al pagar, según tu estado', 'envio'],
   ].filter(([, dato]) => dato)
 

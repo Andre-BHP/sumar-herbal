@@ -362,6 +362,15 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                     <>
                       <p className={s.ayuda}>Mándanos tu folio por WhatsApp y te decimos cómo pagar.</p>
                       <a className="boton boton-secundario" href={whatsapp(`Hola, quiero pagar mi pedido ${pedido.folio}.`)} target="_blank" rel="noopener">Pagar por WhatsApp</a>
+                      {process.env.NEXT_PUBLIC_DEMO === '1' && (
+                        <div className={s.metodo}>
+                          <h3>Ver cómo termina la compra</h3>
+                          <p className={s.ayuda}>Marca el pedido como pagado sin cobrar nada. Es solo para probar la tienda.</p>
+                          <button type="button" className="boton boton-secundario" data-prueba="pagar-simulado" onClick={() => pagarSimulado(pedido)} disabled={pagando}>
+                            Pago de prueba, sin cobro
+                          </button>
+                        </div>
+                      )}
                     </>
                   )}
                 </>

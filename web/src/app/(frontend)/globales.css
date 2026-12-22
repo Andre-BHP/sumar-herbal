@@ -183,6 +183,8 @@ a {
   border-radius: 1.1rem;
   background: var(--tarjeta);
   color: var(--tinta);
+  font-family: inherit;
+  font-size: 1.0625rem;
   font-weight: 500;
   box-shadow: 0 0.4rem 1rem -0.7rem var(--sombra);
   transition: border-color var(--d-rapida);
@@ -300,14 +302,36 @@ main#contenido .leyenda {
 
 .no-encontrado {
   display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--s-8);
+  align-items: center;
+}
+.no-encontrado > div {
+  display: grid;
   gap: var(--s-4);
   justify-items: start;
-  padding-block: var(--s-16);
+}
+.no-encontrado .salidas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  margin-top: var(--s-3);
 }
 .flor-404 {
-  width: 7rem;
-  height: 9rem;
-  border-radius: 1.4rem;
+  justify-self: end;
+  width: min(100%, 24rem);
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-lg);
+}
+@media (max-width: 760px) {
+  .no-encontrado {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flor-404 {
+    justify-self: start;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
 }
 
 ::view-transition-old(root),
@@ -338,6 +362,20 @@ main#contenido .leyenda {
   gap: 0.8rem 1.4rem;
   align-items: end;
   margin: 0 0 1.2rem;
+}
+.catalogo .mas-filtros {
+  display: none;
+}
+@media (max-width: 760px) {
+  /* En celular los productos van primero: los demás filtros se abren con un botón. */
+  .catalogo .mas-filtros {
+    display: inline-flex;
+    margin-bottom: 1rem;
+    padding-right: 1rem;
+  }
+  .catalogo .ajustes:not([data-abiertos]) {
+    display: none;
+  }
 }
 .catalogo .ajustes .campo {
   min-width: min(100%, 14rem);

@@ -5,10 +5,14 @@ import type { ProductoVista } from '@/servicios/catalogo'
 import { coincide } from '../busqueda'
 import { LINEAS, pesos } from '../datos'
 import { TarjetaProducto } from './TarjetaProducto'
-import { lineaPatio, vars } from '@/patio/vestir'
+import { LINEAS_PATIO, lineaPatio, vars } from '@/patio/vestir'
 import { DEMO } from '../ruta'
 
 type Orden = 'destacados' | 'precio-asc' | 'precio-desc' | 'nombre'
+
+// Las líneas van en el orden de los patios, igual que en la portada y en la barra.
+const lugarPatio = (n: string) => LINEAS_PATIO.findIndex((l) => l.id === lineaPatio(n)?.id)
+const POR_PATIO = [...LINEAS].sort((a, b) => lugarPatio(a.nombre) - lugarPatio(b.nombre))
 
 export function Catalogo({ productos }: { productos: ProductoVista[] }) {
   const params = useSearchParams()
@@ -20,6 +24,7 @@ export function Catalogo({ productos }: { productos: ProductoVista[] }) {
   const [objetivo, setObjetivo] = useState<string | null>(null)
   const [precioMax, setPrecioMax] = useState<number | null>(null)
   const [orden, setOrden] = useState<Orden>('destacados')
+  const [ajustes, setAjustes] = useState(false)
 
   // Búsqueda tolerante en el servidor (pg_trgm) para errores de dedo; la local responde al instante.
   useEffect(() => {
@@ -112,7 +117,7 @@ export function Catalogo({ productos }: { productos: ProductoVista[] }) {
         >
           Todos <b>{productos.length}</b>
         </button>
-        {LINEAS.map((l) => (
+        {POR_PATIO.map((l) => (
           <button
             key={l.nombre}
             type="button"
@@ -126,7 +131,16 @@ export function Catalogo({ productos }: { productos: ProductoVista[] }) {
         ))}
       </div>
 
-      <div className="ajustes">
+      <button
+        type="button"
+        className="ficha-pieza mas-filtros"
+        aria-expanded={ajustes}
+        aria-controls="ajustes"
+        onClick={() => setAjustes(!ajustes)}
+      >
+        {ajustes ? 'Ocultar filtros' : 'Objetivo, precio y orden'}
+      </button>
+      <div className="ajustes" id="ajustes" data-abiertos={ajustes || undefined}>
         {objetivos.length > 0 && (
           <label className="campo">
             <span>Objetivo de bienestar</span>

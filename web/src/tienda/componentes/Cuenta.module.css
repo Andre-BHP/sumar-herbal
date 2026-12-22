@@ -30,6 +30,7 @@
 }
 
 .pestanas {
+  margin-bottom: var(--s-5);
   display: inline-flex;
   border: 1px solid var(--linea-fuerte);
   border-radius: var(--r-pill);

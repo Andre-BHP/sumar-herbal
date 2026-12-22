@@ -118,6 +118,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       const estado = [c, fuera, enTienda, s > 0.16, !patio].join()
       if (estado === puesto) return
       puesto = estado
+      patio?.cede()
       pasos.forEach((p, i) => p.classList.toggle('activo', i === c && !fuera))
       ruta.forEach((a) => {
         const i = indice(a.dataset.patio ?? '') + 1
@@ -205,6 +206,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     )
     limpiar.push(() => (raiz.style.cursor = ''))
     en('click', (e) => {
+      patio?.cede()
       const b = blanco(e)
       if (!b) return
       globo.hidden = true

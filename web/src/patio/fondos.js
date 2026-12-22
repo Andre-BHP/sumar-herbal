@@ -48,7 +48,7 @@ export function topografia(lienzo, seccion) {
 
 // Semitono: los frascos de la cabecera de cada línea se ven como impresión de puntos; bajo el cursor aparece la foto en color.
 export function semitono(caja) {
-  const imgs = [...caja.querySelectorAll('img')], lienzo = document.createElement('canvas'), c = lienzo.getContext('2d'), CELDA = 7
+  const imgs = [...caja.querySelectorAll('img')], lienzo = document.createElement('canvas'), c = lienzo.getContext('2d'), CELDA = 4
   lienzo.setAttribute('aria-hidden', 'true'); lienzo.className = 'semitono'
   const cab = caja.closest('.cab-linea'), fotos = document.createElement('canvas'), puntos = document.createElement('canvas')
   let W = 0, A = 0, r = 1, foco = { x: 0, y: 0, k: 0, meta: 0 }, id = 0
@@ -66,7 +66,7 @@ export function semitono(caja) {
     p.setTransform(r, 0, 0, r, 0, 0); p.clearRect(0, 0, W, A); p.fillStyle = col
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
       const i = (y * cw + x) * 4, a = d[i + 3] / 255; if (a < 0.08) continue
-      const L = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255, v = (clara ? L : 1 - L) * 0.85 + 0.15, rad = CELDA * 0.56 * Math.sqrt(v * a)
+      const L = (0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]) / 255, v = Math.min(1, Math.max(0, ((clara ? L : 1 - L) - 0.12) / 0.8)) ** 1.7 * 0.94 + 0.06, rad = CELDA * 0.56 * Math.sqrt(v * a)
       p.beginPath(); p.arc(x * CELDA + CELDA / 2 + (y % 2) * CELDA / 2, y * CELDA + CELDA / 2, rad, 0, 6.283); p.fill()
     }
     caja.classList.add('con-semitono'); pintar()
