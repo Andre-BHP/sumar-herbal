@@ -399,7 +399,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
               {cotizacion.descuentoCentavos > 0 && (
                 <div><dt>Descuento{cupon ? ` (${cupon.toUpperCase()})` : ''}</dt><dd className="precio">−{pesos(cotizacion.descuentoCentavos)}</dd></div>
               )}
-              <div><dt>Envío a {envio.estado}</dt><dd className="precio">{cotizacion.envioCentavos ? pesos(cotizacion.envioCentavos) : 'Gratis'}</dd></div>
+              <div><dt>{cotizacion.zona ? `Envío (${cotizacion.zona})` : `Envío a ${envio.estado}`}</dt><dd className="precio">{cotizacion.envioCentavos ? pesos(cotizacion.envioCentavos) : 'Gratis'}</dd></div>
               <div className={s.total}><dt>Total</dt><dd className="precio">{pesos(cotizacion.totalCentavos)}</dd></div>
             </dl>
           ) : (
