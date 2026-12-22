@@ -293,7 +293,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     const usado = Math.min(1300, asc + baja + (ren.length - 1) * paso + 60), tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 16; tx.repeat.set(1, usado / 1300); tx.offset.set(0, 1 - usado / 1300)
     const an = 5.6, al = an * usado / 2048, rot = new T.Mesh(new T.PlaneGeometry(an, al), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.9, bumpMap: relieve, bumpScale: 0.9, polygonOffset: true, polygonOffsetFactor: -2, envMapIntensity: 0.6 }))
     rot.receiveShadow = true; c.rotulo = rot; c.pintaRotulo()
-    c.acomoda = v => { const e = (v ? 0.5 : 0.9) * (c.l.rotulo ? 0.86 : 1), d = (v ? 0.9 : 0.55) + an * e / 2, n = MED, h = v ? Math.min(H[i] - al * e / 2 - 0.3, 4.8) : Math.min(H[i] - al * e / 2 - 0.3, 5.45 - al * e / 2); rot.scale.setScalar(e); rot.position.set(-Math.sin(n) * d + Math.cos(n) * (GRUESO / 2 + 0.006), h, Math.cos(n) * d + Math.sin(n) * (GRUESO / 2 + 0.006)) }
+    c.acomoda = v => { const e = (v ? 0.5 : 0.9) * (c.l.rotulo ? 0.86 : 1), d = (v ? 0.9 : 0.55) + an * e / 2, n = MED, h = v ? Math.min(H[i] - al * e / 2 - 0.3, 4.42) : Math.min(H[i] - al * e / 2 - 0.3, 5.45 - al * e / 2); rot.scale.setScalar(e); rot.position.set(-Math.sin(n) * d + Math.cos(n) * (GRUESO / 2 + 0.006), h, Math.cos(n) * d + Math.sin(n) * (GRUESO / 2 + 0.006)) }
     rot.rotation.y = P / 2 - MED; c.g.add(rot)
   }
 

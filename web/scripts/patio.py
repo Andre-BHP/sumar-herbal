@@ -394,6 +394,8 @@ cambia("noche ? 0x2c2236 : 0xffd9c0); cielo.intensity", "noche ? 0x2c2236 : 0xf4
 cambia("{ az: 0.1, r: 33, y: 31,", "{ az: 0.1, r: 36.6, y: 34.4,")
 # Celular: el panel ya no tapa la base del frasco.
 cambia("y: 3.6, mr: 4.4, my: 0.55,", "y: 3.6, mr: 4.4, my: 0.2,")
+# ... y el nombre del patio baja lo mismo, para no meterse bajo la barra.
+cambia("- 0.3, 4.8)", "- 0.3, 4.42)")
 
 # 3. Frascos: cada uno eran 6 a 9 mallas, dibujadas también una por una en las sombras. Se une lo que comparte material,
 #    las medidas se reutilizan entre frascos del mismo envase y la sombra sale en una sola llamada.
