@@ -726,6 +726,30 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       )
     else if (location.hash === '#todos') requestAnimationFrame(() => todos.scrollIntoView())
 
+    // La tarjeta de video prepara sus programas (vidrio, grano, sombras) la primera vez que pinta un panel: 150 a 300 ms
+    // en los que el primer desplazamiento se detenía. Se pinta antes una copia casi transparente, mientras carga el 3D.
+    const calienta = () => {
+      const copia = document.createElement('div')
+      copia.className = 'paso activo'
+      copia.inert = true
+      copia.setAttribute('aria-hidden', 'true')
+      copia.style.cssText = 'position:fixed;inset:0;height:100%;margin:0;opacity:.01;pointer-events:none;z-index:1;content-visibility:visible'
+      const panel = $('.rotulo', caja).cloneNode(true) as HTMLElement
+      const pieza = molde?.content.querySelector('.pieza')?.cloneNode(true) as HTMLElement | undefined
+      copia.append(panel)
+      if (pieza) {
+        pieza.style.cssText = 'position:absolute;left:0;top:0;width:12rem;content-visibility:visible'
+        copia.append(pieza)
+      }
+      for (const e of copia.querySelectorAll('[id],[data-slug],[aria-labelledby]'))
+        for (const n of ['id', 'data-slug', 'aria-labelledby']) e.removeAttribute(n)
+      viste(copia, por(actual[lineas[0].id]))
+      caja.append(copia)
+      const quita = () => copia.remove()
+      const reloj = setTimeout(quita, 1200)
+      limpiar.push(() => (clearTimeout(reloj), quita()))
+    }
+
     // 3D: si el equipo no puede, se quedan las imágenes del mismo patio.
     // Se arma con la primera señal de la persona (mover, tocar, desplazar o una tecla): mientras, se ve la
     // imagen fija del mismo patio. Así la página pinta y responde rápido y three.js se baja aparte.
@@ -744,6 +768,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       await primeraSenal()
       if (!vivo) return
       const { abrirPatio } = await import('./puente')
+      if (vivo) calienta()
       const logo = new Image()
       logo.src = pub('/img/patio/logo.webp')
       await Promise.all([
