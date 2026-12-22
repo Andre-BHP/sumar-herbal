@@ -26,6 +26,54 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
+La portada ya no se congela con el primer toque, 2026-12-22 (commit `af00bc3`). GitHub Pages no era la causa: responde en 30 a 130 ms. Al pasar React y el 3D a la primera señal (`9a2ca55`), todo el armado del patio caía sobre el primer toque; Lighthouse daba 99 porque nunca toca la página.
+
+Medido en la publicada, del primer toque al 3D:
+
+| Caso | Antes (`3623149`) | Después (`af00bc3`) |
+|---|---|---|
+| Celular: página trabada en total | 2.9 a 4.3 s | 0.3 a 0.6 s |
+| Celular: pausa más larga | 1.5 a 2.6 s | 0.07 a 0.14 s |
+| Escritorio: página trabada en total | 1.2 a 1.8 s | 0.1 a 0.2 s |
+| Celular lento (4G, CPU 4x): el 3D aparece a los | 31 s | 13 s |
+| Celular lento: pausa más larga | 17.8 s | 0.8 s |
+| Celular: el 3D aparece a los | 5.6 a 7.0 s | 5.7 a 7.2 s |
+| Escritorio: el 3D aparece a los | 1.5 a 2.2 s | 4.9 a 5.6 s |
+
+En escritorio el 3D tarda más en aparecer: se arma por partes para no trabar. Mientras tanto se ve la foto fija del mismo patio y todo responde.
+
+Lighthouse de celular en la publicada. El «antes» de las páginas de adentro es una sola corrida, así que parte de la diferencia puede ser ruido; el «después» es la mediana de 3 (Rastrear, de 2):
+
+| Página | Antes | Después |
+|---|---|---|
+| Portada | 99 | 99, LCP 2.1 s, TBT 0 ms |
+| Catálogo | 69 | 91, LCP 2.8 s, TBT 241 ms |
+| Producto | 77 | 90, LCP 3.0 s, TBT 258 ms |
+| Checkout | 62 | 93, LCP 2.8 s, TBT 197 ms |
+| Nosotros | 83 | 100, LCP 1.7 s, TBT 53 ms |
+| Cuenta | 73 | 95, LCP 2.8 s, TBT 78 ms |
+| Rastrear | 78 | 99, LCP 2.3 s, TBT 66 ms |
+
+El catálogo dio 65 (TBT 1.2 s) en otra tanda, con la máquina más ocupada. Escritorio: portada y catálogo en 100.
+
+- `crearPatio` es asíncrona: los programas de reflejos y sombras se compilan en paralelo, sin esperar en la página; texturas, plantas y etiquetas se hacen en pedazos. Comparada con la anterior en claro, oscuro y celular: se ve igual, con las mismas llamadas de dibujo.
+- La mancha del cambio de tema se dibuja en un worker (trababa unos 300 ms en todas las páginas).
+- Stripe (283 KB) se baja al llegar al paso 2 del checkout. Las fotos de la bolsa y del 404 se piden al verse.
+- En la demostración, `canonical` apuntaba a `localhost`; ya lleva la dirección de Pages.
+- Pruebas: 69 unitarias y de integración. De recorrido, 39 de 40 en la primera pasada; falló la del panel con dos tandas a la vez, y sola pasó 4 de 4. En la publicada: 0 errores, 0 404, axe sin violaciones, sin scroll horizontal, ninguna llave.
+- Guiones para medir en `web/scripts/medir/`.
+
+Sin cumplir o sin confirmar:
+- LCP simulado de 2.8 a 3.0 s en catálogo, producto, checkout y cuenta (meta 2.5).
+- TBT de 241 ms en catálogo y 258 en producto (meta 200).
+- Cuadros por segundo: había otras sesiones usando la tarjeta de video. Alternadas con la versión anterior y con el orden invertido salen parejas, pero falta la cifra absoluta con la máquina libre.
+- Un salto de diseño de 0.12 en Rastrear salió en una medición y no se repitió en las demás.
+- ESLint no corre: su configuración truena al cargar.
+
+Capturas en `capturas/publicada/entrada/`.
+
+## Subida anterior: portada sin React y 3D sin tirones (2026-12-20)
+
 Portada de Pages sin React hasta la primera señal y 3D sin tirones al desplazar, 2026-12-20 (commits `9a2ca55`, `9e9e6c2` y `3623149`). Mediciones en la publicada, mediana de 3:
 
 | Medida | Antes (`287d483`) | Después (`3623149`) | Meta |
