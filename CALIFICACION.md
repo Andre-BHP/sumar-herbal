@@ -2,15 +2,15 @@
 
 Versión calificada: `a463758`, 2026-12-22. Comparada con la publicada `af00bc3`.
 
-- **Nota A (medida, la pongo yo con evidencia): 80 de 100.** Meta: 95.
+- **Nota A (medida, la pongo yo con evidencia): 79 de 100.** Meta: 95.
 - **Nota B (gusto, la pone un calificador ajeno que solo ve capturas): 79 de 100.** Meta: 90. No se alcanzó en las tres rondas permitidas.
 
 ## Nota A
 
 | Rubro | Puntos | Evidencia |
 |---|---|---|
-| Carga (20) | 16 | Lighthouse de celular: portada 98 a 99, catálogo 96, accesibilidad, prácticas y SEO en 100. TBT menor a 200 ms y CLS casi 0. La ficha no cumple: 92 a 96 y LCP de 2.8 s (meta 2.5) |
-| Fluidez (20) | 6 | Mejora en todo, pero no llega a las metas: 15 a 17 cuadros al desplazar en celular con CPU 4x (meta 30), 50 en computadora (meta 55), INP de 192 a 280 ms (meta 200) y tareas de más de 50 ms |
+| Carga (20) | 15 | En vivo, Lighthouse de celular: portada 99, catálogo 94 (meta 95), ficha 97. Accesibilidad, prácticas y SEO en 100, TBT menor a 200 ms y CLS casi 0. El LCP no cumple en catálogo (3.0 s) ni en ficha (2.6 s); la meta es 2.5 |
+| Fluidez (20) | 6 | Mejor que antes, pero no llega a las metas. En vivo: 13 a 16 cuadros al desplazar en celular con CPU 4x (meta 30), 49 en computadora (meta 55), INP de 256 a 336 ms (meta 200) y más de 50 tareas de más de 50 ms |
 | Funciona todo (20) | 18 | 40 de 40 pruebas de recorrido; 26 pasos como cliente por combinación, sin errores de consola ni 404. Menos 2: PayPal, Stripe y los correos solo se probaron simulados, faltan las llaves |
 | Accesible (15) | 15 | axe sin violaciones, teclado completo, foco visible, movimiento reducido y zoom de 200 % |
 | Se adapta (15) | 15 | 360, 390, 768, 1024, 1440 y 1920 sin desplazamiento horizontal ni cortes |
@@ -35,6 +35,26 @@ Mismo turno, misma computadora, una detrás de otra. La máquina estaba comparti
 - La ficha salta mucho entre corridas. En una tanda anterior de 5 la nueva salió peor (3.3 contra 2.5 s); con 15 quedan iguales. No es una mejora.
 - El TBT del catálogo salió más alto en esa tanda; en otra fue 137 contra 148 ms. Sigue bajo la meta de 200.
 - **Tirón sin resolver:** al saltar a Aromaterapia en un celular lento la página se detiene cerca de un segundo, en las dos versiones. Quitar texturas y sombras no lo bajó; falta encontrar la causa.
+
+### Ya publicada, medida en vivo (2026-12-22)
+
+Recorrido completo en https://andre-bhp.github.io/sumar-herbal/ a 360 y 1440 px, claro y oscuro: 104 pasos, 0 con defecto.
+
+| Página | Lighthouse | LCP | TBT |
+|---|---|---|---|
+| Portada, celular (5 corridas) | 99 | 1.9 s | 0 ms |
+| Catálogo, celular (5 corridas) | 94 | 3.0 s, de 1.7 a 3.6 | 91 ms |
+| Ficha, celular (5 corridas) | 97 | 2.6 s, de 1.6 a 2.9 | 56 ms |
+| Portada, computadora (3 corridas) | 100 | 0.5 s | 0 ms |
+
+| Fluidez en vivo | Resultado |
+|---|---|
+| Celular CPU 4x (3 pares de corridas) | 13 a 16 cuadros al desplazar, 22 a 28 en reposo |
+| Computadora (2 corridas) | 49 al desplazar, 60 en reposo |
+| Tareas largas, tocando el tercer patio | 52 a 62; mayor de 140 a 212 ms; INP de 272 a 336 ms |
+| Tareas largas, tocando Aromaterapia | 58 y 69; mayor 701 y 1003 ms; INP 256 y 312 ms |
+
+Una primera corrida dio 47 cuadros y una sola tarea larga. No se repitió en las tres siguientes, así que no cuenta. Todo esto es un celular simulado en esta computadora: falta probar en un teléfono real.
 
 ## Nota B
 

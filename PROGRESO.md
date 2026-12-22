@@ -4,9 +4,9 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Estado (2026-12-22)
 
-- Publicado en Pages: `a463758`. Nota A 80 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
+- Publicado en Pages: `a463758`. Nota A 79 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
 - Hecho: 3D más ligero, con rótulos nítidos y productos sin teñir; catálogo pintado desde el HTML; 404, ficha, pago de prueba, pie y tema oscuro corregidos.
-- Falta de mi parte: el tirón de un segundo al saltar a Aromaterapia en celular lento; 30 cuadros en celular y 55 en computadora; LCP de la ficha bajo 2.5 s.
+- Falta de mi parte: el tirón de un segundo al saltar a Aromaterapia en celular lento; 30 cuadros en celular y 55 en computadora; LCP del catálogo y de la ficha bajo 2.5 s; probar en un teléfono real.
 - Espera a André: Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
 ## Fases
