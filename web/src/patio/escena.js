@@ -289,7 +289,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 1300; const x = cv.getContext('2d'), FU = t => { x.font = `900 ${t}px "Sansita Swashed"` }, ren = c.l.rotulo || [c.l.nombre]
     FU(100); const tam = Math.min(760, 100 * 1900 / Math.max(...ren.map(t => x.measureText(t).width))); FU(tam)
     const asc = x.measureText(ren[0]).actualBoundingBoxAscent, baja = x.measureText(ren.at(-1)).actualBoundingBoxDescent, paso = tam * 0.84
-    x.fillStyle = '#fff'; ren.forEach((t, k) => x.fillText(t, 60, 30 + asc + k * paso)); c.pintaRotulo = () => c.rotulo.material.color.set(noche ? oscuro.pinturas[c.l.id] : (c.l.pintura || '#fff'))
+    x.fillStyle = '#fff'; ren.forEach((t, k) => x.fillText(t, 60, 30 + asc + k * paso)); c.pintaRotulo = () => c.rotulo.material.color.set(noche ? (c.l.pintura ? oscuro.pinturas[c.l.id] : '#e9dfd2') : (c.l.pintura || '#fff'))
     const usado = Math.min(1300, asc + baja + (ren.length - 1) * paso + 60), tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; tx.anisotropy = 16; tx.repeat.set(1, usado / 1300); tx.offset.set(0, 1 - usado / 1300)
     const an = 5.6, al = an * usado / 2048, rot = new T.Mesh(new T.PlaneGeometry(an, al), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.9, bumpMap: relieve, bumpScale: 0.9, polygonOffset: true, polygonOffsetFactor: -2, envMapIntensity: 0.6 }))
     rot.receiveShadow = true; c.rotulo = rot; c.pintaRotulo()

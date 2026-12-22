@@ -29,7 +29,7 @@ const ANTES = `try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!
 
 export default function Raiz({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-MX" suppressHydrationWarning>
+    <html lang="es-MX" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ANTES }} />
         {/* Las dos letras del titular (lo más grande de la primera vista); Archivo entra con swap. */}

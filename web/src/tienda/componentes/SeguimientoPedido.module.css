@@ -23,7 +23,7 @@
   margin: var(--s-4) 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: var(--s-2);
   font-size: var(--t-xs);
 }
@@ -112,4 +112,22 @@
   color: var(--muted);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
+}
+
+/* En celular los pasos van en lista: nombre a la izquierda, fecha a la derecha. */
+@media (max-width: 640px) {
+  .linea {
+    grid-template-columns: 1fr;
+    font-size: var(--t-sm);
+  }
+  .linea li {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--s-2) 0 var(--s-2) var(--s-4);
+    border-top: 0;
+    border-left: 3px solid var(--linea);
+  }
+  .linea li.hecho {
+    border-left-color: var(--lav);
+  }
 }

@@ -368,6 +368,8 @@ cambia("h = v ? 3.75 :", "h = v ? Math.min(H[i] - al * e / 2 - 0.3, 4.8) :")
 # En escritorio el nombre salía cortado por la orilla izquierda («Aromaterapia») y el frasco tapaba «personal».
 cambia("(v ? 0.5 : 1.04) * (c.l.rotulo ? 0.86 : 1)", "(v ? 0.5 : 0.9) * (c.l.rotulo ? 0.86 : 1)")
 cambia("Math.min(H[i] - al * e / 2 - 0.35, 5.15 - al * e / 2)", "Math.min(H[i] - al * e / 2 - 0.3, 5.45 - al * e / 2)")
+# De noche el contrario del blanco es negro y el nombre no se leía en el muro oscuro: se pinta de cal clara.
+cambia("noche ? oscuro.pinturas[c.l.id]", "noche ? (c.l.pintura ? oscuro.pinturas[c.l.id] : '#e9dfd2')")
 # 3. Frascos: cada uno eran 6 a 9 mallas, dibujadas también una por una en las sombras. Se une lo que comparte material,
 #    las medidas se reutilizan entre frascos del mismo envase y la sombra sale en una sola llamada.
 for _x, _y in [("import * as T from 'three'\n", "import * as T from 'three'\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'\n"),
