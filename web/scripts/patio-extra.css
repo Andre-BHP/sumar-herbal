@@ -87,3 +87,5 @@ html.oscuro .frascos .semitono{display:none}html.oscuro .frascos.con-semitono im
 /* Celular angosto: los cinco puntos caben sin deslizar la barra. */
 @media (max-width:540px){.barra{padding-inline:.5rem;gap:.3rem}.ruta{padding:.25rem .3rem}.ruta a{padding:0 .3rem}.ruta a[aria-current]{padding:0 .4rem}.abre{padding-left:.5rem;gap:.3rem}.abre>.i{margin-left:-.2rem}}
 @media (max-width:370px){.barra{padding-inline:.4rem;gap:.22rem}.ruta{padding:.25rem .15rem}.abre{padding-left:.4rem}.abre>.i{margin-left:-.1rem}}
+/* Catálogo de la portada: cada pieza se pinta solo al acercarse; todas juntas detenían la página en celular lento. */
+#patio-raiz .pieza{content-visibility:auto;contain-intrinsic-size:auto 22rem}

@@ -1,5 +1,5 @@
 // Traza de Chrome al usar la portada en un celular de 390 px: qué etapa y qué función se llevan el tiempo.
-// Uso: node scripts/medir/traza.mjs URL salto|scroll [CPU=4] [archivo.json para abrir en DevTools]
+// Uso: node scripts/medir/traza.mjs URL salto|scroll|rueda [CPU=4] [archivo.json para abrir en DevTools]
 import { writeFileSync } from 'node:fs'
 import { abrir } from './navegador.mjs'
 
@@ -7,6 +7,8 @@ const [url, caso = 'salto', cpu = '4', archivo] = process.argv.slice(2)
 const { b, ctx, p, cerrar } = await abrir('celular')
 const cdp = await ctx.newCDPSession(p)
 const nav = await b.newBrowserCDPSession()
+// CSSX: reglas de más, para probar una sospecha sin compilar.
+if (process.env.CSSX) await p.addInitScript((css) => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s) }), process.env.CSSX)
 await p.goto(url, { waitUntil: 'load' })
 await p.waitForTimeout(1500)
 await p.touchscreen.tap(195, 600)
@@ -22,6 +24,8 @@ if (caso === 'salto') {
   const c = await p.locator('.ruta a').nth(4).boundingBox()
   await p.touchscreen.tap(c.x + c.width / 2, c.y + c.height / 2)
   await p.waitForTimeout(4000)
+} else if (caso === 'rueda') {
+  for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(400) }
 } else {
   await p.evaluate(() => new Promise((ok) => {
     const t0 = performance.now(), y0 = scrollY
@@ -39,6 +43,9 @@ const ini = ev.find((e) => e.name === 'INICIO' && e.cat.includes('user_timing'))
 const nombres = new Map(ev.filter((e) => e.name === 'thread_name').map((e) => [`${e.pid}:${e.tid}`, e.args.name]))
 const ms = (x) => (x / 1000).toFixed(0)
 console.log(`${caso} cpu ${cpu}, ${ms(t1 - t0)} ms`)
+
+const peor = (n) => { const d = ev.filter((e) => e.ph === 'X' && e.name === n && e.ts >= t0 && e.ts < t1).map((e) => e.dur).sort((a, z) => z - a); return `${d.slice(0, 4).map(ms).join(', ') || 0} (suma ${ms(d.reduce((a, z) => a + z, 0))})` }
+console.log(`Pintado de la página en la tarjeta, lo más largo: ${peor('RasterDecoderImpl::DoEndRasterCHROMIUM')} ms\nLa página espera al compositor: ${peor('LayerTreeHost::WaitForCommitCompletion')} ms`)
 
 // Tiempo propio de cada etapa, por hilo.
 const hilos = new Map()

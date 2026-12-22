@@ -559,6 +559,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         for (const x of piezas)
           pasos.push(() => {
             alista(x)
+            x.style.contentVisibility = 'visible'
             estante.append(x)
           })
       }
@@ -567,7 +568,11 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const terminaPiezas = () => {
       piezasListas = true
       molde!.remove()
-      todos.style.contentVisibility = todos.style.minHeight = ''
+      // Ya acomodada, cada pieza se pinta solo al acercarse (content-visibility en patio-extra.css); la sección
+      // entera se queda visible para no volver a revisarse de golpe.
+      todos.style.contentVisibility = 'visible'
+      todos.style.minHeight = ''
+      $$('.pieza').forEach((x) => (x.style.contentVisibility = ''))
       filtra()
     }
     function armarPiezas() {

@@ -23,18 +23,23 @@ for (let n = 0; n < +corridas; n++) {
   await p.touchscreen.tap(200, 700)
   await p.waitForFunction(() => document.documentElement.classList.contains('con3d'), null, { timeout: 90000 })
   await p.waitForTimeout(4000)
-  const t0 = await p.evaluate(() => performance.now())
+  // Por CDP y no con p.evaluate ni locator: Playwright inyecta su código en la página (140 ms o más con CPU 4x) y
+  // esa tarea larga se contaba como si fuera de la tienda.
+  const corre = async (expression) => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true })).result.value
+  const t0 = await corre('performance.now()')
   for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(400) }
-  const t1 = await p.evaluate(() => performance.now())
+  const t1 = await corre('performance.now()')
   // Por patio y no por coordenada: si la barra cambia de medidas, el toque cae en otro lado y la comparación no vale.
-  const punto = await p.locator('.ruta a').nth(+patio - 1).boundingBox()
-  await p.touchscreen.tap(punto.x + punto.width / 2, punto.y + punto.height / 2)
+  const [x, y] = await corre(`(() => { const r = document.querySelectorAll('.ruta a')[${+patio - 1}].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2] })()`)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await p.waitForTimeout(2500)
-  const m = await p.evaluate(() => __m)
+  const m = JSON.parse(await corre('JSON.stringify(__m)'))
   await cerrar()
   const largas = m.largas.filter((x) => x[0] > t0)
   const inp = Math.max(0, ...m.eventos.filter((e) => e[2] > t0).map((e) => e[1]))
-  console.log(`\n#${n + 1} cpu ${cpu}: ${largas.length} largas, mayor ${Math.round(Math.max(0, ...largas.map((x) => x[1])))} ms, INP ${inp} ms`)
+  const mayor = (es) => Math.round(Math.max(0, ...es.map((x) => x[1])))
+  console.log(`\n#${n + 1} cpu ${cpu}: ${largas.length} largas, mayor ${mayor(largas)} ms (al desplazar ${mayor(largas.filter((x) => x[0] < t1))}, al saltar ${mayor(largas.filter((x) => x[0] >= t1))}), INP ${inp} ms`)
   for (const c of m.cuadros.filter((c) => c.t > t0).sort((a, z) => z.d - a.d).slice(0, 4)) {
     console.log(`  ${c.t > t1 ? 'toque' : 'scroll'} +${Math.round(c.t - (c.t > t1 ? t1 : t0))} ms, cuadro de ${Math.round(c.d)} ms (estilo y pintura ${Math.round(c.estilo)})`)
     for (const s of c.s.sort((a, z) => z[0] - a[0]).slice(0, 3)) console.log(`     ${Math.round(s[0])} ms (forzado ${Math.round(s[1])}) ${s[2]} ${s[3]} ${corto(s[4])}`)
