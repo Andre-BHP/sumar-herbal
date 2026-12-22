@@ -455,6 +455,11 @@ cambia("    // ¿el punto cae sobre el producto?\n", """    resalta(slug) { for 
       return { i, rayo, items: c.items.filter(it => it !== c.principal && it.f.visible && it.t <= 0.05).map(it => { const [x, y, r] = zona(it); return [it.p.slug, de(x), de(y), Math.round(r)] }), toca: [de(q.x), de(q.y), de(0.85 * k / cam.aspect), de(1.7 * k)] }
     },
     // ¿el punto cae sobre el producto?\n""")
+# Dos cuadros en cola en la tarjeta de video en lugar de uno: esperar a que se vaciara dejaba huecos de un refresco.
+cambia("valla = null, cedidos = 0;", "cedidos = 0; const vallas = [];")
+cambia("if (valla) { if (gl.getSyncParameter(valla, gl.SYNC_STATUS) !== gl.SIGNALED && t - previo < 400) return; gl.deleteSync(valla); valla = null }",
+       "while (vallas.length && gl.getSyncParameter(vallas[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(vallas.shift())\n    if (vallas.length > 1) { if (t - previo < 400) return; vallas.splice(0).forEach(v => gl.deleteSync(v)) }")
+cambia("paso(t); valla = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush()", "paso(t); vallas.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush()")
 (DEST / 'frascos.js').write_text(_f, 'utf-8', newline='\n')
 (DEST / 'escena.js').write_text('// Copia de muestras/_fuente/patio/escena.js hecha por scripts/patio.py (con destruir()).\n' + e, 'utf-8', newline='\n')
 
