@@ -354,7 +354,7 @@ html.oscuro .boton:focus-visible{outline:3px solid var(--foco,var(--tinta));outl
 /* Franja del pie: los cinco muros pegados, sin rendija ni hueco. */
 .pie-pagina::before{background-size:auto,auto,22.2% 100%,18.3% 100%,26.3% 100%,16.3% 100%,18.2% 100%;background-position:0 0,0 0,0 0,26.8% 0,54.1% 0,78.7% 0,100% 0}
 /* Enlaces de compra en dos columnas: las tres tarjetas del pie quedan parejas. */
-@media (min-width:1360px){.datos>div:last-child ul{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:1.4rem;white-space:nowrap}}
+@media (min-width:1360px){.datos{grid-template-columns:1fr 1fr 1.3fr}.datos>div:last-child ul{display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:1.4rem;white-space:nowrap}}
 /* El círculo de la bolsa cabe entero en su pastilla. */
 @media (max-width:900px){.abre>.i{margin-left:-.35rem}}
 /* De noche el punteado casi no se leía: se ve el frasco tal cual. */
