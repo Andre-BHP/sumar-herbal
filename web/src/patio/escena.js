@@ -382,6 +382,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     if (ficha > 0.001) { const k = suave(ficha); r = mezcla(r, vertical ? 20.8 : 12.7, k); y = mezcla(y, 2.5, k); my = mezcla(my, vertical ? -0.1 : 1.95, k); mr = mezcla(mr, zB, k); dx = mezcla(dx, vertical ? 0 : 1.15, k) }
     if (entrada < 1) { const k = 1 - Math.pow(1 - entrada, 3); az -= (1 - k) * 0.9; r += (1 - k) * 12; y += (1 - k) * 10 }
     ojo.set(Math.sin(az) * r, y, Math.cos(az) * r); mira.set(Math.sin(az) * mr, my, Math.cos(az) * mr)
+    if (!vertical && cam.aspect < 1.5) fov = 360 / P * Math.atan(Math.tan(fov * P / 360) * 1.5 / cam.aspect)
     cam.position.copy(ojo); cam.fov = fov; cam.lookAt(mira)
     // encuadre: el motivo se corre a un lado para dejar sitio al texto
     const d = ojo.distanceTo(mira), an = 2 * d * Math.tan(fov * P / 360) * cam.aspect; cam.setViewOffset(W, A, dx / an * W, 0, W, A); cam.updateProjectionMatrix(); u.tanf.value = Math.tan(fov * P / 360)

@@ -45,3 +45,8 @@ html.oscuro .escena img.dia,html:not(.oscuro) .escena img.noche{display:none}
 .trazo{display:inline-block;white-space:pre;transition:color .18s,-webkit-text-stroke-color .18s}
 .trazo.vector{color:transparent;-webkit-text-stroke:1.5px currentColor;text-shadow:none;background:radial-gradient(circle,currentColor 0 2px,transparent 2.5px) 0 0/50% 50% no-repeat,radial-gradient(circle,currentColor 0 2px,transparent 2.5px) 100% 100%/50% 50% no-repeat;-webkit-background-clip:border-box;outline:1px dashed color-mix(in srgb,currentColor 45%,transparent);outline-offset:2px}
 .trazo.vector{-webkit-text-stroke-color:var(--tinta)}
+
+/* De noche el disco del icono era blanco a medias sobre botón oscuro: el dibujo casi no se veía. */
+html.oscuro .boton>.i{background:color-mix(in srgb,var(--bt) 20%,transparent)}
+/* Botón de solo icono: sin disco corrido hacia la orilla. */
+@media (max-width:1180px),(max-width:560px) and (max-aspect-ratio:13/10){.compra .suave>.i{margin:0;padding:0;width:1.35em;height:1.35em;background:none!important;box-shadow:none}}
