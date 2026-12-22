@@ -4,7 +4,7 @@ Tienda en línea de productos naturistas de Sumar Herbal (Zapopan, Jalisco): mic
 
 **Ver la tienda:** https://andre-bhp.github.io/sumar-herbal/
 
-La versión de GitHub Pages es la tienda real compilada como sitio estático: mismo diseño, mismo catálogo y mismos precios. Como Pages no tiene servidor, ahí los pedidos se cierran por WhatsApp y el panel de administración se muestra con capturas (`/panel/`). La tienda completa, con cuentas, pagos y panel, corre con el servidor de `web/`.
+La versión de GitHub Pages es la tienda real compilada como sitio estático: mismo diseño, mismo catálogo y mismos precios. Como Pages no tiene servidor, ahí los pedidos se cierran por WhatsApp (o con un pago de prueba que no cobra, para ver el final de la compra) y el panel de administración se muestra con capturas (`/panel/`). La tienda completa, con cuentas, pagos y panel, corre con el servidor de `web/`.
 
 Avance, mediciones y pendientes: [`PROGRESO.md`](PROGRESO.md). Despliegue: [`DESPLIEGUE.md`](DESPLIEGUE.md). Sistema de diseño: [`DESIGN.md`](DESIGN.md).
 
@@ -69,6 +69,8 @@ npm run build && npm start
 npm run test:e2e          # recorridos: comprar, pagar, rastrear y administrar (Playwright)
 ```
 
+Guiones de medición en `web/scripts/medir/` (con la demostración servida por `servir.mjs`): `recorrido.mjs` compra como cliente y revisa consola, enlaces, scroll horizontal y axe; `teclado.mjs` recorre con Tab y revisa el zoom de 200 %; `uso.mjs`, `fps.mjs` y `lighthouse.mjs` miden fluidez y carga.
+
 ## GitHub Pages
 
 Cada push a `main` que toca `web/` corre `.github/workflows/pages.yml`, que arma la versión estática con:
@@ -85,7 +87,10 @@ Las llaves de PayPal, Stripe, Resend y R2 viven solo en `web/.env` en local y en
 
 ## Herramientas y créditos
 
-- **Next.js**, **Payload CMS**, **PostgreSQL**, **three.js** (MIT, Copyright © 2010-2026 three.js authors).
+- **three.js** (MIT, Copyright © 2010-2026 three.js authors): la escena de los patios.
+- Con licencia MIT: Next.js, React, Payload CMS, ExcelJS, Resend, Stripe, Zod y node-postgres.
+- Con licencia Apache 2.0: sharp, React Aria Components y el botón de PayPal (`@paypal/react-paypal-js`).
+- **PostgreSQL** (licencia PostgreSQL).
 - **Tipografías** con licencia SIL Open Font License 1.1, autoalojadas: Young Serif, Archivo, Sansita Swashed.
 - **iroFactory**, por RemiH06 (MIT): https://github.com/RemiH06/iroFactory. La luz entre hojas del catálogo y del pie toma la idea de `iro-012`. El dibujo y el código son propios.
 - **React Bits**, por David Haz (MIT + Commons Clause): https://reactbits.dev. Las curvas de nivel del catálogo (*Topography*), el semitono de los frascos (*Halftone Reveal*) y las letras que se vuelven trazo (*Tech Text*) toman sus ideas y se escribieron desde cero. No se copia ni se redistribuye código de React Bits.

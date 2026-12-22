@@ -5,7 +5,7 @@ T=C:/dev/MIDIENDO
 until mkdir "$T" 2>/dev/null; do
   # Con más de 30 minutos quedó olvidada: se toma.
   [ -n "$(find "$T" -maxdepth 0 -mmin +30 2>/dev/null)" ] && break
-  sleep 7
+  sleep 1
 done
 echo "SUMAR $(date '+%F %H:%M')" > "$T/quien.txt"
 trap 'grep -q "^SUMAR" "$T/quien.txt" 2>/dev/null && rm "$T/quien.txt" && rmdir "$T"' EXIT INT TERM
