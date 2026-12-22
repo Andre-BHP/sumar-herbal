@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { retrato, vars } from '@/patio/vestir'
 import { INSTAGRAM, NEGOCIO, whatsapp } from '@/tienda/datos'
+import { PAGOS } from '@/tienda/ruta'
 import s from './nosotros.module.css'
 
 export const revalidate = 3600
@@ -47,7 +48,7 @@ export default async function Nosotros() {
         <div className={s.tarjetas}>
           <div>
             <h3>En línea</h3>
-            <p>Compra aquí con envío a todo México. Pagas con PayPal, tarjeta, Google Pay o Apple Pay.</p>
+            <p>Compra aquí con envío a todo México. {PAGOS}</p>
           </div>
           <div>
             <h3>Bazares y ferias</h3>

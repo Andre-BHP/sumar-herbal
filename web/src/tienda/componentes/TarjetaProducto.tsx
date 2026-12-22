@@ -110,6 +110,7 @@ export function TarjetaProducto({
               width={r.w}
               height={r.h}
               loading={prioridad ? 'eager' : 'lazy'}
+              fetchPriority={prioridad ? 'high' : undefined}
               decoding="async"
             />
           </>

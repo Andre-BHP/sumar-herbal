@@ -3,7 +3,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useMemo, useState } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
 import { coincide } from '../busqueda'
-import { LINEAS, pesos } from '../datos'
+import { LINEAS, pesos, whatsapp } from '../datos'
 import { TarjetaProducto } from './TarjetaProducto'
 import { LINEAS_PATIO, lineaPatio, vars } from '@/patio/vestir'
 import { DEMO } from '../ruta'
@@ -14,11 +14,14 @@ type Orden = 'destacados' | 'precio-asc' | 'precio-desc' | 'nombre'
 const lugarPatio = (n: string) => LINEAS_PATIO.findIndex((l) => l.id === lineaPatio(n)?.id)
 const POR_PATIO = [...LINEAS].sort((a, b) => lugarPatio(a.nombre) - lugarPatio(b.nombre))
 
+/** El filtro de línea vive en la dirección. Mientras se lee, la página ya trae el catálogo entero pintado (CatalogoVista como respaldo). */
 export function Catalogo({ productos }: { productos: ProductoVista[] }) {
-  const params = useSearchParams()
+  return <CatalogoVista productos={productos} linea={useSearchParams().get('linea')} />
+}
+
+export function CatalogoVista({ productos, linea = null }: { productos: ProductoVista[]; linea?: string | null }) {
   const router = useRouter()
   const ruta = usePathname()
-  const linea = params.get('linea')
   const [q, setQ] = useState('')
   const [servidor, setServidor] = useState<Set<number> | null>(null)
   const [objetivo, setObjetivo] = useState<string | null>(null)
@@ -88,7 +91,7 @@ export function Catalogo({ productos }: { productos: ProductoVista[] }) {
         <div>
           <h1>Todos al sol</h1>
           <p className="sub">
-            {productos.length} productos de Zapopan. Busca por nombre o uso, o filtra por línea.
+            Busca por nombre o uso, o filtra por línea.
           </p>
         </div>
         <label className="busca">
@@ -196,7 +199,13 @@ export function Catalogo({ productos }: { productos: ProductoVista[] }) {
           </div>
         ) : (
           <div className="nada">
-            <p>No encontramos productos con esos filtros.</p>
+            <p>
+              No encontramos nada así. Prueba con otra palabra o{' '}
+              <a href={whatsapp(q ? `Hola, busco: ${q}` : 'Hola, busco un producto')} target="_blank" rel="noopener">
+                pregúntanos por WhatsApp
+              </a>
+              .
+            </p>
             <button type="button" className="boton" onClick={limpiar}>
               Ver todos
             </button>

@@ -189,6 +189,18 @@ a {
   box-shadow: 0 0.4rem 1rem -0.7rem var(--sombra);
   transition: border-color var(--d-rapida);
 }
+.campo select {
+  appearance: none;
+  padding-right: 2.6rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    right 1.45rem center,
+    right 1.1rem center;
+  background-size: 0.38rem 0.38rem;
+  background-repeat: no-repeat;
+}
 .campo textarea {
   min-height: 6rem;
   resize: vertical;
@@ -360,7 +372,7 @@ main#contenido .leyenda {
   display: flex;
   flex-wrap: wrap;
   gap: 0.8rem 1.4rem;
-  align-items: end;
+  align-items: start;
   margin: 0 0 1.2rem;
 }
 .catalogo .mas-filtros {
@@ -385,7 +397,7 @@ main#contenido .leyenda {
   font-weight: 650;
 }
 .catalogo .ajustes input[type='range'] {
-  min-height: 2.6rem;
+  min-height: 3.25rem;
   padding: 0;
   border: 0;
   box-shadow: none;
@@ -400,6 +412,15 @@ main#contenido .leyenda {
   line-height: 1.1;
   flex: 1;
   hyphens: auto;
+}
+.pieza h3 {
+  overflow-wrap: break-word;
+}
+@media (max-width: 640px) {
+  .pieza h3 {
+    font-size: 1.0625rem;
+    hyphens: manual;
+  }
 }
 .pieza h3 a {
   text-decoration: none;

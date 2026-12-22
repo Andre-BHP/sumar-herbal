@@ -375,7 +375,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                   )}
                 </>
               )}
-              <p className={s.seguro}>El total lo calcula nuestro servidor. Nunca vemos ni guardamos los datos de tu tarjeta.</p>
+              {process.env.NEXT_PUBLIC_DEMO !== '1' && <p className={s.seguro}>Nunca vemos ni guardamos los datos de tu tarjeta.</p>}
             </div>
           )}
         </section>

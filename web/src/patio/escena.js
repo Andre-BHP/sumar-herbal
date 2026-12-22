@@ -197,7 +197,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
   let ponLuz = () => {}
 
   marca('piezas'); await respiro(); const relieve = await aplanado(), relM = relieve.clone(); await respiro(); const tono = await manchas(); await respiro(); const piedra = losas(); await respiro(); await superficies(respiro); await respiro(); relM.repeat.set(0.16, 0.16)
-  const muroMat = c => { const m = new T.MeshStandardMaterial({ color: c, map: tono, roughness: 0.94, roughnessMap: relieve, bumpMap: relieve, bumpScale: 1.1, envMapIntensity: 0.6 }); return m }
+  const muroMat = c => { const m = new T.MeshStandardMaterial({ color: c, map: tono, roughness: 1, bumpMap: relieve, bumpScale: 1.1, envMapIntensity: 0.6 }); return m }
 
   // Cajas con UV en metros para que el aplanado tenga una sola escala.
   const caja = (w, h, d) => { const g = new T.BoxGeometry(w, h, d), p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)) > 0.5, ay = Math.abs(n.getY(i)) > 0.5; u.setXY(i, (ax ? p.getZ(i) : p.getX(i)) * 0.16, (ay ? p.getZ(i) : p.getY(i)) * 0.16) } return g }

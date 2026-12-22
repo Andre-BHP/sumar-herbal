@@ -47,13 +47,8 @@ export default async function PaginaProducto({ params }: Props) {
   if (!p) notFound()
   const todos = await listarPrincipales()
   const otras = await presentaciones(p)
-  const mismos = todos.filter(
-    (o) => o.id !== p.id && o.disponible && (o.objetivo === p.objetivo || o.linea === p.linea),
-  )
-  const relacionados = [
-    ...mismos,
-    ...todos.filter((o) => o.id !== p.id && o.disponible && !mismos.includes(o)),
-  ].slice(0, 4)
+  // Uno de cada otra línea: sugerir otra fórmula de la misma línea sonaría a consejo de salud.
+  const relacionados = todos.filter((o) => o.disponible && o.linea !== p.linea && todos.find((x) => x.disponible && x.linea === o.linea) === o)
   const imagen = p.foto ? new URL(p.foto.grande || p.foto.url, SITIO).toString() : undefined
   const jsonld = {
     '@context': 'https://schema.org',
@@ -146,7 +141,7 @@ export default async function PaginaProducto({ params }: Props) {
       </div>
       {relacionados.length > 0 && (
         <section className={`contenedor ${s.relacionados}`} aria-labelledby="t-rel">
-          <h2 id="t-rel">Combina bien con</h2>
+          <h2 id="t-rel">De los otros <em>patios</em></h2>
           <div className="estante" style={vars(pal)}>
             {relacionados.map((r) => (
               <TarjetaProducto key={r.id} p={r} />

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { Suspense } from 'react'
 import { listarPrincipales } from '@/servicios/catalogo'
-import { Catalogo } from '@/tienda/componentes/Catalogo'
+import { Catalogo, CatalogoVista } from '@/tienda/componentes/Catalogo'
 
 export const revalidate = 300
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default async function PaginaCatalogo() {
   const productos = await listarPrincipales()
   return (
-    <Suspense>
+    <Suspense fallback={<CatalogoVista productos={productos} />}>
       <Catalogo productos={productos} />
     </Suspense>
   )

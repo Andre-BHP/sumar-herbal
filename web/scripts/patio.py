@@ -373,6 +373,8 @@ cambia("noche ? oscuro.pinturas[c.l.id]", "noche ? (c.l.pintura ? oscuro.pintura
 # En pantallas casi cuadradas (tableta acostada) el nombre y los frascos se salían por la izquierda: se abre el lente
 # para que quepa el mismo ancho que en una pantalla 3:2.
 cambia("cam.position.copy(ojo); cam.fov = fov;", "if (!vertical && cam.aspect < 1.5) fov = 360 / P * Math.atan(Math.tan(fov * P / 360) * 1.5 / cam.aspect)\n    cam.position.copy(ojo); cam.fov = fov;")
+# Muro de cal mate: el mapa de rugosidad dejaba zonas brillantes que se veían como manchas en bloques.
+cambia("roughness: 0.94, roughnessMap: relieve, bumpMap: relieve", "roughness: 1, bumpMap: relieve")
 # 3. Frascos: cada uno eran 6 a 9 mallas, dibujadas también una por una en las sombras. Se une lo que comparte material,
 #    las medidas se reutilizan entre frascos del mismo envase y la sombra sale en una sola llamada.
 for _x, _y in [("import * as T from 'three'\n", "import * as T from 'three'\nimport { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'\n"),

@@ -1,4 +1,5 @@
 import { CORREO, LEYENDA } from '@/tienda/datos'
+import { PAGOS } from '@/tienda/ruta'
 
 export interface Documento {
   titulo: string
@@ -30,7 +31,7 @@ export const DOCS: Record<string, Documento> = {
     descripcion: 'Condiciones de compra en la tienda en línea de Sumar Herbal.',
     secciones: [
       { t: 'Productos', p: ['Vendemos productos naturistas, suplementos alimenticios herbales, extractos de CBD, aromaterapia y cuidado personal. Las descripciones son de apoyo al bienestar y no sustituyen la consulta médica.', LEYENDA] },
-      { t: 'Precios y pago', p: ['Los precios están en pesos mexicanos e incluyen IVA. El total, con envío, lo calcula nuestro sistema al momento de pagar. Aceptamos PayPal, tarjeta, Google Pay y Apple Pay.', 'Al crear tu pedido apartamos los productos por 15 minutos. Si el pago no se completa en ese tiempo, el apartado se libera.'] },
+      { t: 'Precios y pago', p: ['Los precios están en pesos mexicanos e incluyen IVA. El total, con envío, lo calcula nuestro sistema al momento de pagar. ' + PAGOS, 'Al crear tu pedido apartamos los productos por 15 minutos. Si el pago no se completa en ese tiempo, el apartado se libera.'] },
       { t: 'Confirmación', p: ['El pedido se confirma cuando el proveedor de pago aprueba el cobro. Te enviamos un correo con tu folio para rastrearlo.'] },
       { t: 'Uso responsable', p: ['Si estás embarazada, en lactancia, tomas medicamentos o tienes alguna condición de salud, consulta a tu médico antes de usar cualquier producto. Los productos con CBD son solo para personas mayores de 18 años.'] },
       { t: 'Contacto', p: [`Para cualquier duda escríbenos a ${CORREO} o por WhatsApp al 33 1616 0675. Última actualización: ${ACTUALIZADO}.`] },

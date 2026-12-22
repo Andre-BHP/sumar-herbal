@@ -9,7 +9,7 @@ export function NoEncontrado() {
       <div>
         <p className="antetitulo">Error 404</p>
         <h1>
-          Esta página aún no <em>brota</em>
+          Aquí no <em>brotó</em> nada
         </h1>
         <p>La dirección no existe o cambió de lugar.</p>
         <p className="salidas">

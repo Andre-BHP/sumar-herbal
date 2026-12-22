@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CORREO, INSTAGRAM, LEYENDA, WHATSAPP } from '../datos'
 import { Temas } from './Tema'
-import { DEMO } from '../ruta'
+import { DEMO, PAGOS } from '../ruta'
 
 /** Pie de la muestra D: franja de colores, follaje que se mece y los datos del negocio. */
 export function Pie() {
@@ -56,11 +56,6 @@ export function Pie() {
             <li>
               <Link href="/cuenta">Mi cuenta</Link>
             </li>
-            {DEMO && (
-              <li>
-                <Link href="/panel">Panel de la tienda</Link>
-              </li>
-            )}
             <li>
               <Link href="/legal/envios">Envíos y devoluciones</Link>
             </li>
@@ -76,11 +71,16 @@ export function Pie() {
       <Temas />
       <p className="leyenda">
         {LEYENDA} Las plantas de los patios son escenografía; no son la lista de ingredientes.
-        Precios en pesos mexicanos con IVA incluido. Pagos con PayPal, tarjeta, Google Pay y Apple
-        Pay.
+        Precios en pesos mexicanos con IVA incluido. {PAGOS}
       </p>
       <p className="leyenda pie-final">
         &copy; {new Date().getFullYear()} Sumar Herbal, Zapopan, Jalisco.
+        {DEMO && (
+          <>
+            {' '}
+            <Link href="/panel">Panel de la tienda</Link>
+          </>
+        )}
       </p>
     </footer>
   )

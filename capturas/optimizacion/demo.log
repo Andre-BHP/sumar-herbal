@@ -1,6 +1,6 @@
 ▲ Next.js 16.4.6 (webpack)
 ⚠ Specified "headers" will not automatically work with "output: export". See more info here: https://nextjs.org/docs/messages/export-no-custom-routes
-✓ Running next.config.ts took 1189ms
+✓ Running next.config.ts took 1138ms
 - Experiments (use with caution):
   ✓ globalNotFound
   ✓ inlineCss
@@ -8,13 +8,13 @@
   Creating an optimized production build ...
 ✓ Compiled successfully in 58s
   Running TypeScript ...
-  Finished TypeScript in 28.5s ...
+  Finished TypeScript in 10.6s ...
   Collecting page data using 11 workers ...
   Generating static pages using 11 workers (0/43) ...
   Generating static pages using 11 workers (10/43) 
   Generating static pages using 11 workers (21/43) 
   Generating static pages using 11 workers (32/43) 
-✓ Generating static pages using 11 workers (43/43) in 2.7s
+✓ Generating static pages using 11 workers (43/43) in 2.4s
   Finalizing page optimization ...
   Collecting build traces ...
 ⚠ rewrites, redirects, and headers are not applied when exporting your application, detected (headers). See more info here: https://nextjs.org/docs/messages/export-no-custom-routes
@@ -44,5 +44,5 @@ Route (app)                              Revalidate  Expire
 ○  (Static)  prerendered as static content
 ●  (SSG)     prerendered as static HTML (uses generateStaticParams)
 
-demo: portada sin React hasta la primera señal (5 trozos de datos, 188 KB fuera del HTML)
+demo: portada sin React hasta la primera señal (5 trozos de datos, 189 KB fuera del HTML)
 demo: sitio en C:\Users\andre\OneDrive\Documentos\Proyectos\SumarHerbal\sitio con base /sumar-herbal
