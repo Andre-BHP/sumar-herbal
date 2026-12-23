@@ -1,8 +1,8 @@
 // Tira el 3D a propósito y comprueba que la página sigue: imagen fija, sin errores, y se puede elegir, ver de cerca,
-// agregar a la bolsa y llegar al pago. Uso: node scripts/medir/caida.mjs BASE/ [carpeta de fotos]
+// agregar a la bolsa y llegar al pago. Uso: node scripts/medir/caida.mjs BASE/ [carpeta de fotos] [solo los casos que digan esto]
 import { chromium } from '@playwright/test'
 
-const [base, carpeta] = process.argv.slice(2)
+const [base, carpeta, solo = ''] = process.argv.slice(2)
 // Se inyecta en el worker para poder tirarlo desde fuera.
 const TIRA = `
 const _p = OffscreenCanvas.prototype.getContext; let _gl
@@ -26,7 +26,7 @@ const casos = [
 ]
 let mal = 0
 const di = (bien, que, dato = '') => { if (!bien) mal++; console.log(bien ? '  bien' : '  MAL ', que, dato) }
-for (const [nombre, c] of casos) {
+for (const [nombre, c] of casos.filter(([n]) => n.includes(solo))) {
   const srv = await chromium.launchServer({ channel: 'msedge', headless: true, args: c.webgl === false ? ['--disable-gpu', '--disable-3d-apis'] : [] })
   const b = await chromium.connect(srv.wsEndpoint())
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'dark' })

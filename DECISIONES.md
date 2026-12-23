@@ -53,5 +53,15 @@ Fluidez, segunda vuelta (2026-12-22; causa y medidas en `CALIFICACION.md`):
 | El patio 3D corre en un worker | Dibujarlo ocupaba el 45 % del hilo de la página al desplazar | `abrirPatio` en `puente.ts`: si el worker falla ya usa la escena en la página |
 | El catálogo de la portada se arma por piezas y cada una se pinta al acercarse | Las 28 juntas detenían la página hasta un segundo | `armaPocoAPoco` en `Patio.tsx` y `.pieza` al final de `patio-extra.css` |
 | Tocar un patio no pasa por el enrutador de Next | Repintaba toda la página por un `#`. «Atrás» sigue regresando al patio anterior | Clic en captura de `Patio.tsx` |
-| Panel casi transparente durante 1.2 s mientras carga el 3D | La tarjeta de video prepara sus programas antes del primer desplazamiento | `calienta` en `Patio.tsx` |
+| Panel casi transparente durante 1.2 s, con la página en reposo | La tarjeta de video prepara sus programas antes del primer desplazamiento | `src/patio/calienta.js` (en Pages lo llama `demo-pages.mjs`) |
 | Dos cuadros en cola en la tarjeta de video | Esperar a que se vaciara dejaba huecos. No baja la calidad | `cambia` de `vallas` en `patio.py` |
+
+Pausas y caídas (2026-12-23; medidas en `CALIFICACION.md`):
+
+| Decisión | Por qué | Cómo revertir |
+|---|---|---|
+| El 3D espera a que la persona deje de desplazar para seguir armándose; mientras, se ve la imagen fija | Todas las pausas de 0.5 a 0.9 s pasaban mientras se armaba. A cambio, si se recorre toda la portada de corrido el 3D llega 4 a 7 s después | `desplaza` en `patio.py` y `vigila` en `puente.ts` |
+| El catálogo de la portada se arma 1 s después de arrancar, sin esperar al 3D | Coincidía con el último patio destapándose | `pronto` en `Patio.tsx` |
+| Si el 3D ya abierto se cae, vuelve la imagen fija y se reintenta una sola vez | Antes quedaba un lienzo vacío encima de la imagen | `cae` en `Patio.tsx` |
+| Sin tarjeta de video real no se abre el 3D | Dibujado por software va a uno o dos cuadros | `failIfMajorPerformanceCaveat` en `patio.py` |
+| «Ver de cerca» sin 3D enseña la foto del producto | La imagen fija del patio enseña otro frasco | `.giro img` al final de `patio-extra.css` |

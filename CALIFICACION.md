@@ -102,7 +102,34 @@ Comparada con `a463758`, en corridas alternadas, celular de 390 px con CPU 4x. T
 - Chrome no frena los workers con «CPU 4x»; `cuadros.mjs` frena el worker aparte para no hacer trampa.
 - Lighthouse salió más bajo que en vivo en las dos versiones por igual: la máquina estaba compartida.
 - Aspecto comparado a 390 y 1440, de día y de noche: igual.
-- **Sin explicar:** al tomar esas fotos la página se cayó dos veces en 1440 de noche («Page crashed»), sin saber de qué versión. En 42 cargas más, con cada versión sola y mezcladas, no volvió a pasar.
+- Al tomar esas fotos la página se cayó dos veces en 1440 de noche («Page crashed»). La causa probable está en la sección siguiente.
+
+## Pausas al recorrer y caídas (2026-12-23)
+
+### Pausas
+
+Toda la portada de arriba a abajo en 6 s, carga nueva cada vez, 3 corridas por caso alternadas (`scripts/medir/barrido.mjs`). Pausa más larga entre dos cuadros; meta: 200 ms.
+
+| Caso | Publicada `d025f4f` | Cuadros | Nueva | Cuadros |
+|---|---|---|---|---|
+| Computadora, día | 600, 800, 833 ms | 27 a 31 | 100, 117, 83 ms | 57 a 58 |
+| Computadora, noche | 900, 483, 917 ms | 28 a 41 | 117, 100, 133 ms | 57 a 58 |
+| Celular CPU 4x, día | 667, 817, 783 ms | 17 a 25 | 150, 133, 183 ms | 44 a 49 |
+| Celular CPU 4x, noche | 833, 683, 850 ms | 16 a 20 | 133, 167, 150 ms | 42 a 45 |
+
+- Las corridas de la nueva son de la versión final; las de la publicada se hicieron el mismo día, alternadas con una versión anterior de la nueva.
+- Pasaban en cuatro alturas (patios 0.1 a 0.4, 1.1 a 1.7, 4.8 a 6 y 7 a 9) y siempre mientras se armaba el 3D. Con el 3D ya puesto no había pausas.
+- **Causas:** programas y texturas de three.js mandados de golpe a la misma tarjeta de video que pinta la página; prueba de WebGL en la página (0.4 s); tarjeta sin preparar en el primer panel; datos de idioma de `Intl` y cinco acomodos seguidos al arrancar; y 500 elementos recalculados juntos al llegar al catálogo.
+- **Lo que costó:** el 3D espera a que la persona pare. Recorriendo todo de corrido aparece a los 14 a 16 s en computadora y 12 s en celular (antes 7 a 9). Mientras, se ve la imagen fija del mismo patio.
+- Se probó mandar los programas de uno en uno (el 3D tardaba hasta 16 s) y repartir el título y los filtros del catálogo (sin diferencia): se quitaron.
+- **Caso difícil:** si se desplaza menos de un segundo después de cargar, todavía hay una pausa de 0.35 a 0.6 s al inicio (antes 0.45 a 0.85). Medido con una versión anterior a la final.
+
+### Caídas
+
+- **Reproducida.** Con varias portadas abiertas a la vez en el mismo navegador, a 1440 de noche, la sexta tumba la pestaña. Pasa igual en la publicada y en la nueva. Cada portada con 3D ocupa unos 870 MB de memoria de video (720 MB en celular) y en este equipo la comparte con la memoria normal. Desde la tercera, el 3D ya no alcanza a abrir.
+- Con una portada a la vez, 10 cargas seguidas por versión: ninguna caída y la memoria no crece. Es la causa probable de las dos caídas de ayer, no una comprobación: Windows no guardó registro.
+- **Si el 3D se cae, ahora queda la imagen fija y se puede comprar.** Antes quedaba un lienzo vacío. `scripts/medir/caida.mjs` lo provoca de siete maneras (sin WebGL, worker que no carga, contexto perdido una vez y siempre, error, worker colgado, tarjeta reiniciada) y en cada una salta de patio, abre la ficha, agrega a la bolsa y llega al pago.
+- De paso: «Ver de cerca» sin 3D enseñaba otro producto; ya enseña el correcto.
 
 ## Nota B
 
