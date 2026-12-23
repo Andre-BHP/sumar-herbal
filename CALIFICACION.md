@@ -2,7 +2,7 @@
 
 Versión calificada: `a463758`, 2026-12-22. Comparada con la publicada `af00bc3`. La fluidez se volvió a medir después: ver «Fluidez, segunda vuelta».
 
-- **Nota A (medida, la pongo yo con evidencia): 79 de 100.** Meta: 95.
+- **Nota A (medida, la pongo yo con evidencia): 87 de 100.** Era 79; solo cambió Fluidez, de 6 a 14. Meta: 95.
 - **Nota B (gusto, la pone un calificador ajeno que solo ve capturas): 79 de 100.** Meta: 90. No se alcanzó en las tres rondas permitidas.
 
 ## Nota A
@@ -10,7 +10,7 @@ Versión calificada: `a463758`, 2026-12-22. Comparada con la publicada `af00bc3`
 | Rubro | Puntos | Evidencia |
 |---|---|---|
 | Carga (20) | 15 | En vivo, Lighthouse de celular: portada 99, catálogo 94 (meta 95), ficha 97. Accesibilidad, prácticas y SEO en 100, TBT menor a 200 ms y CLS casi 0. El LCP no cumple en catálogo (3.0 s) ni en ficha (2.6 s); la meta es 2.5 |
-| Fluidez (20) | 6 | Mejor que antes, pero no llega a las metas. En vivo: 13 a 16 cuadros al desplazar en celular con CPU 4x (meta 30), 49 en computadora (meta 55), INP de 256 a 336 ms (meta 200) y más de 50 tareas de más de 50 ms |
+| Fluidez (20) | 14 | En vivo: 47 a 48 cuadros de página y 48 a 51 del 3D en celular CPU 4x (meta 30), 58 en computadora (meta 55), INP de 120 a 160 ms (meta 200), tarea mayor al saltar de 129 a 138 ms (meta 200). Menos 6: el 3D en computadora dibuja 46 a 47 y no 55, quedan 14 a 20 tareas de más de 50 ms y no se ha probado en un teléfono real |
 | Funciona todo (20) | 18 | 40 de 40 pruebas de recorrido; 26 pasos como cliente por combinación, sin errores de consola ni 404. Menos 2: PayPal, Stripe y los correos solo se probaron simulados, faltan las llaves |
 | Accesible (15) | 15 | axe sin violaciones, teclado completo, foco visible, movimiento reducido y zoom de 200 % |
 | Se adapta (15) | 15 | 360, 390, 768, 1024, 1440 y 1920 sin desplazamiento horizontal ni cortes |
@@ -94,6 +94,7 @@ Comparada con `a463758`, en corridas alternadas, celular de 390 px con CPU 4x. T
 | Tareas de más de 50 ms, tocando Aromaterapia | | 48 a 59 (dos corridas de 7 y 15) | 15 a 20 |
 | Lighthouse celular: portada, catálogo, ficha (3 corridas) | | 98, 83, 91 | 98, 84, 91 |
 
+- **Ya publicada (`d025f4f`), en vivo:** celular 47 a 48 cuadros de página y 48 a 51 del 3D (3 corridas); computadora 58 y 46 a 47 (2); INP 120 a 160 ms; tarea mayor al saltar 129 a 138 ms. Recorrido: 104 pasos, 0 con defecto. Lighthouse celular (3 corridas): portada 99, catálogo 92 (LCP 3.1 s, de 1.7 a 3.5), ficha 99.
 - **Meta no alcanzada:** el 3D en computadora dibuja 44 a 48 cuadros; faltan 7 a 11 para 55. La página sí va a 58. El tope es la tarjeta de video de esta computadora (Intel UHD); subir más pide bajar la calidad, y André dijo «Déjalo así».
 - **El INP queda empatado,** no mejoró: la diferencia de medianas está dentro del ruido. Antes se pasaba de 200 en algunas corridas (224 y 232); ahora ninguna. La publicada también tuvo corridas muy buenas (72 a 104) que la nueva no igualó.
 - **Corrección:** los «49 a 50 cuadros en computadora» de arriba eran de la página, no del 3D, que solo dibujaba 14 a 22. `cuadros.mjs` ahora los cuenta por separado.

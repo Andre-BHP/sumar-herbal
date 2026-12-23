@@ -4,9 +4,9 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Estado (2026-12-22)
 
-- Publicado en Pages: `a463758`. Nota A 79 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
+- Publicado en Pages: `d025f4f`. Nota A 87 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
 - Hecho: 3D más ligero, con rótulos nítidos y productos sin teñir; catálogo pintado desde el HTML; 404, ficha, pago de prueba, pie y tema oscuro corregidos.
-- Falta de mi parte: el tirón de un segundo al saltar a Aromaterapia en celular lento; 30 cuadros en celular y 55 en computadora; LCP del catálogo y de la ficha bajo 2.5 s; probar en un teléfono real.
+- Falta de mi parte: el 3D en computadora dibuja 46 a 47 cuadros de 55 (tope de la tarjeta de video sin bajar calidad); LCP del catálogo bajo 2.5 s; probar en un teléfono real.
 - Espera a André: Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
 ## Fases
@@ -33,7 +33,9 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Última subida
 
-3D más ligero y nítido, catálogo desde el HTML, ficha, pie, pago de prueba y tema oscuro corregidos, 2026-12-22 (código `a463758`). Recorrido en vivo: 104 pasos, 0 con defecto. Fluidez aún bajo la meta.
+Fluidez, 2026-12-22 (código `d025f4f`): el 3D corre en un worker, el catálogo se arma por piezas y la tarjeta de video se prepara antes. Celular lento de 12 a 47 cuadros; el tirón de un segundo al saltar a Aromaterapia baja a 0.14 s. Causa y tabla en `CALIFICACION.md`.
+
+Anterior: 3D más ligero y nítido, catálogo desde el HTML, ficha, pie, pago de prueba y tema oscuro corregidos, 2026-12-22 (código `a463758`). Recorrido en vivo: 104 pasos, 0 con defecto. Fluidez aún bajo la meta.
 
 Anterior: La portada ya no se congela con el primer toque, 2026-12-22 (commit `af00bc3`). GitHub Pages no era la causa: responde en 30 a 130 ms. Al pasar React y el 3D a la primera señal (`9a2ca55`), todo el armado del patio caía sobre el primer toque; Lighthouse daba 99 porque nunca toca la página.
 
