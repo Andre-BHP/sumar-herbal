@@ -45,3 +45,13 @@ Después de la tercera calificación externa (2026-12-22):
 | Portada de celular girada 15 grados | «Aromaterapia» quedaba de canto en su muro | `cambia` de `az: -0.36` en `patio.py` |
 | De noche, la tarjeta de línea muestra los frascos reales en vez del punteado | El punteado casi no se leía sobre lo oscuro | `html.oscuro .frascos` en `patio-extra.css` |
 | Barra más apretada hasta 540 px | El quinto punto de patio quedaba cortado | Bloque «Celular angosto» en `patio-extra.css` |
+
+Fluidez, segunda vuelta (2026-12-22; causa y medidas en `CALIFICACION.md`):
+
+| Decisión | Por qué | Cómo revertir |
+|---|---|---|
+| El patio 3D corre en un worker | Dibujarlo ocupaba el 45 % del hilo de la página al desplazar | `abrirPatio` en `puente.ts`: si el worker falla ya usa la escena en la página |
+| El catálogo de la portada se arma por piezas y cada una se pinta al acercarse | Las 28 juntas detenían la página hasta un segundo | `armaPocoAPoco` en `Patio.tsx` y `.pieza` al final de `patio-extra.css` |
+| Tocar un patio no pasa por el enrutador de Next | Repintaba toda la página por un `#`. «Atrás» sigue regresando al patio anterior | Clic en captura de `Patio.tsx` |
+| Panel casi transparente durante 1.2 s mientras carga el 3D | La tarjeta de video prepara sus programas antes del primer desplazamiento | `calienta` en `Patio.tsx` |
+| Dos cuadros en cola en la tarjeta de video | Esperar a que se vaciara dejaba huecos. No baja la calidad | `cambia` de `vallas` en `patio.py` |

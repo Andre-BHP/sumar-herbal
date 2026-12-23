@@ -1,6 +1,6 @@
 # Calificación de Sumar Herbal
 
-Versión calificada: `a463758`, 2026-12-22. Comparada con la publicada `af00bc3`.
+Versión calificada: `a463758`, 2026-12-22. Comparada con la publicada `af00bc3`. La fluidez se volvió a medir después: ver «Fluidez, segunda vuelta».
 
 - **Nota A (medida, la pongo yo con evidencia): 79 de 100.** Meta: 95.
 - **Nota B (gusto, la pone un calificador ajeno que solo ve capturas): 79 de 100.** Meta: 90. No se alcanzó en las tres rondas permitidas.
@@ -55,6 +55,53 @@ Recorrido completo en https://andre-bhp.github.io/sumar-herbal/ a 360 y 1440 px,
 | Tareas largas, tocando Aromaterapia | 58 y 69; mayor 701 y 1003 ms; INP 256 y 312 ms |
 
 Una primera corrida dio 47 cuadros y una sola tarea larga. No se repitió en las tres siguientes, así que no cuenta. Todo esto es un celular simulado en esta computadora: falta probar en un teléfono real.
+
+## Fluidez, segunda vuelta (2026-12-22)
+
+Comparada con `a463758`, en corridas alternadas, celular de 390 px con CPU 4x. Todo es un celular simulado en esta computadora: **falta un teléfono real**.
+
+### Causa, con el perfil de Chrome
+
+| Momento | Qué se lleva el tiempo |
+|---|---|
+| Saltar a Aromaterapia | No era el 3D, ni los shaders, ni las texturas. El catálogo completo (28 piezas) se acomodaba y pintaba en un solo cuadro al acercarse: estilos 123 ms, acomodo 112, pintado 38, capas 24, imágenes 20 |
+| Desplazar | three.js mandando el dibujo desde el hilo de la página: cerca de 1840 de 4146 ms (45 %), de ellos 486 en subir uniformes |
+| Primer desplazamiento | La página esperaba hasta 315 ms a la tarjeta de video, que preparaba sus programas (vidrio, grano, sombras) al pintar el primer panel |
+| Tocar un patio | El enlace de Next hacía una navegación completa y repintaba la página: unos 60 ms |
+
+### Qué se hizo, un cambio a la vez
+
+| Cambio | Resultado | Quedó |
+|---|---|---|
+| 3D en un worker (OffscreenCanvas); si el navegador no puede, como antes | Hilo de la página ocupado en el salto: de 3524 a 1768 ms | Sí |
+| Catálogo armado por piezas en ratos libres, y el toque sin pasar por Next | Tareas largas: de 53-59 a 14-15 | Sí |
+| Cada pieza se pinta solo al acercarse | Tarea mayor al saltar: de 281-305 a 105-169 ms | Sí |
+| Panel invisible que prepara la tarjeta de video mientras carga el 3D | Pintado más largo en la tarjeta: de 161-316 a 33-38 ms | Sí |
+| Dos cuadros en cola en la tarjeta de video | 3D en computadora: de 26-28 a 44-47 cuadros | Sí |
+| Guardar alturas en vez de leerlas en cada desplazamiento | Sin diferencia en 4 pares | No, se quitó |
+
+### Antes y después
+
+| Medida | Meta | Publicada `a463758` | Nueva |
+|---|---|---|---|
+| Celular al desplazar, cuadros de la página | 30 | 12, 12, 13 y una corrida de 55 | 45 a 48 |
+| Celular al desplazar, cuadros del 3D | 30 | 9, 9, 10 y 19 | 47 a 50 |
+| Computadora al desplazar, cuadros de la página | 55 | 48 a 52 | 58 a 59 |
+| Computadora al desplazar, cuadros del 3D | 55 | 17 a 22 | **44 a 48** |
+| INP al tocar Aromaterapia | 200 ms | 80 a 232 ms, mediana 152 (10 corridas) | 128 a 192 ms, mediana 164 (12 corridas) |
+| INP al tocar Cuidado | 200 ms | 72 a 192 ms, mediana 168 (5) | 120 a 192 ms, mediana 128 (5) |
+| Tarea mayor al saltar a Aromaterapia | 200 ms | 146 a 1078 ms, mediana 815 | 107 a 174 ms |
+| Tareas de más de 50 ms, tocando Aromaterapia | | 48 a 59 (dos corridas de 7 y 15) | 15 a 20 |
+| Lighthouse celular: portada, catálogo, ficha (3 corridas) | | 98, 83, 91 | 98, 84, 91 |
+
+- **Meta no alcanzada:** el 3D en computadora dibuja 44 a 48 cuadros; faltan 7 a 11 para 55. La página sí va a 58. El tope es la tarjeta de video de esta computadora (Intel UHD); subir más pide bajar la calidad, y André dijo «Déjalo así».
+- **El INP queda empatado,** no mejoró: la diferencia de medianas está dentro del ruido. Antes se pasaba de 200 en algunas corridas (224 y 232); ahora ninguna. La publicada también tuvo corridas muy buenas (72 a 104) que la nueva no igualó.
+- **Corrección:** los «49 a 50 cuadros en computadora» de arriba eran de la página, no del 3D, que solo dibujaba 14 a 22. `cuadros.mjs` ahora los cuenta por separado.
+- Las primeras medidas de tareas largas incluían ruido de Playwright (hasta 140 ms); `uso.mjs` ya no lo mete.
+- Chrome no frena los workers con «CPU 4x»; `cuadros.mjs` frena el worker aparte para no hacer trampa.
+- Lighthouse salió más bajo que en vivo en las dos versiones por igual: la máquina estaba compartida.
+- Aspecto comparado a 390 y 1440, de día y de noche: igual.
+- **Sin explicar:** al tomar esas fotos la página se cayó dos veces en 1440 de noche («Page crashed»), sin saber de qué versión. En 42 cargas más, con cada versión sola y mezcladas, no volvió a pasar.
 
 ## Nota B
 
