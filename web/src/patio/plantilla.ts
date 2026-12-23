@@ -35,6 +35,9 @@ export interface DatosPatio {
   oscuro: typeof OSC
 }
 
+/** Pantallas en las que el 3D usa el encuadre vertical (escena.js, medir): su imagen fija termina en -v. */
+export const VERTICAL = '(max-aspect-ratio:19/20),(max-width:820px) and (max-aspect-ratio:13/10)'
+
 const esc = (t: string) =>
   t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const foto = (s: string) => pub(`/img/patio/${s}.webp`)
@@ -148,7 +151,7 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
       )
       .join('') +
       // Al leer la página: pide solo la primera imagen del tema que se ve (la otra no se baja).
-      `<script>(function(){var o=document.documentElement.classList.contains('oscuro')?'noche':'dia',i=document.querySelector('.escena img.'+o+'[data-i="0"]');if(i){i.fetchPriority='high';i.srcset=i.dataset.srcset;i.src=i.dataset.src;delete i.dataset.src}})()</script>`,
+      `<script>(function(){var o=document.documentElement.classList.contains('oscuro')?'noche':'dia',i=document.querySelector('.escena img.'+o+'[data-i="0"]');if(i){i.fetchPriority='high';if(matchMedia('${VERTICAL}').matches)i.src=i.dataset.src.replace('.webp','-v.webp');else{i.srcset=i.dataset.srcset;i.src=i.dataset.src}delete i.dataset.src}})()</script>`,
     PUERTAS: puertas,
     PATIOS: lineas.map(patio).join('\n  '),
     // El catálogo (unos 800 nodos) va en un <template>: no entra al DOM ni se calcula su estilo hasta que la

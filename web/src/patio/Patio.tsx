@@ -37,8 +37,9 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const muestra = (f: HTMLImageElement, si: boolean) => {
       const delTema = f.classList.contains(document.documentElement.classList.contains('oscuro') ? 'noche' : 'dia')
       if (si && delTema && f.dataset.src) {
-        f.srcset = f.dataset.srcset ?? ''
-        f.src = f.dataset.src
+        const vertical = matchMedia('(max-aspect-ratio:19/20),(max-width:820px) and (max-aspect-ratio:13/10)').matches
+        if (!vertical) f.srcset = f.dataset.srcset ?? ''
+        f.src = vertical ? f.dataset.src.replace('.webp', '-v.webp') : f.dataset.src
         delete f.dataset.src
       }
       f.classList.toggle('ve', si)

@@ -60,7 +60,13 @@ Pausas y caídas (2026-12-23; medidas en `CALIFICACION.md`):
 
 | Decisión | Por qué | Cómo revertir |
 |---|---|---|
-| El 3D espera a que la persona deje de desplazar para seguir armándose; mientras, se ve la imagen fija | Todas las pausas de 0.5 a 0.9 s pasaban mientras se armaba. A cambio, si se recorre toda la portada de corrido el 3D llega 4 a 7 s después | `desplaza` en `patio.py` y `vigila` en `puente.ts` |
+| Con la persona desplazando, el armado del 3D manda un trabajo chico por cuadro y nunca se detiene | Detenerlo lo retrasaba hasta 12 a 16 s | `mueve` y `gpuLibre` en `web/src/patio/escena.js` |
+| El 3D empieza solo al terminar de cargar la página, antes que React y sin esperar un toque. Con ahorro de datos sí espera | En celular nunca aparecía sin tocar y tardaba 9.5 s desplazando | `web/src/patio/adelanta.js`; quitar `abre3d` en `demo-pages.mjs` |
+| Todos los frascos comparten un solo programa de la tarjeta de video y los reflejos vienen calculados (69 KB) | Preparar programas era la mitad de la espera. Se quitó un brillo irisado de 12 % del vidrio de celular que no se distingue | `mate` en `frascos.js`; `web/scripts/entorno.mjs` |
+| El 3D se abre en la misma toma que la imagen fija, sin la cámara volando al entrar; en celular la imagen fija es vertical | Encargo: mismo encuadre, sin salto | `web/scripts/quietas.mjs … verticales` |
+| En celular las etiquetas y los nombres se dibujan al doble o más de lo que miden en pantalla, no a cuatro veces | Menos memoria, se ve igual | `NITIDA`, `GRANDE` y `kR` en `escena.js` |
+| Las plantas se siguen calculando en el teléfono | Guardadas pesarían unos 2 MB: tarda más bajarlas que calcularlas | `web/src/patio/plantas.js` |
+| `src/patio/*.js` ya no se generan con `patio.py`: se editan ahí. Donde esta tabla dice «`cambia` … en `patio.py`», el valor vive ahora en `src/patio/escena.js` | El arranque se reescribió | `git show e08bb6f:web/scripts/patio.py` |
 | El catálogo de la portada se arma 1 s después de arrancar, sin esperar al 3D | Coincidía con el último patio destapándose | `pronto` en `Patio.tsx` |
 | Si el 3D ya abierto se cae, vuelve la imagen fija y se reintenta una sola vez | Antes quedaba un lienzo vacío encima de la imagen | `cae` en `Patio.tsx` |
 | Sin tarjeta de video real no se abre el 3D | Dibujado por software va a uno o dos cuadros | `failIfMajorPerformanceCaveat` en `patio.py` |

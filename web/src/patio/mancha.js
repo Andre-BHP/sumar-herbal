@@ -1,4 +1,4 @@
-// Sacado de tema.js por scripts/patio.py. Corre en mancha.worker.js; devuelve dos imágenes (Blob).
+// Corre en mancha.worker.js; devuelve dos imágenes (Blob).
 const TAU = Math.PI * 2, S = 512
 const nuevo = () => {
   if (typeof document === 'undefined') return new OffscreenCanvas(S, S)

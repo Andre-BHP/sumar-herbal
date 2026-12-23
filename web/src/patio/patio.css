@@ -364,6 +364,8 @@ html.oscuro .frascos .semitono{display:none}html.oscuro .frascos.con-semitono im
 @media (max-width:370px){.barra{padding-inline:.4rem;gap:.22rem}.ruta{padding:.25rem .15rem}.abre{padding-left:.4rem}.abre>.i{margin-left:-.1rem}}
 /* Catálogo de la portada: cada pieza se pinta solo al acercarse; todas juntas detenían la página en celular lento. */
 #patio-raiz .pieza{content-visibility:auto;contain-intrinsic-size:auto 22rem}
+/* Imagen fija con el mismo encuadre vertical del 3D: al abrirse no hay salto. */
+@media (max-aspect-ratio:19/20),(max-width:820px) and (max-aspect-ratio:13/10){.escena img{object-position:50% 50%}}
 /* Ver de cerca sin 3D: la foto del producto en lugar del frasco del patio, y sin invitar a girarlo. */
 .giro img{display:none}
 html:not(.con3d) .giro{background:var(--fondo);cursor:auto;align-items:center;padding:4rem 2rem}html:not(.con3d) .giro span{display:none}
