@@ -188,7 +188,7 @@ export async function crearPatio({ lienzo, lineas, productos, logo, movil, quiet
     return m
   }
   const N = lineas.length, GIRO = P * 2 / N, MED = P / N // ángulo de cada cuarto y su mitad
-  const renderer = new T.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance' })
+  const renderer = new T.WebGLRenderer({ canvas: lienzo, antialias: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true })
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap
   renderer.toneMapping = T.NoToneMapping; renderer.localClippingEnabled = true; renderer.transmissionResolutionScale = 0.5
   const escena = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.5, 140)

@@ -71,8 +71,9 @@ for (const [nombre, c] of casos) {
     await p.waitForTimeout(3000)
     console.log(`       a los 3 s ${(await con3d()) ? 'hay 3D' : 'imagen fija'}; ${(await espera3d(25000)) ? 'termina con 3D' : 'termina con imagen fija'}`)
   } else {
-    await p.waitForTimeout(9000)
-    console.log(`       ${(await con3d()) ? 'con 3D en la página' : 'con imagen fija'}`)
+    const abrio = await espera3d(c.webgl === false ? 25000 : 40000)
+    if (c.webgl === false) di(!abrio, 'se queda la imagen fija')
+    else di(abrio, 'el 3D abre en la página')
   }
   const ve = await p.evaluate(() => {
     const e = [...document.querySelectorAll('.escena canvas, .escena img')].filter((x) => { const r = x.getBoundingClientRect(), s = getComputedStyle(x); return r.width > 300 && s.visibility !== 'hidden' && +s.opacity > 0.5 && s.display !== 'none' && (x.tagName === 'CANVAS' || x.naturalWidth > 0) })

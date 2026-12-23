@@ -109,7 +109,9 @@ e = e.replace('fijar: v => { fijo = v; medir() },', "destruir() { activo = false
 # Celular (2026-12-19): nitidez antes que efectos. Resolución hasta 2x (antes 1.25, se veía borroso en pantallas
 # de 2.6x), sin MSAA (a esa densidad casi no se notan los dientes y es lo más caro en GPU de celular), desenfoque
 # de profundidad con 10 muestras (antes 14) y etiquetas de los frascos a la misma resolución que en escritorio.
-for a, b in [("Math.min(devicePixelRatio || 1, movil ? 1.6 : 1.75)", "Math.min(devicePixelRatio || 1, movil ? 2 : 1.5)"),
+# Sin tarjeta de video de verdad (3D por software, a uno o dos cuadros) no se abre: se queda la imagen fija.
+for a, b in [("powerPreference: 'high-performance'", "powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true"),
+             ("Math.min(devicePixelRatio || 1, movil ? 1.6 : 1.75)", "Math.min(devicePixelRatio || 1, movil ? 2 : 1.5)"),
              ("{ type: T.HalfFloatType, samples: 4 }", "{ type: T.HalfFloatType, samples: movil ? 0 : 4 }"),
              ("const PUNTOS = movil ? 14 : 22", "const PUNTOS = movil ? 10 : 22"),
              ("movil ? 0.32 : 0.42", "0.42"),
