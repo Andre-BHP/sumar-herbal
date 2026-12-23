@@ -546,8 +546,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       campo.focus()
     })
     // El catálogo llega en un <template> (plantilla.ts). Acomodarlo entero de golpe detenía la página hasta un
-    // segundo en un celular lento, justo al llegar a Aromaterapia. Se arma pieza por pieza: en los ratos libres en
-    // cuanto el 3D está puesto, o una por cuadro si la persona llega antes. Al buscar o filtrar, todo de una vez.
+    // segundo en un celular lento, justo al llegar a Aromaterapia. Se arma pieza por pieza: en los ratos libres desde
+    // que la página responde, o una por cuadro si la persona llega antes. Al buscar o filtrar, todo de una vez.
     const molde = $<HTMLTemplateElement>('template[data-piezas]', caja)
     let piezasListas = !molde
     let porArmar: (() => void)[] | null = null
@@ -564,6 +564,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     }
     const reparte = () => {
       const pasos: (() => void)[] = []
+      const puestas: HTMLElement[] = []
       for (const estante of [...molde!.content.children] as HTMLElement[]) {
         const piezas = $$('.pieza', estante)
         piezas.forEach((x) => x.remove())
@@ -577,6 +578,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
             alista(x)
             x.style.contentVisibility = 'visible'
             estante.append(x)
+            // Ya acomodada se suelta en otro turno: soltar las 28 al final recalculaba 500 elementos de golpe.
+            if (puestas.push(x) > 2) puestas.shift()!.style.contentVisibility = ''
           })
       }
       return pasos
@@ -632,7 +635,10 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         { rootMargin: '1500px 0px' },
       )
       cerca.observe($('#todos', caja))
-      limpiar.push(() => cerca.disconnect())
+      // Sin esperar al 3D, que ahora aguarda a que la persona deje de desplazar: si empezaba al llegar, coincidía con
+      // el último patio destapándose y juntos pasaban de 0.2 s con CPU 4x.
+      const pronto = setTimeout(() => armaPocoAPoco(1), 1000)
+      limpiar.push(() => (cerca.disconnect(), clearTimeout(pronto)))
     }
     escucha($('.piezas', caja), 'click', (e) => {
       const v = (e.target as Element).closest('.vitrina')
@@ -826,7 +832,6 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
             raiz.classList.add('con3d')
             giro.disabled = false
             abiertoEn = performance.now()
-            armaPocoAPoco(1)
             // Para las pruebas y para sacar las imágenes de respaldo (scripts/quietas.mjs).
             ;(window as unknown as { patio?: Patio3D | null }).patio = patio
           }),

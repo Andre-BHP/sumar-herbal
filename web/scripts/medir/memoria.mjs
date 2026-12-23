@@ -1,5 +1,6 @@
 // Busca la caída de la pestaña a 1440 de noche: repite cargar, armar el 3D, recorrer y fotografiar en el MISMO navegador, y anota
-// la memoria de cada proceso, la de video y la libre del equipo. Uso: node scripts/medir/memoria.mjs URL [veces=8] [ancho=1440]
+// la memoria de cada proceso, la de video y la libre del equipo. ABIERTAS=1 no cierra las páginas (se detiene con menos de
+// 900 MB libres, para no tumbar lo demás). Uso: node scripts/medir/memoria.mjs URL [veces=8] [ancho=1440]
 import { chromium } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import os from 'node:os'
@@ -44,7 +45,8 @@ for (let n = 1; n <= +veces; n++) {
     m = await mide()
   } catch (e) { avisos.push(e.message.split('\n')[0]); m ||= await mide().catch(() => '') }
   console.log(`#${n} ${m} ${avisos.join(' | ')}`)
-  await ctx.close().catch(() => {})
+  if (!process.env.ABIERTAS) await ctx.close().catch(() => {})
+  else if (+(m.match(/paginación (\d+)/)?.[1] ?? 9999) < 900) { console.log('freno: queda poca memoria'); break }
 }
 await new Promise((r) => setTimeout(r, 3000))
 console.log(`al cerrar todas: ${await mide()}\ncaídas: ${caidas}`)
