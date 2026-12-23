@@ -13,6 +13,8 @@ type Opciones = {
   quieto: boolean
   oscuro: unknown
   noche: boolean
+  /** El 3D ya abierto dejó de funcionar: contexto perdido, error o worker muerto. Se avisa una sola vez. */
+  cae: (motivo: string) => void
 }
 type Zonas = { i: number; rayo: number[]; items: [string, number, number, number][]; toca: number[] | null }
 export type Patio3D = {
@@ -71,11 +73,26 @@ async function aparte(o: Opciones): Promise<Patio3D> {
   const w = new Worker(new URL('./patio.worker.js', import.meta.url))
   const orden = (m: string, ...a: unknown[]) => w.postMessage({ m, a })
   const cambia = () => w.postMessage({ medidas: mide() })
+  let abierto = false, callado = -1
+  // Cinco revisiones seguidas (10 s) sin noticias del worker, con la página a la vista: se murió o se colgó.
+  const pulso = window.setInterval(() => {
+    if (callado < 0) return
+    callado = document.hidden ? 0 : callado + 1
+    if (callado > 5) cae('el worker no responde')
+  }, 2000)
+  const cae = (motivo: string) => {
+    if (!abierto) return falla(new Error(motivo))
+    abierto = false
+    destruir()
+    o.cae(motivo)
+  }
   let zonas: Zonas = { i: -1, rayo: [], items: [], toca: null }
   let resaltado: string | null = null
   const deja = vigila((si) => w.postMessage({ desplaza: si }))
   const destruir = () => {
+    abierto = false
     deja()
+    clearInterval(pulso)
     removeEventListener('resize', cambia)
     w.terminate()
   }
@@ -83,24 +100,28 @@ async function aparte(o: Opciones): Promise<Patio3D> {
   const nace = new Promise<void>((si, no) => ((creado = si), (falla = no)))
   const listo = new Promise<void>((si) => (avisa = si))
   w.onmessage = ({ data: d }) => {
-    if (d.zonas) zonas = d.zonas
+    if (callado > 0) callado = 0
+    if (d.cae) cae(d.cae)
+    else if (d.zonas) zonas = d.zonas
     else if (d.creado) creado()
     else if (d.listo) {
       deja()
+      callado = 0
       avisa()
     }
     else if (d.error) falla(new Error(d.error))
   }
-  w.onerror = (e) => falla(new Error(e.message || 'el worker no cargó'))
+  w.onerror = (e) => cae(e.message || 'el worker no cargó')
   try {
     const logo = await createImageBitmap(o.logo)
     lienzo.dataset.usado = '1'
     const fuera = lienzo.transferControlToOffscreen()
-    const { lienzo: _l, logo: _g, ...opciones } = o
+    const { lienzo: _l, logo: _g, cae: _c, ...opciones } = o
     const fuentes = FUENTES.map(([f, u, r]) => [f, new URL(pub(u), location.href).href, r])
     w.postMessage({ crear: { opciones, lienzo: fuera, logo, fuentes, medidas: mide() } }, [fuera, logo])
     addEventListener('resize', cambia)
     await nace
+    abierto = true
   } catch (e) {
     destruir()
     throw e
@@ -169,6 +190,17 @@ export async function abrirPatio(o: Opciones): Promise<Patio3D> {
   try {
     const patio = await crearPatio({ ...o, lienzo: propio })
     patio.listo.finally(deja)
+    let vive = true
+    const destruir = patio.destruir
+    patio.destruir = () => {
+      vive = false
+      destruir()
+    }
+    propio.addEventListener('webglcontextlost', () => {
+      if (!vive) return
+      patio.destruir()
+      o.cae('contexto perdido')
+    })
     return patio
   } catch (e) {
     deja()

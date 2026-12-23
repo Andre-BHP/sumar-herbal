@@ -376,7 +376,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     })
 
     // Ficha: la cámara se acerca y el producto se puede girar.
-    const giro = $('.giro', ficha)
+    const giro = $<HTMLButtonElement>('.giro', ficha)
     let fp: P | null = null,
       regreso: boolean | null = null,
       px = 0,
@@ -387,9 +387,19 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       'Qué lleva': 'hoja',
       Envío: 'envio',
     }
+    // Sin 3D (todavía no llega, no se puede o se cayó) se ve la foto del producto: el patio fijo enseña otro frasco.
+    const foto = document.createElement('img')
+    foto.decoding = 'async'
+    giro.prepend(foto)
+    limpiar.push(() => foto.remove())
     function pintaFicha() {
       const p = fp!,
         l = deLinea(p.linea)
+      giro.disabled = !raiz.classList.contains('con3d')
+      if (giro.disabled) {
+        foto.alt = p.nombre
+        foto.src = D.fotos[p.slug].replace(/\.webp$/, '-hd.webp')
+      }
       viste(ficha, p)
       ficha.style.setProperty('--nombre', p.paleta === 'sol' ? '#5b2f00' : 'var(--fondo)')
       $('h2', ficha).textContent = p.nombre
@@ -422,8 +432,9 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         regreso = true
         patio?.activar(true)
         patio?.saltar(i + 1)
-        if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === i + 1))
       }
+      // También a medio desplazamiento: con la ficha abierta ya no se cambia la imagen fija.
+      if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === i + 1))
       elige(p)
       pintaFicha()
       ficha.showModal()
@@ -748,8 +759,29 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         }
         tipos.forEach((t) => addEventListener(t, ya, { passive: true, signal: ac.signal }))
       })
-    ;(async () => {
-      await primeraSenal()
+    // Si el 3D ya abierto se cae (la tarjeta de video se reinicia, el worker muere), vuelve la imagen fija y se intenta
+    // abrir una vez más; a la segunda seguida se queda la imagen. Comprar no depende del 3D.
+    let intentos = 0,
+      abiertoEn = 0
+    const cae = (motivo: string) => {
+      if (!vivo) return
+      console.info('El 3D se cerró:', motivo)
+      patio = null
+      delete (window as unknown as { patio?: Patio3D | null }).patio
+      raiz.classList.remove('con3d')
+      if (ficha.open) pintaFicha()
+      posicion()
+      if (performance.now() - abiertoEn > 60000) intentos = 0
+      if (++intentos > 1) return
+      // Con la pestaña oculta (el celular quita el contexto al cambiar de app) se espera a que regrese.
+      const otra = () => {
+        if (!document.hidden) return void abre()
+        document.addEventListener('visibilitychange', otra, { once: true, signal: ac.signal })
+      }
+      const reloj = setTimeout(otra, 3000)
+      limpiar.push(() => clearTimeout(reloj))
+    }
+    const abre = async () => {
       if (!vivo) return
       const { abrirPatio } = await import('./puente')
       const logo = new Image()
@@ -774,6 +806,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
           quieto,
           oscuro: D.oscuro,
           noche: raiz.classList.contains('oscuro'),
+          cae,
         })
         if (!vivo) return nuevo.destruir()
         patio = nuevo
@@ -789,7 +822,10 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         posicion()
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
+            if (patio !== nuevo) return // se cayó en estos dos cuadros
             raiz.classList.add('con3d')
+            giro.disabled = false
+            abiertoEn = performance.now()
             armaPocoAPoco(1)
             // Para las pruebas y para sacar las imágenes de respaldo (scripts/quietas.mjs).
             ;(window as unknown as { patio?: Patio3D | null }).patio = patio
@@ -799,7 +835,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         patio = null
         console.warn('Sin 3D:', (e as Error).message)
       }
-    })()
+    }
+    primeraSenal().then(abre)
 
     // Aviso para la demostración estática: React ya está listo y se pueden repetir los clics guardados.
     dispatchEvent(new Event('sumar:listo'))
