@@ -148,8 +148,10 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         if (i < 0) return
         e.preventDefault()
         cr.current.abrir(false)
-        // Sin pasar por el replaceState de Next, que también repinta (60 ms con CPU 4x) por un simple #.
-        History.prototype.replaceState.call(history, history.state, '', location.pathname + '#' + lineas[i].id)
+        // Sin pasar por el pushState de Next, que también repinta (60 ms con CPU 4x) por un simple #. «Atrás» regresa
+        // al patio anterior.
+        if (location.hash !== '#' + lineas[i].id)
+          History.prototype.pushState.call(history, history.state, '', location.pathname + '#' + lineas[i].id)
         vePatio(i)
       },
       true,
