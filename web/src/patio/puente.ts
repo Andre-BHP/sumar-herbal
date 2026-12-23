@@ -3,19 +3,22 @@
  * mandan órdenes; si no, corre en la página como antes. Las dos formas se usan igual.
  */
 import { pub } from '@/tienda/ruta'
+import { recursos } from './recursos.js'
 
 type Opciones = {
   lienzo: HTMLCanvasElement
-  logo: HTMLImageElement
-  lineas: { id: string }[]
-  productos: { slug: string }[]
+  slugs: string[]
   movil: boolean
   quieto: boolean
-  oscuro: unknown
   noche: boolean
+  /** Dónde va el recorrido al abrir: 0 es la vista de arriba; 1, 2…, cada patio. */
+  lugar: number
   /** El 3D ya abierto dejó de funcionar: contexto perdido, error o worker muerto. Se avisa una sola vez. */
   cae: (motivo: string) => void
 }
+/** El hilo que abrió adelanta.js antes de que llegara React. */
+type Adelanto = { w: Worker; avisos: Aviso[]; mal: boolean; suelta: () => void }
+type Aviso = { cae?: string; error?: string; creado?: boolean; listo?: boolean; sigo?: boolean; zonas?: Zonas }
 type Zonas = { i: number; rayo: number[]; items: [string, number, number, number][]; toca: number[] | null }
 export type Patio3D = {
   listo: Promise<void>
@@ -37,10 +40,8 @@ export type Patio3D = {
   toca(i: number, x: number, y: number): boolean
 }
 
-const FUENTES: [string, string, FontFaceDescriptors][] = [
-  ['Sansita Swashed', '/fuentes/sansita-swashed-var.woff2', { weight: '300 900' }],
-  ['Archivo Etiqueta', '/fuentes/archivo-var.woff2', { weight: '100 900', stretch: '62% 125%' }],
-]
+/** Dirección completa donde viven las imágenes, las letras y los reflejos (public/). */
+const base = () => new URL(pub('/x'), location.href).href.slice(0, -2)
 
 /** Un lienzo ya entregado a un worker (o con contexto) no se puede volver a usar: se cambia por uno nuevo. */
 const fresco = (lienzo: HTMLCanvasElement) => {
@@ -51,7 +52,7 @@ const fresco = (lienzo: HTMLCanvasElement) => {
   return otro
 }
 
-/** Avisa si la persona está desplazando, para que el armado del 3D espere. Devuelve cómo dejar de avisar. */
+/** Avisa si la persona está desplazando, para que el armado mande menos a la tarjeta de video. Devuelve cómo dejar de avisar. */
 const vigila = (avisa: (si: boolean) => void) => {
   let reloj = 0
   const mueve = () => {
@@ -67,10 +68,10 @@ const vigila = (avisa: (si: boolean) => void) => {
   }
 }
 
-async function aparte(o: Opciones): Promise<Patio3D> {
+async function aparte(o: Opciones, previo?: Adelanto): Promise<Patio3D> {
   const lienzo = o.lienzo
   const mide = () => ({ ancho: lienzo.clientWidth, alto: lienzo.clientHeight, dpr: devicePixelRatio || 1 })
-  const w = new Worker(new URL('./patio.worker.js', import.meta.url))
+  const w = previo?.w ?? new Worker(new URL('./patio.worker.js', import.meta.url))
   const orden = (m: string, ...a: unknown[]) => w.postMessage({ m, a })
   const cambia = () => w.postMessage({ medidas: mide() })
   let abierto = false, callado = -1
@@ -88,6 +89,7 @@ async function aparte(o: Opciones): Promise<Patio3D> {
   }
   let zonas: Zonas = { i: -1, rayo: [], items: [], toca: null }
   let resaltado: string | null = null
+  const CUARTOS = document.querySelectorAll('.paso').length
   const deja = vigila((si) => w.postMessage({ desplaza: si }))
   const destruir = () => {
     abierto = false
@@ -99,7 +101,7 @@ async function aparte(o: Opciones): Promise<Patio3D> {
   let creado!: () => void, falla!: (e: Error) => void, avisa!: () => void
   const nace = new Promise<void>((si, no) => ((creado = si), (falla = no)))
   const listo = new Promise<void>((si) => (avisa = si))
-  w.onmessage = ({ data: d }) => {
+  const recibe = (d: Aviso) => {
     if (callado > 0) callado = 0
     if (d.cae) cae(d.cae)
     else if (d.zonas) zonas = d.zonas
@@ -111,14 +113,17 @@ async function aparte(o: Opciones): Promise<Patio3D> {
     }
     else if (d.error) falla(new Error(d.error))
   }
+  previo?.suelta()
+  w.onmessage = ({ data: d }) => recibe(d)
   w.onerror = (e) => cae(e.message || 'el worker no cargó')
   try {
-    const logo = await createImageBitmap(o.logo)
-    lienzo.dataset.usado = '1'
-    const fuera = lienzo.transferControlToOffscreen()
-    const { lienzo: _l, logo: _g, cae: _c, ...opciones } = o
-    const fuentes = FUENTES.map(([f, u, r]) => [f, new URL(pub(u), location.href).href, r])
-    w.postMessage({ crear: { opciones, lienzo: fuera, logo, fuentes, medidas: mide() } }, [fuera, logo])
+    if (previo) previo.avisos.forEach(recibe)
+    else {
+      lienzo.dataset.usado = '1'
+      const fuera = lienzo.transferControlToOffscreen()
+      const { lienzo: _l, cae: _c, slugs, ...opciones } = o
+      w.postMessage({ crear: { base: base(), slugs, opciones, lienzo: fuera, medidas: mide() } }, [fuera])
+    }
     addEventListener('resize', cambia)
     await nace
     abierto = true
@@ -161,7 +166,7 @@ async function aparte(o: Opciones): Promise<Patio3D> {
       const a = punto(x, y, -1), b = punto(x, y, 1), k = a[1] / (a[1] - b[1])
       const px = a[0] + (b[0] - a[0]) * k, pz = a[2] + (b[2] - a[2]) * k
       if (!(k > 0) || Math.hypot(px, pz) > 13) return -1
-      const n = o.lineas.length, vuelta = Math.PI * 2
+      const n = CUARTOS, vuelta = Math.PI * 2
       return Math.floor(((Math.atan2(px, pz) + vuelta) % vuelta) / (vuelta / n)) % n
     },
     toca: (i, x, y) => {
@@ -172,6 +177,10 @@ async function aparte(o: Opciones): Promise<Patio3D> {
 }
 
 export async function abrirPatio(o: Opciones): Promise<Patio3D> {
+  const v = window as unknown as { __adelanto?: Adelanto }, previo = v.__adelanto
+  // «usado» se queda en el lienzo: si este hilo se cae, el siguiente intento estrena lienzo.
+  if (previo) v.__adelanto = undefined
+  if (previo && !previo.mal) return aparte(o, previo)
   const lienzo = fresco(o.lienzo)
   if (typeof Worker !== 'undefined' && 'transferControlToOffscreen' in lienzo)
     try {
@@ -180,15 +189,21 @@ export async function abrirPatio(o: Opciones): Promise<Patio3D> {
       console.info('3D en la página:', (e as Error).message)
     }
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('sin WebGL2')
-  const { crearPatio, desplaza } = (await import('./escena.js')) as unknown as {
-    crearPatio: (o: Opciones) => Promise<Patio3D>
+  const trae = recursos(base(), document.fonts)
+  const { crearPatio, desplaza, LINEAS, PRODUCTOS, oscuro } = (await import('./todo.js')) as unknown as {
+    crearPatio: (o: object) => Promise<Patio3D>
     desplaza: (si: boolean) => void
+    LINEAS: { id: string }[]
+    PRODUCTOS: { slug: string; linea: string }[]
+    oscuro: object
   }
+  const productos = PRODUCTOS.filter((p) => o.slugs.includes(p.slug))
+  const lineas = LINEAS.filter((l) => productos.some((p) => p.linea === l.id))
   const propio = fresco(lienzo)
   propio.dataset.usado = '1'
   const deja = vigila(desplaza)
   try {
-    const patio = await crearPatio({ ...o, lienzo: propio })
+    const patio = await crearPatio({ ...o, lienzo: propio, lineas, productos, oscuro, recursos: trae })
     patio.listo.finally(deja)
     let vive = true
     const destruir = patio.destruir

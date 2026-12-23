@@ -752,8 +752,16 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     ;(window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300)))(calienta)
 
     // 3D: si el equipo no puede, se quedan las imágenes del mismo patio.
-    // Se arma con la primera señal de la persona (mover, tocar, desplazar o una tecla): mientras, se ve la
-    // imagen fija del mismo patio. Así la página pinta y responde rápido y three.js se baja aparte.
+    // Se empieza a armar en cuanto la página terminó de cargar, sin esperar a que la persona toque nada; mientras, se ve la
+    // imagen fija del mismo patio. En la demostración estática empieza antes que React (adelanta.js) y aquí solo se toma.
+    // Con ahorro de datos se espera la primera señal.
+    const ahorra = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData
+    const reposo = () =>
+      new Promise<void>((listo) => {
+        const libre = () => setTimeout(listo, 50)
+        if (document.readyState === 'complete') libre()
+        else addEventListener('load', libre, { once: true, signal: ac.signal })
+      })
     const primeraSenal = () =>
       new Promise<void>((listo) => {
         // En la demostración estática React arranca con esa misma señal (scripts/demo-pages.mjs): no se espera otra.
@@ -790,28 +798,17 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const abre = async () => {
       if (!vivo) return
       const { abrirPatio } = await import('./puente')
-      const logo = new Image()
-      logo.src = pub('/img/patio/logo.webp')
-      await Promise.all([
-        logo.decode(),
-        document.fonts.load('900 100px "Sansita Swashed"', 'Sumar'),
-        document.fonts.load('900 100px "Archivo Etiqueta"', 'Sumar'),
-        document.fonts.load('500 20px "Archivo Etiqueta"', 'Sumar'),
-      ]).catch(() => {})
-      await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)))
       if (!vivo) return
       try {
         // Si hay WebGL2 de verdad lo prueba el worker (puente.ts): crear el contexto aquí detenía la página 0.4 s.
         if (typeof WebGL2RenderingContext === 'undefined') return
         const nuevo = await abrirPatio({
           lienzo: $('.escena canvas', caja),
-          lineas,
-          productos: prods,
-          logo,
+          slugs: prods.map((p) => p.slug),
           movil,
           quieto,
-          oscuro: D.oscuro,
           noche: raiz.classList.contains('oscuro'),
+          lugar: lugar(),
           cae,
         })
         if (!vivo) return nuevo.destruir()
@@ -822,7 +819,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
           const p = prods.find((x) => x.slug === actual[l.id])
           if (p) patio.producto(indice(l.id), p)
         }
-        if (lugar() > 0.2) patio!.saltar(lugar())
+        posicion()
         await patio!.listo
         if (!vivo) return
         posicion()
@@ -841,7 +838,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         console.warn('Sin 3D:', (e as Error).message)
       }
     }
-    primeraSenal().then(abre)
+    ;(ahorra ? primeraSenal() : reposo()).then(abre)
 
     // Aviso para la demostración estática: React ya está listo y se pueden repetir los clics guardados.
     dispatchEvent(new Event('sumar:listo'))

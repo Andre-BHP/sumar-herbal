@@ -9,6 +9,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { adelanta } from '../src/patio/adelanta.js'
 import { calienta } from '../src/patio/calienta.js'
 
 const WEB = path.resolve(import.meta.dirname, '..')
@@ -97,11 +98,16 @@ const VUELO = /<script>(?:\(self\.__next_f=self\.__next_f\|\|\[\]\)\.push\(\[0\]
 const inserta = 'function pon(l){l.forEach(function(a){var e=document.createElement("script");e.src=a[0];e.async=true;if(a[1])e.id=a[1];document.head.appendChild(e)})}'
 const cargadorPagina = (lista) =>
   `<script>(function(){var s=${JSON.stringify(lista)},y=0;${inserta}function go(){if(y)return;y=1;pon(s)}requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,800)})()</script>`
-const cargadorPortada = (lista, vuelo) =>
+// El 3D empieza a bajar y a armarse en su propio hilo al terminar de cargar la página, sin React (src/patio/adelanta.js).
+const TROZOS = path.join(SALIDA, '_next', 'static', 'chunks')
+const obrero = fs.readdirSync(TROZOS, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.js') && fs.readFileSync(path.join(TROZOS, f), 'utf8').includes('patio:worker'))
+if (obrero.length !== 1) throw new Error('No se encontró el worker del patio: ' + obrero.join(', '))
+const abre3D = (html) => `${adelanta};function abre3d(s){adelanta(${JSON.stringify(`${BASE}/_next/static/chunks/${obrero[0]}`)},location.origin+${JSON.stringify(BASE)},${JSON.stringify([...html.matchAll(/class="nicho" data-slug="([^"]+)"/g)].map((m) => m[1]))},s)}`
+const cargadorPortada = (lista, vuelo, html) =>
   `<script>(function(){var s=${JSON.stringify(lista)},v=${JSON.stringify(vuelo)},y=0,q=[],R=document.documentElement,E=["pointerdown","pointermove","touchstart","keydown","wheel","scroll","focusin"];${inserta}` +
   `function suelta(){document.removeEventListener("click",atrapa,true)}` +
   `function atrapa(e){var b=e.target&&e.target.closest&&e.target.closest("button:not([popovertarget])");if(!b)return;e.preventDefault();e.stopPropagation();q.push(b);go()}` +
-  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}addEventListener("load",function(){(window.requestIdleCallback||setTimeout)(function(){img();setTimeout(function(){y||calienta()},100)},{timeout:1500})});${calienta};function go(){if(y)return;y=1;window.__senal=1;if(window.__caliente)window.__caliente.remove();img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=function(){pon(s)};document.head.appendChild(f);setTimeout(suelta,8000)}` +
+  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}${abre3D(html)};addEventListener("load",function(){setTimeout(function(){abre3d(0)},0);(window.requestIdleCallback||setTimeout)(function(){img();setTimeout(function(){y||calienta()},100)},{timeout:1500})});${calienta};function go(){if(y)return;y=1;window.__senal=1;abre3d(1);if(window.__caliente)window.__caliente.remove();img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=function(){pon(s)};document.head.appendChild(f);setTimeout(suelta,8000)}` +
   `E.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});document.addEventListener("click",atrapa,true);` +
   `addEventListener("sumar:listo",function(){suelta();requestAnimationFrame(function(){q.splice(0).forEach(function(b){b.click()})})})})()</script>`
 const posponer = (dir) => {
@@ -128,7 +134,7 @@ const posponer = (dir) => {
         html = html.replace(/(<template[\s\S]*?<\/template>)|<img\b[^>]*\bloading="lazy"[^>]*>/g, (m, tpl) =>
           tpl ? tpl : m.replace(/ (src|srcset)="/g, ' data-$1="'),
         )
-        cargador = cargadorPortada(lista, `${BASE}/_next/static/${nombre}`)
+        cargador = cargadorPortada(lista, `${BASE}/_next/static/${nombre}`, html)
         console.log(`demo: portada sin React hasta la primera señal (${trozos.length} trozos de datos, ${Math.round(codigo.length / 1024)} KB fuera del HTML)`)
       }
       let primero = true

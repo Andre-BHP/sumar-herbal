@@ -19,20 +19,28 @@ function estriada(r, h, n = 48, hondo = 0.035) {
 
 // Texturas de superficie hechas en canvas (una vez): piel de naranja del plástico inyectado, grano del papel
 // y huellas en el vidrio. Dan los brillos irregulares que separan un objeto real de uno de computadora.
-const lienzo = (n, pinta) => { const c = lienzoNuevo(); c.width = c.height = n; pinta(c.getContext('2d', { willReadFrequently: n === 256 }), n); return c }
+const lienzo = (n, pinta) => { const c = lienzoNuevo(), x = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = n; pinta(x, n); return x.getImageData(0, 0, n, n).data }
 const azar = s => () => (s = (s * 16807) % 2147483647) / 2147483647
-function normalDe(alturas, fuerza) {
-  const n = alturas.width, a = alturas.getContext('2d').getImageData(0, 0, n, n).data, o = new ImageData(n, n), h = (x, y) => a[(((y + n) % n) * n + ((x + n) % n)) * 4] / 255
+function normalDe(a, n, fuerza) {
+  const o = new Uint8Array(n * n * 4), h = (x, y) => a[(((y + n) % n) * n + ((x + n) % n)) * 4] / 255
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     const dx = (h(x + 1, y) - h(x - 1, y)) * fuerza, dy = (h(x, y + 1) - h(x, y - 1)) * fuerza, l = Math.hypot(dx, dy, 1), i = (y * n + x) * 4
-    o.data[i] = (-dx / l * 0.5 + 0.5) * 255; o.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; o.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; o.data[i + 3] = 255
+    o[i] = (-dx / l * 0.5 + 0.5) * 255; o[i + 1] = (dy / l * 0.5 + 0.5) * 255; o[i + 2] = (1 / l * 0.5 + 0.5) * 255; o[i + 3] = 255
   }
-  const c = lienzoNuevo(); c.width = c.height = n; c.getContext('2d').putImageData(o, 0, 0); return c
+  return o
 }
-const repite = (c, u, v, color) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(u, v); t.anisotropy = 8; if (color) t.colorSpace = T.SRGBColorSpace; return t }
-let SUP = null
+// Textura de datos con repetición; nace de un punto y crece cuando su dibujo está listo (superficies()).
+export const datosTex = (r, v, a, color, formato = T.RGBAFormat) => {
+  const t = new T.DataTexture(new Uint8Array(formato === T.RedFormat ? [r] : [r, v, a, 255]), 1, 1, formato)
+  t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.flipY = true; t.anisotropy = 8
+  if (color) t.colorSpace = T.SRGBColorSpace
+  t.needsUpdate = true; return t
+}
+export const llena = (t, datos, n) => { t.dispose(); t.image = { data: datos, width: n, height: n }; t.needsUpdate = true }
+const repite = (t, u, v) => { t.repeat.set(u, v); return t }
+const SUP = { piel: repite(datosTex(128, 128, 255), 6, 5), fibra: repite(datosTex(128, 128, 255), 4, 4), huella: repite(datosTex(0, 40, 0), 1.5, 1) }
+// Solo se distinguen de cerca: se dibujan ya con el 3D a la vista.
 export async function superficies(pausa) {
-  if (SUP) return
   const r = azar(97)
   // piel de naranja: manchas suaves de varios tamaños
   const piel = lienzo(256, (c, n) => { c.fillStyle = '#808080'; c.fillRect(0, 0, n, n); for (let i = 0; i < 2600; i++) { const x = r() * n, y = r() * n, s = 1.5 + r() * 4, g = c.createRadialGradient(x, y, 0, x, y, s); const k = r() > 0.5 ? 255 : 0; g.addColorStop(0, `rgba(${k},${k},${k},.16)`); g.addColorStop(1, `rgba(${k},${k},${k},0)`); c.fillStyle = g; c.fillRect(x - s, y - s, s * 2, s * 2) } })
@@ -46,32 +54,48 @@ export async function superficies(pausa) {
     for (let k = 0; k < 7; k++) { const x = r() * n, y = r() * n, s = 30 + r() * 40; c.save(); c.translate(x, y); c.rotate(r() * 6.3); for (let j = 0; j < 14; j++) { c.strokeStyle = `rgba(0,255,0,${0.05 + r() * 0.06})`; c.lineWidth = 2.5; c.beginPath(); c.ellipse(0, 0, s * (1 - j / 16), s * 0.72 * (1 - j / 16), 0, 0, 6.3); c.stroke() } c.restore() }
     for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(0,255,0,${r() * 0.25})`; c.fillRect(r() * n, r() * n, 1 + r() * 1.5, 1 + r() * 1.5) }
   })
-  await pausa(); const nPiel = normalDe(piel, 2.2); await pausa()
-  SUP = { piel: nPiel, fibra: normalDe(fibra, 1.6), huella }
+  await pausa(); llena(SUP.huella, huella, 512)
+  await pausa(); llena(SUP.piel, normalDe(piel, 256, 2.2), 256)
+  await pausa(); llena(SUP.fibra, normalDe(fibra, 256, 1.6), 256)
+}
+
+// Todos los materiales de los frascos usan las mismas piezas (capa brillante, tela, mapas) aunque sea en cero: así la tarjeta
+// de video prepara un solo programa para todos y no uno por material. Lo opaco va con mezcla «reemplaza» por lo mismo.
+const BLANCA = datosTex(255, 255, 255, true), PLANA = datosTex(128, 128, 255), PAREJA = datosTex(255, 255, 255), CASI = 1e-4
+const mate = o => {
+  const m = new T.MeshPhysicalMaterial({ map: BLANCA, normalMap: PLANA, normalScale: new T.Vector2(0, 0), roughnessMap: PAREJA, clearcoat: CASI, sheen: 1, ...o })
+  if (!m.transparent && !m.transmission) Object.assign(m, { blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.ZeroFactor })
+  return m
+}
+// La cara de atrás como geometría aparte: con DoubleSide sería otro programa.
+const dosCaras = g => {
+  const h = g.clone(), n = h.attributes.normal.array, i = h.index.array
+  for (let k = 0; k < n.length; k++) n[k] = -n[k]
+  for (let k = 0; k < i.length; k += 3) [i[k], i[k + 1]] = [i[k + 1], i[k]]
+  return mergeGeometries([g, h], false)
 }
 
 // real: vidrio que deja pasar la luz y se tiñe con el grosor (en el patio). Sin real: vidrio translúcido (retratos sobre transparente).
 export function materiales(env, real = false) {
-  const S = SUP, huella = repite(S.huella, 1.5, 1)
   const vidrio = (c, at, d) => real
-    ? new T.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.7, ior: 1.52, roughness: 0.09, roughnessMap: huella, attenuationColor: new T.Color(c), attenuationDistance: d, envMap: env, envMapIntensity: 1.9, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1 })
-    : new T.MeshPhysicalMaterial({ color: at, roughness: 0.06, transparent: true, opacity: 0.84, envMap: env, envMapIntensity: 2.1, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1, iridescence: 0.12 })
+    ? mate({ color: 0xffffff, transmission: 1, thickness: 0.7, ior: 1.52, roughness: 0.09, roughnessMap: SUP.huella, attenuationColor: new T.Color(c), attenuationDistance: d, envMap: env, envMapIntensity: 1.9, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1 })
+    : mate({ color: at, roughness: 0.06, transparent: true, opacity: 0.84, envMap: env, envMapIntensity: 2.1, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 1 })
   return {
     ambar: vidrio(0xb4520c, 0x571a03, 0.42),
-    oscuro: real ? new T.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.7, ior: 1.52, roughness: 0.05, attenuationColor: new T.Color(0x3a1406), attenuationDistance: 0.09, envMap: env, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: 0.03 }) : new T.MeshPhysicalMaterial({ color: 0x1c0d07, roughness: 0.09, envMap: env, envMapIntensity: 1.6, clearcoat: 1, clearcoatRoughness: 0.04 }),
-    liquido: new T.MeshPhysicalMaterial({ color: 0x3a1203, roughness: 0.12, envMap: env, envMapIntensity: 0.7, clearcoat: 0.6 }),
-    pipeta: real ? new T.MeshPhysicalMaterial({ color: 0xfff1de, transmission: 1, thickness: 0.08, ior: 1.5, roughness: 0.05, envMap: env }) : new T.MeshPhysicalMaterial({ color: 0xffc98a, roughness: 0.1, envMap: env, transparent: true, opacity: 0.35 }),
-    goma: new T.MeshPhysicalMaterial({ color: 0x0c0b0b, roughness: 0.34, envMap: env, envMapIntensity: 0.9 }),
-    brillo: new T.MeshPhysicalMaterial({ color: 0x090808, roughness: 0.14, envMap: env, envMapIntensity: 1.3, clearcoat: 1, clearcoatRoughness: 0.08 }),
-    crema: new T.MeshPhysicalMaterial({ color: 0xf2e2bd, roughness: 0.3, envMap: env, envMapIntensity: 0.7, clearcoat: 0.6, clearcoatRoughness: 0.15 }),
-    carton: new T.MeshStandardMaterial({ color: 0xb08d63, roughness: 0.95, envMapIntensity: 0.4 }),
-    lechoso: new T.MeshPhysicalMaterial({ color: 0xeadfdd, roughness: 0.28, envMap: env, envMapIntensity: 0.9, clearcoat: 0.5 }),
-    blanco: new T.MeshPhysicalMaterial({ color: 0xf1ece6, roughness: 0.42, envMap: env, envMapIntensity: 0.6, sheen: 0.2 }),
+    oscuro: real ? mate({ color: 0xffffff, transmission: 1, thickness: 0.7, ior: 1.52, roughness: 0.05, attenuationColor: new T.Color(0x3a1406), attenuationDistance: 0.09, envMap: env, envMapIntensity: 1.8, clearcoat: 1, clearcoatRoughness: 0.03 }) : mate({ color: 0x1c0d07, roughness: 0.09, envMap: env, envMapIntensity: 1.6, clearcoat: 1, clearcoatRoughness: 0.04 }),
+    liquido: mate({ color: 0x3a1203, roughness: 0.12, envMap: env, envMapIntensity: 0.7, clearcoat: 0.6 }),
+    pipeta: real ? mate({ color: 0xfff1de, transmission: 1, thickness: 0.08, ior: 1.5, roughness: 0.05, envMap: env }) : mate({ color: 0xffc98a, roughness: 0.1, envMap: env, transparent: true, opacity: 0.35 }),
+    goma: mate({ color: 0x0c0b0b, roughness: 0.34, envMap: env, envMapIntensity: 0.9 }),
+    brillo: mate({ color: 0x090808, roughness: 0.14, envMap: env, envMapIntensity: 1.3, clearcoat: 1, clearcoatRoughness: 0.08 }),
+    crema: mate({ color: 0xf2e2bd, roughness: 0.3, envMap: env, envMapIntensity: 0.7, clearcoat: 0.6, clearcoatRoughness: 0.15 }),
+    carton: mate({ color: 0xb08d63, roughness: 0.95, envMapIntensity: 0.4 }),
+    lechoso: mate({ color: 0xeadfdd, roughness: 0.28, envMap: env, envMapIntensity: 0.9, clearcoat: 0.5 }),
+    blanco: mate({ color: 0xf1ece6, roughness: 0.42, envMap: env, envMapIntensity: 0.6, }),
     // polipropileno blanco del stick: blanco frío, satinado, con piel de naranja y una capa que brilla poco
-    plastico: new T.MeshPhysicalMaterial({ color: 0xf2f6fa, roughness: 0.3, normalMap: repite(S.piel, 6, 5), normalScale: new T.Vector2(0.22, 0.22), clearcoat: 0.55, clearcoatRoughness: 0.2, sheen: 0.12, sheenRoughness: 0.6, sheenColor: 0xffffff, envMap: env, envMapIntensity: 0.85, specularIntensity: 0.7 }),
-    rueda: new T.MeshPhysicalMaterial({ color: 0xeeeeea, roughness: 0.5, envMap: env, envMapIntensity: 0.6, side: T.DoubleSide }),
-    hueco: new T.MeshStandardMaterial({ color: 0xd9d8d3, roughness: 0.6, side: T.DoubleSide }),
-    fibra: repite(S.fibra, 4, 4),
+    plastico: mate({ color: 0xf2f6fa, roughness: 0.3, normalMap: SUP.piel, normalScale: new T.Vector2(0.22, 0.22), clearcoat: 0.55, clearcoatRoughness: 0.2, sheen: 0.12, sheenRoughness: 0.6, sheenColor: 0xffffff, envMap: env, envMapIntensity: 0.85, specularIntensity: 0.7 }),
+    rueda: mate({ color: 0xeeeeea, roughness: 0.5, envMap: env, envMapIntensity: 0.6 }),
+    hueco: mate({ color: 0xd9d8d3, roughness: 0.6 }),
+    fibra: SUP.fibra,
   }
 }
 
@@ -129,11 +153,11 @@ function armaFrasco(tipo, mat) {
     // Medido sobre la foto del producto: frente 0.43 del alto, tapa del 24 %, etiqueta del 33 al 80 % y muesca abajo con la rueda de giro.
     const R = 0.64, Q = P * 0.36, pl = mat.plastico
     const faldon = new T.LatheGeometry([[R - 0.035, 0.012], [R - 0.012, 0], [R, 0.02], [R, 0.3]].map(p => new T.Vector2(...p)), 120, Q / 2, P * 2 - Q)
-    suma(faldon, pl); suma(new T.LatheGeometry([[R - 0.03, 0.3], [R - 0.03, 0.012]].map(p => new T.Vector2(...p)), 120, Q / 2, P * 2 - Q), mat.hueco, 0, false)
-    suma(torno([[0, 0.02], [R - 0.1, 0.02], [R - 0.1, 0.31], [0, 0.31]], 72), mat.hueco, 0, false)
-    suma(estriada(R - 0.055, 0.19, 64, 0.025), mat.rueda, 0.125)
+    suma(faldon, pl); suma(dosCaras(new T.LatheGeometry([[R - 0.03, 0.3], [R - 0.03, 0.012]].map(p => new T.Vector2(...p)), 120, Q / 2, P * 2 - Q)), mat.hueco, 0, false)
+    suma(dosCaras(torno([[0, 0.02], [R - 0.1, 0.02], [R - 0.1, 0.31], [0, 0.31]], 72)), mat.hueco, 0, false)
+    suma(dosCaras(estriada(R - 0.055, 0.19, 64, 0.025)), mat.rueda, 0.125)
     suma(torno([[R, 0.3], [R, 2.2], [R - 0.004, 2.215], [R - 0.022, 2.228], [R - 0.022, 2.244], [0, 2.244]], 120), pl)
-    suma(torno([[0, 2.236], [R - 0.022, 2.236], [R - 0.004, 2.252], [R + 0.004, 2.27], [R + 0.004, 2.74], ...arco(R - 0.2, 2.74, 0.204, 0, P / 2, 14), [0.2, 2.955], [0, 2.965]], 120), pl); suma(torno([[R - 0.003, 2.226], [R - 0.003, 2.258]], 120), new T.MeshStandardMaterial({ color: 0x6d6f75, roughness: 0.8 }), 0, false); suma(torno([[R + 0.001, 0.29], [R + 0.001, 0.31]], 120), new T.MeshStandardMaterial({ color: 0xa9abb0, roughness: 0.7 }), 0, false); for (const o of g.children) if (o.material === pl) o.receiveShadow = true
+    suma(torno([[0, 2.236], [R - 0.022, 2.236], [R - 0.004, 2.252], [R + 0.004, 2.27], [R + 0.004, 2.74], ...arco(R - 0.2, 2.74, 0.204, 0, P / 2, 14), [0.2, 2.955], [0, 2.965]], 120), pl); suma(torno([[R - 0.003, 2.226], [R - 0.003, 2.258]], 120), mate({ color: 0x6d6f75, roughness: 0.8 }), 0, false); suma(torno([[R + 0.001, 0.29], [R + 0.001, 0.31]], 120), mate({ color: 0xa9abb0, roughness: 0.7 }), 0, false); for (const o of g.children) if (o.material === pl) o.receiveShadow = true
     et = { r: R + 0.004, y: 1.25, h: 1.38, ang: P * 0.7, papel: true }
     for (const o of g.children) o.scale.z = 0.56
   } else if (tipo === 'carton') {
@@ -155,7 +179,7 @@ function armaFrasco(tipo, mat) {
     const R = 1.04, j = new T.Group(); g.add(j); const mete = (geo, m) => { const o = new T.Mesh(geo, m); o.castShadow = true; j.add(o); return o }
     mete(torno([[0, 0], [R - 0.14, 0], ...arco(R - 0.14, 0.08, 0.08, -P / 2, 0), [R - 0.06, 0.34], [0, 0.34]], 96), mat.brillo)
     mete(torno([[R - 0.05, 0.36], [R, 0.37], [R, 0.66], ...arco(R - 0.08, 0.66, 0.08, 0, P / 2, 8), [0, 0.74]], 96), mat.brillo)
-    const m = new T.MeshStandardMaterial({ roughness: 0.45, envMapIntensity: 0.7 }), tapa = mete(new T.CircleGeometry(R - 0.13, 96), m); tapa.rotation.x = -P / 2; tapa.position.y = 0.746
+    const m = mate({ roughness: 0.45, envMapIntensity: 0.7 }), tapa = mete(new T.CircleGeometry(R - 0.13, 96), m); tapa.rotation.x = -P / 2; tapa.position.y = 0.746
     j.rotation.x = P / 2 - 0.2; j.position.set(0, R + 0.02, -0.28); g.userData = { etiqueta: m, aspecto: 1, alto: 2.1 }; return g
   } else {
     const R = 0.47
@@ -165,7 +189,7 @@ function armaFrasco(tipo, mat) {
     et = { r: R + 0.006, y: 0.62, h: 0.88, ang: P * 1.72 }
   }
   const geo = new T.CylinderGeometry(et.r, et.r, et.h, 96, 1, true, -et.ang / 2, et.ang)
-  const m = new T.MeshPhysicalMaterial({ roughness: 0.5, envMapIntensity: 0.7, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xffffff, normalMap: mat.fibra, normalScale: new T.Vector2(0.18, 0.18) })
+  const m = mate({ roughness: 0.5, envMapIntensity: 0.7, sheen: 0.35, sheenRoughness: 0.8, sheenColor: 0xffffff, normalMap: mat.fibra, normalScale: new T.Vector2(0.18, 0.18) })
   if (et.papel) Object.assign(m, { roughness: 0.62, sheen: 0.18, clearcoat: 0.12, clearcoatRoughness: 0.5 })
   const etiqueta = new T.Mesh(geo, m); etiqueta.position.y = et.y; etiqueta.castShadow = true; if (tipo === 'stick') etiqueta.scale.z = 0.56; g.add(etiqueta)
   g.userData = { etiqueta: m, aspecto: (et.r * et.ang) / et.h, alto: tipo === 'rollon' ? 2.76 : 3 }
@@ -182,8 +206,9 @@ const cache = new Map()
 export function etiqueta(p, aspecto, logo, escala = 1) {
   const llave = p.slug + ':' + escala
   if (cache.has(llave)) { const t = cache.get(llave); cache.delete(llave); cache.set(llave, t); return t }
-  const H = 1024, W = Math.round(H * aspecto), cv = lienzoNuevo(); cv.width = W; cv.height = H
-  const c = cv.getContext('2d'), x = W / 2, e = p.etiqueta, tinta = '#2b2a33'
+  const H = 1024, W = Math.round(H * aspecto), cv = lienzoNuevo(); cv.width = Math.round(W * escala); cv.height = Math.round(H * escala)
+  const c = cv.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.scale(cv.width / W, cv.height / H)
+  const x = W / 2, e = p.etiqueta, tinta = '#2b2a33'
   c.textAlign = 'center'; c.textBaseline = 'alphabetic'
   const an = W * 0.335
   const log = (cy, s) => c.drawImage(logo, x - s / 2, cy - s / 2, s, s)
@@ -274,10 +299,8 @@ export function etiqueta(p, aspecto, logo, escala = 1) {
     c.fillStyle = e.tinta; c.fillRect(x - an / 2, 832, an, 4)
     c.fillStyle = e.pie; c.fillRect(0, H - 110, W, 110); linea(c, 'CONT. NETO 30 ML', x, H - 35, an, 500, 56, 'normal', '#fff')
   }
-  let fuente = cv
-  if (escala < 1) { fuente = lienzoNuevo(); fuente.width = Math.round(W * escala); fuente.height = Math.round(H * escala); const k = fuente.getContext('2d'); k.imageSmoothingQuality = 'high'; k.drawImage(cv, 0, 0, fuente.width, fuente.height); cv.width = cv.height = 1 }
-  const t = new T.CanvasTexture(fuente); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; cache.set(llave, t)
+  const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; cache.set(llave, t)
   // pocas grandes en memoria: la más vieja se suelta (si sigue a la vista, se vuelve a subir sola)
-  if (escala === 1) { const g = [...cache.keys()].filter(k => k.endsWith(':1')); if (g.length > 7) { cache.get(g[0]).dispose(); cache.delete(g[0]) } }
+  if (escala > 0.5) { const g = [...cache.keys()].filter(k => k.endsWith(':' + escala)); if (g.length > 7) { cache.get(g[0]).dispose(); cache.delete(g[0]) } }
   return t
 }

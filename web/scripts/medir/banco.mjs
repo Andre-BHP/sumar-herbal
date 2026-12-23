@@ -1,44 +1,50 @@
-// Banco de pruebas del 3D sin compilar la tienda: costo por cuadro y foto de cada vista, siempre en el mismo instante.
-// Uso: node scripts/medir/banco.mjs carpeta-de-patio salida movil|escritorio [dia|noche] [CPU=1] [fotos|costo|todo] [vista,vista]
+// Banco del 3D: abre solo el worker del patio (sin la página) en tamaño de celular y dice cuánto tarda cada etapa.
+// Sirve para probar un cambio en segundos, sin compilar la tienda. Uso: node scripts/medir/banco.mjs [veces=3] [FUENTE=src/patio]
+//   LUGAR=2 (patio en el que se abre) NOCHE=1 FOTO=archivo.png PC=1 PROGRAMAS=1 (tiempo de cada programa)
+import { chromium } from '@playwright/test'
+import { build } from 'esbuild'
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import * as esbuild from 'esbuild'
-import { abrir } from './navegador.mjs'
 
-const [patio, salida, equipo, tema = 'dia', cpu = '1', que = 'todo', solo = ''] = process.argv.slice(2)
-const movil = equipo === 'movil'
-const aqui = path.resolve('scripts/medir')
-const { outputFiles } = await esbuild.build({
-  entryPoints: [path.join(aqui, 'banco-pagina.ts')], bundle: true, write: false, format: 'esm', minify: true, target: 'es2022',
-  alias: { ESCENA: path.resolve(patio), '@': path.resolve('src') }, nodePaths: [path.resolve('node_modules')], define: { 'process.env.NEXT_PUBLIC_BASE_PATH': '""', 'process.env.NEXT_PUBLIC_DEMO': '"1"', 'process.env.NEXT_PUBLIC_URL_SITIO': '""' },
-})
-const html = `<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><style>@font-face{font-family:"Sansita Swashed";src:url(/fuentes/sansita-swashed-var.woff2);font-weight:300 900}@font-face{font-family:"Archivo Etiqueta";src:url(/fuentes/archivo-var.woff2);font-weight:100 900;font-stretch:62% 125%}body{margin:0}canvas{width:100vw;height:100vh;display:block}</style><canvas></canvas><script type=module src=/banco.js></script>`
-const s = http.createServer((q, r) => {
+const [veces = '3', fuente = 'src/patio'] = process.argv.slice(2)
+const pc = !!process.env.PC
+const r = await build({ entryPoints: [path.join(fuente, 'patio.worker.js')], bundle: true, minify: true, write: false, format: 'iife', nodePaths: [path.resolve('node_modules')], define: { 'process.env.NODE_ENV': '"production"' } })
+const codigo = r.outputFiles[0].contents
+const datos = await build({ stdin: { contents: `export * from './datos.js'`, resolveDir: path.resolve(fuente) }, bundle: true, write: false, format: 'iife', globalName: 'D' })
+const html = `<!doctype html><meta name=viewport content="width=device-width"><style>html,body{margin:0;height:100%}canvas{width:100%;height:100vh;display:block}</style><canvas></canvas><script>${datos.outputFiles[0].text}</script>`
+const tipo = { '.woff2': 'font/woff2', '.webp': 'image/webp', '.bin': 'application/octet-stream' }
+const srv = http.createServer((q, s) => {
   const u = q.url.split('?')[0]
-  if (u === '/favicon.ico') return r.end()
-  if (u === '/') return r.setHeader('content-type', 'text/html').end(html)
-  if (u === '/banco.js') return r.setHeader('content-type', 'text/javascript').end(outputFiles[0].text)
-  const f = path.join('public', u)
-  fs.existsSync(f) ? r.end(fs.readFileSync(f)) : r.writeHead(404).end()
+  if (u === '/') return s.writeHead(200, { 'content-type': 'text/html' }).end(html)
+  if (u === '/w.js') return s.writeHead(200, { 'content-type': 'text/javascript' }).end(codigo)
+  const f = path.resolve('public' + u)
+  fs.existsSync(f) ? s.writeHead(200, { 'content-type': tipo[path.extname(f)] ?? 'application/octet-stream' }).end(fs.readFileSync(f)) : s.writeHead(404).end()
 }).listen(0)
-const { ctx, p, cerrar } = await abrir(equipo)
-p.on('pageerror', (e) => console.log('ERROR', String(e).slice(0, 300)))
-p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/X4122|X3595/.test(m.text()) && console.log(m.type(), m.text().slice(0, 300)))
-await p.goto(`http://localhost:${s.address().port}/`, { waitUntil: 'load' })
-await p.waitForFunction(() => window.arma)
-if (+cpu > 1) await (await ctx.newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: +cpu })
-const arranque = await p.evaluate(([m, n]) => window.arma(m, n), [movil, tema === 'noche'])
-fs.mkdirSync(salida, { recursive: true })
-const r = {}
-for (const [n, v, ficha] of [['0', 0], ['1', 1], ['2', 2], ['3', 3], ['4', 4], ['5', 5], ['ficha', 3, true]]) {
-  if (que === 'costo' || (solo && !solo.split(',').includes(n))) continue
-  const png = await p.evaluate(async ([v, f]) => { await window.vista(v, f); return window.foto() }, [v, ficha])
-  fs.writeFileSync(path.join(salida, `${equipo}-${tema}-${n}.png`), Buffer.from(png.split(',')[1], 'base64'))
+const base = `http://localhost:${srv.address().port}/`
+const med = (l) => [...l].sort((a, b) => a - b)[l.length >> 1]
+const todo = {}
+for (let n = 0; n < +veces; n++) {
+  const bs = await chromium.launchServer({ channel: 'msedge', headless: true, args: ['--ignore-gpu-blocklist'] }), b = await chromium.connect(bs.wsEndpoint())
+  const ctx = await b.newContext(pc ? { viewport: { width: 1440, height: 900 } } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }), p = await ctx.newPage()
+  p.on('console', (m) => /error|warn/.test(m.type()) && console.log('  consola', m.text().slice(0, 300)))
+  await p.goto(base); await p.waitForTimeout(400)
+  const m = await p.evaluate(async ({ pc, noche, lugar, programas }) => {
+    const c = document.querySelector('canvas'), t0 = performance.now(), w = new Worker('/w.js')
+    const fuera = c.transferControlToOffscreen()
+    const slugs = D.PRODUCTOS.map((p) => p.slug)
+    const listo = new Promise((ok) => (w.onmessage = ({ data: d }) => { if (d.listo) ok([]); if (d.error || d.cae) ok([['ERROR ' + (d.error ?? d.cae), 0]]); (window.msj ??= []).push([Object.keys(d)[0], Math.round(performance.now() - t0)]) }))
+    w.postMessage({ crear: { slugs, base: location.origin, opciones: { movil: !pc, quieto: false, noche, lugar }, lienzo: fuera, medidas: { ancho: innerWidth, alto: innerHeight, dpr: devicePixelRatio } } }, [fuera])
+    window.w = w; window.t0 = performance.timeOrigin + t0
+    const e = await listo
+    return [...e, ['VISTO', Math.round(performance.now() - t0)]]
+  }, { pc, noche: !!process.env.NOCHE, lugar: +(process.env.LUGAR ?? 0) })
+  if (process.env.ESPERA) await p.waitForTimeout(+process.env.ESPERA)
+  const t0 = await p.evaluate(() => window.t0)
+  const marcas = await p.workers()[0]?.evaluate((t0) => performance.getEntriesByType('mark').map((x) => [x.name.replace('patio:', ''), Math.round(performance.timeOrigin + x.startTime - t0), x.detail]), t0).catch(() => [])
+  for (const [k, v] of [...m, ...(marcas ?? [])]) (todo[k] ??= []).push(v)
+  if (process.env.FOTO && !n) { await p.waitForTimeout(+(process.env.TARDE ?? 1500)); await p.screenshot({ path: process.env.FOTO }) }
+  bs.kill()
 }
-for (const [n, a, b] of [['quieta0', 0, 0], ['quieta2', 2, 2], ['de1a2', 1, 2], ['de3a4', 3, 4]]) if (que !== 'fotos') r[n] = await p.evaluate(async ([a, b]) => { await window.vista(a); return window.costo(a, b) }, [a, b])
-await cerrar()
-s.close()
-console.log(`${equipo} ${tema} cpu ${cpu}: arma en ${arranque} ms`)
-for (const [k, v] of Object.entries(r)) console.log(`  ${k}: ${v.ms} ms (${Math.round(1000 / v.ms)} cuadros), js ${v.js} ms, ${v.calls} llamadas, ${Math.round(v.tri / 1000)} mil triángulos`)
+console.log(Object.entries(todo).map(([k, v]) => [k, med(v)]).sort((a, b) => a[1] - b[1]).map((x) => x.join(' ')).join(' | '), ` VISTO: [${todo.VISTO}]`)
 process.exit(0)
