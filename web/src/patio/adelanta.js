@@ -7,9 +7,12 @@
 export function adelanta(archivo, base, slugs, senal) {
   const c = document.querySelector('.escena canvas'), R = document.documentElement, red = navigator.connection
   if (!c || window.__adelanto || (!senal && red && red.saveData) || !c.transferControlToOffscreen || !window.Worker || !window.WebGL2RenderingContext) return
-  const pasos = document.querySelectorAll('.paso'), lugar = () => Math.max(0, Math.min(pasos.length, scrollY / pasos[0].offsetHeight - 0.17))
+  // El alto se mide una vez y al cambiar la ventana: medirlo en cada desplazamiento obliga a acomodar toda la página.
+  const pasos = document.querySelectorAll('.paso')
+  let alto = pasos[0].offsetHeight
+  const lugar = () => Math.max(0, Math.min(pasos.length, scrollY / alto - 0.17))
   const w = new Worker(archivo), A = (window.__adelanto = { w, avisos: [], mal: false, listo: false })
-  const mide = () => ({ ancho: c.clientWidth, alto: c.clientHeight, dpr: devicePixelRatio || 1 }), cambia = () => w.postMessage({ medidas: mide() })
+  const mide = () => ({ ancho: c.clientWidth, alto: c.clientHeight, dpr: devicePixelRatio || 1 }), cambia = () => { alto = pasos[0].offsetHeight; w.postMessage({ medidas: mide() }) }
   let reloj = 0
   const mueve = () => {
     if (!reloj) w.postMessage({ desplaza: true })

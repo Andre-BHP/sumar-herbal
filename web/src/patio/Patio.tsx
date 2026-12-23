@@ -105,7 +105,9 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     })
     const ficha = $<HTMLDialogElement>('#ficha', caja)
     const todos = $('#todos', caja)
-    const lugar = () => Math.max(0, Math.min(N, scrollY / pasos[0].offsetHeight - 0.17))
+    let alto = pasos[0].offsetHeight // se mide al cambiar la ventana, no en cada desplazamiento
+    en('resize', () => { alto = pasos[0].offsetHeight })
+    const lugar = () => Math.max(0, Math.min(N, scrollY / alto - 0.17))
     const titular = $('.titular', caja)
     let puesto = '' // último estado pintado: al desplazar solo se toca la página cuando cambia
     const posicion = () => {
