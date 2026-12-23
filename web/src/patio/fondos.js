@@ -57,7 +57,7 @@ export function semitono(caja) {
     await Promise.all(imgs.map(i => i.decode().catch(() => {})))
     r = Math.min(devicePixelRatio || 1, 2); W = caja.clientWidth; A = caja.clientHeight; if (!W || !A) return
     for (const k of [lienzo, fotos, puntos]) { k.width = Math.round(W * r); k.height = Math.round(A * r) }
-    const f = fotos.getContext('2d'); f.setTransform(r, 0, 0, r, 0, 0); f.clearRect(0, 0, W, A)
+    const f = fotos.getContext('2d', { willReadFrequently: true }); f.setTransform(r, 0, 0, r, 0, 0); f.clearRect(0, 0, W, A)
     for (const i of imgs) f.drawImage(i, i.offsetLeft, i.offsetTop, i.offsetWidth, i.offsetHeight)
     // muestra de baja resolución: un píxel por celda
     const cw = Math.ceil(W / CELDA), ch = Math.ceil(A / CELDA), m = document.createElement('canvas'); m.width = cw; m.height = ch

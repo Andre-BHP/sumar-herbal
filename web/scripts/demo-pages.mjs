@@ -9,6 +9,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import sharp from 'sharp'
+import { calienta } from '../src/patio/calienta.js'
 
 const WEB = path.resolve(import.meta.dirname, '..')
 const SALIDA = path.resolve(WEB, process.argv[2] ?? '../sitio')
@@ -100,7 +101,7 @@ const cargadorPortada = (lista, vuelo) =>
   `<script>(function(){var s=${JSON.stringify(lista)},v=${JSON.stringify(vuelo)},y=0,q=[],R=document.documentElement,E=["pointerdown","pointermove","touchstart","keydown","wheel","scroll","focusin"];${inserta}` +
   `function suelta(){document.removeEventListener("click",atrapa,true)}` +
   `function atrapa(e){var b=e.target&&e.target.closest&&e.target.closest("button:not([popovertarget])");if(!b)return;e.preventDefault();e.stopPropagation();q.push(b);go()}` +
-  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}addEventListener("load",function(){(window.requestIdleCallback||setTimeout)(img,{timeout:1500})});function go(){if(y)return;y=1;window.__senal=1;img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=function(){pon(s)};document.head.appendChild(f);setTimeout(suelta,8000)}` +
+  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}addEventListener("load",function(){(window.requestIdleCallback||setTimeout)(function(){img();setTimeout(function(){y||calienta()},100)},{timeout:1500})});${calienta};function go(){if(y)return;y=1;window.__senal=1;if(window.__caliente)window.__caliente.remove();img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=function(){pon(s)};document.head.appendChild(f);setTimeout(suelta,8000)}` +
   `E.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});document.addEventListener("click",atrapa,true);` +
   `addEventListener("sumar:listo",function(){suelta();requestAnimationFrame(function(){q.splice(0).forEach(function(b){b.click()})})})})()</script>`
 const posponer = (dir) => {
@@ -141,6 +142,15 @@ const posponer = (dir) => {
   }
 }
 posponer(SALIDA)
+// Chrome y Edge compilan estos archivos completos en otro hilo mientras bajan; sin la marca, React se compilaba en el
+// hilo de la página al ejecutarse (0.3 s con CPU 4x). Los demás navegadores la ignoran. Solo lo que usa la tienda al
+// arrancar: con todo marcado se gastaría memoria de más.
+const arranque = new Set([...fs.readFileSync(path.join(SALIDA, 'index.html'), 'utf8').matchAll(/_next\/static\/chunks\/[^"\\]+\.js/g)].map((m) => decodeURIComponent(m[0])))
+for (const f of arranque) {
+  const p = path.join(SALIDA, f)
+  if (fs.existsSync(p) && !/polyfill/.test(f)) fs.writeFileSync(p, '//# allFunctionsCalledOnLoad\n' + fs.readFileSync(p, 'utf8'))
+}
+console.log(`demo: ${arranque.size} archivos de arranque se compilan en otro hilo`)
 // GitHub Pages sirve 404.html para cualquier ruta que no existe.
 if (fs.existsSync(path.join(SALIDA, '404', 'index.html'))) fs.copyFileSync(path.join(SALIDA, '404', 'index.html'), path.join(SALIDA, '404.html'))
 console.log(`demo: sitio en ${SALIDA} con base ${BASE}`)

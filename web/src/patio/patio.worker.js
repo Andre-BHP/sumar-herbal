@@ -1,5 +1,5 @@
 // El patio 3D en un hilo aparte: así dibujar nunca detiene el desplazamiento ni los toques. Lo maneja puente.ts.
-import { crearPatio } from './escena.js'
+import { crearPatio, desplaza } from './escena.js'
 
 let patio = null, lienzo = null
 const cola = []
@@ -28,6 +28,7 @@ async function crear({ fuentes, logo, ...d }) {
 
 self.onmessage = ({ data: d }) => {
   if (d.crear) crear(d.crear).catch((e) => self.postMessage({ error: String(e?.message ?? e) }))
+  else if (d.desplaza != null) desplaza(d.desplaza)
   else if (d.medidas) { medidas(d.medidas); self.dispatchEvent(new Event('resize')) }
   else if (patio) patio[d.m](...d.a)
   else cola.push([d.m, d.a])

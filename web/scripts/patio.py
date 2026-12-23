@@ -29,6 +29,10 @@ for _x, _y in [("lienzo.className = 'semitono'; caja.append(lienzo)", "lienzo.cl
 for _x, _y in [("CELDA = 7", "CELDA = 4"), ("v = (clara ? L : 1 - L) * 0.85 + 0.15,", "v = Math.min(1, Math.max(0, ((clara ? L : 1 - L) - 0.12) / 0.8)) ** 1.7 * 0.94 + 0.06,")]:
     assert _g.count(_x) == 1, _x
     _g = _g.replace(_x, _y)
+# Las fotos se juntan en un lienzo de memoria: leerlas de la tarjeta de video detenía la página hasta 0.7 s.
+_x = "f = fotos.getContext('2d');"
+assert _g.count(_x) == 1
+_g = _g.replace(_x, "f = fotos.getContext('2d', { willReadFrequently: true });")
 (DEST / 'fondos.js').write_text(_g, 'utf-8', newline='\n')
 # Etiquetas de los frascos con la Archivo de ancho variable (ver las fuentes abajo).
 _f = (DEST / 'frascos.js').read_text('utf-8')
@@ -168,8 +172,14 @@ cambia("function entorno(renderer) {", """// Marcas para medir el arranque (scri
 const marca = n => performance.mark('patio:' + n)
 // Cede el hilo si ya se usaron 8 ms, para que la página siga respondiendo mientras se arma el patio.
 let ultimo = 0
+// Mientras la persona desplaza, el armado no le manda nada nuevo a la tarjeta de video: la página la necesita entera.
+// Se ve la imagen fija del patio y el 3D sigue armándose en cuanto se detiene (lo avisa puente.ts).
+let mueve = false
+export const desplaza = si => { mueve = si }
+const calma = async () => { while (mueve) await new Promise(r => setTimeout(r, 50)) }
 const respiro = async () => {
-  if (performance.now() - ultimo < 8) return
+  if (mueve) await calma()
+  else if (performance.now() - ultimo < 8) return
   await (globalThis.scheduler?.yield ? scheduler.yield() : new Promise(r => setTimeout(r)))
   ultimo = performance.now()
 }
@@ -182,7 +192,7 @@ const gpuLibre = async renderer => {
     await new Promise(r => setTimeout(r, 4)); const e = gl.clientWaitSync(f, 0, 0)
     if (e === gl.ALREADY_SIGNALED || e === gl.CONDITION_SATISFIED || e === gl.WAIT_FAILED) break
   }
-  gl.deleteSync(f); ultimo = performance.now()
+  gl.deleteSync(f); await calma(); ultimo = performance.now()
 }
 // La primera consulta de uniformes de cada programa es síncrona: se hace una por una, con la cola vacía.
 const alista = async renderer => { await gpuLibre(renderer); for (const p of [...renderer.info.programs]) { p.getUniforms(); p.getAttributes(); await respiro() } }
@@ -272,19 +282,21 @@ e = _re.sub(r"  renderer\.setRenderTarget\(rt\); const ocultos = \[\].*?id = req
   const compila = (que, camara, meta, destino = rt) => { renderer.setRenderTarget(destino); const p = renderer.compileAsync(que, camara, meta); renderer.setRenderTarget(null); return p }
   const listo = (async () => {
     // De un material a la vez: mandar todos juntos llena la cola de la tarjeta de video y detiene la página.
-    marca('compila'); const espera = [], vistos = new Set()
+    marca('compila'); const espera = [], enVuelo = [], vistos = new Set()
+    // Seis a la vez: con todos en fila, los programas de la propia página esperaban detrás medio segundo.
+    const turno = async () => { enVuelo.push(espera.at(-1)); if (enVuelo.length > 5) await enVuelo.shift(); await gpuLibre(renderer) }
     for (const o of mallas) {
       const k = [].concat(o.material).map(m => m.uuid) + '|' + o.receiveShadow + '|' + Object.keys(o.geometry.attributes)
       if (vistos.has(k)) continue
       vistos.add(k); const suelta = new T.Mesh(o.geometry, o.material); suelta.receiveShadow = o.receiveShadow
       const n = renderer.info.programs.length; espera.push(compila(suelta, cam, escena))
-      await (renderer.info.programs.length > n ? gpuLibre(renderer) : respiro())
+      await (renderer.info.programs.length > n ? turno() : respiro())
      ; if (muerto) return
     }
-    for (const o of gS.children) { espera.push(compila(o, sol.shadow.camera, escena)); await gpuLibre(renderer); if (muerto) return }
+    for (const o of gS.children) { espera.push(compila(o, sol.shadow.camera, escena)); await turno(); if (muerto) return }
     for (const [m, d] of [[mAo, rtAo], [mFin, null]]) { pase.material = m; espera.push(compila(eP, cP, null, d)) }
     await Promise.all(espera); marca('texturas')
-    for (const t of texturas) { await respiro(); if (muerto) return; renderer.initTexture(t) }
+    for (const t of texturas) { renderer.initTexture(t); await gpuLibre(renderer); if (muerto) return } // una por una: juntas ocupaban la tarjeta 0.7 s y la página esperaba
     marca('uniformes'); await alista(renderer); if (muerto) return
     marca('pase')
     // Un pase con todo visible sube geometrías y sombras; el siguiente cuadro ya es el normal.

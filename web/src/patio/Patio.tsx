@@ -9,6 +9,7 @@ import { useCarrito, type LineaCarrito } from '@/tienda/carrito'
 import type { Patio3D } from './puente'
 import { semitono, topografia } from './fondos.js'
 import { trazos } from './trazos'
+import { calienta } from './calienta.js'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import type { DatosPatio } from './plantilla'
 import { pub } from '@/tienda/ruta'
@@ -50,7 +51,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       .filter((p) => D.productos[p.slug])
       .map((p) => ({ ...p, ...D.productos[p.slug] })) as P[]
     const por = (s: string) => prods.find((p) => p.slug === s)!
-    const pesos = (n: number) => '$' + n.toLocaleString('es-MX')
+    // Sin toLocaleString: la primera llamada carga los datos de idioma (0.1 s con CPU 4x).
+    const pesos = (n: number) => '$' + String(n).replace(/\B(?=(\d{3})+(?!\d))/, ',')
     const deLinea = (id: string) => prods.filter((p) => p.linea === id)
     const indice = (id: string) => lineas.findIndex((l) => l.id === id)
     const actual: Record<string, string> = Object.fromEntries(
@@ -326,7 +328,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     })
 
     // Letrero de cada patio
-    const pintaRotulo = (id: string) => {
+    const pintaRotulo = (id: string, primera = false) => {
       const s = $(`#${id}`, caja),
         p = por(actual[id]),
         l = deLinea(id)
@@ -342,7 +344,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       $$<HTMLElement>('.nicho', s).forEach((b) => {
         const si = b.dataset.slug === p.slug
         b.setAttribute('aria-pressed', String(si))
-        if (si) {
+        // La primera vez ya está en su lugar: medir los cinco rótulos obligaba a acomodar la página cinco veces.
+        if (si && !(primera && !b.previousElementSibling)) {
           const t = b.parentElement!
           t.scrollTo({
             left: b.offsetLeft - t.clientWidth / 2 + b.offsetWidth / 2,
@@ -685,7 +688,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       },
       true,
     )
-    lineas.forEach((l) => pintaRotulo(l.id))
+    lineas.forEach((l) => pintaRotulo(l.id, true))
     pintaFavs()
 
     // Tema: la escena 3D cambia los muros y la luz; los productos no.
@@ -728,29 +731,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       )
     else if (location.hash === '#todos') requestAnimationFrame(() => todos.scrollIntoView())
 
-    // La tarjeta de video prepara sus programas (vidrio, grano, sombras) la primera vez que pinta un panel: 150 a 300 ms
-    // en los que el primer desplazamiento se detenía. Se pinta antes una copia casi transparente, mientras carga el 3D.
-    const calienta = () => {
-      const copia = document.createElement('div')
-      copia.className = 'paso activo'
-      copia.inert = true
-      copia.setAttribute('aria-hidden', 'true')
-      copia.style.cssText = 'position:fixed;inset:0;height:100%;margin:0;opacity:.01;pointer-events:none;z-index:1;content-visibility:visible'
-      const panel = $('.rotulo', caja).cloneNode(true) as HTMLElement
-      const pieza = molde?.content.querySelector('.pieza')?.cloneNode(true) as HTMLElement | undefined
-      copia.append(panel)
-      if (pieza) {
-        pieza.style.cssText = 'position:absolute;left:0;top:0;width:12rem;content-visibility:visible'
-        copia.append(pieza)
-      }
-      for (const e of copia.querySelectorAll('[id],[data-slug],[aria-labelledby]'))
-        for (const n of ['id', 'data-slug', 'aria-labelledby']) e.removeAttribute(n)
-      viste(copia, por(actual[lineas[0].id]))
-      caja.append(copia)
-      const quita = () => copia.remove()
-      const reloj = setTimeout(quita, 1200)
-      limpiar.push(() => (clearTimeout(reloj), quita()))
-    }
+    // En la demostración estática ya se hizo antes de que llegara React (scripts/demo-pages.mjs).
+    ;(window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300)))(calienta)
 
     // 3D: si el equipo no puede, se quedan las imágenes del mismo patio.
     // Se arma con la primera señal de la persona (mover, tocar, desplazar o una tecla): mientras, se ve la
@@ -770,7 +752,6 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       await primeraSenal()
       if (!vivo) return
       const { abrirPatio } = await import('./puente')
-      if (vivo) calienta()
       const logo = new Image()
       logo.src = pub('/img/patio/logo.webp')
       await Promise.all([
@@ -782,7 +763,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 60)))
       if (!vivo) return
       try {
-        if (!document.createElement('canvas').getContext('webgl2')) return
+        // Si hay WebGL2 de verdad lo prueba el worker (puente.ts): crear el contexto aquí detenía la página 0.4 s.
+        if (typeof WebGL2RenderingContext === 'undefined') return
         const nuevo = await abrirPatio({
           lienzo: $('.escena canvas', caja),
           lineas,

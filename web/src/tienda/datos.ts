@@ -17,13 +17,15 @@ export const CORREO = 'sumar.natural@gmail.com'
 export const INSTAGRAM = 'https://www.instagram.com/sumar.herbal/'
 export const SITIO = process.env.NEXT_PUBLIC_URL_SITIO ?? 'http://localhost:3000'
 
-const MXN = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 2 })
-export const pesos = (c: number | null | undefined) => (c == null ? '' : MXN.format(c / 100))
+// Intl carga los datos de idioma al crearse (0.14 s con CPU 4x): solo cuando de verdad se escribe un precio o una fecha.
+let mxn: Intl.NumberFormat | undefined, dia: Intl.DateTimeFormat | undefined
+const MXN = () => (mxn ??= new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 2 }))
+export const pesos = (c: number | null | undefined) => (c == null ? '' : MXN().format(c / 100))
 
 export const whatsapp = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
 
-const FECHA = new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' })
-export const fecha = (iso?: string | null) => (iso ? FECHA.format(new Date(iso)) : '')
+const FECHA = () => (dia ??= new Intl.DateTimeFormat('es-MX', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Mexico_City' }))
+export const fecha = (iso?: string | null) => (iso ? FECHA().format(new Date(iso)) : '')
 
 export const ESTADOS: Record<string, string> = {
   pendiente: 'Pendiente de pago',

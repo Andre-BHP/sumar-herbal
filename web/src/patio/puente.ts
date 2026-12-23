@@ -49,6 +49,22 @@ const fresco = (lienzo: HTMLCanvasElement) => {
   return otro
 }
 
+/** Avisa si la persona está desplazando, para que el armado del 3D espere. Devuelve cómo dejar de avisar. */
+const vigila = (avisa: (si: boolean) => void) => {
+  let reloj = 0
+  const mueve = () => {
+    if (!reloj) avisa(true)
+    clearTimeout(reloj)
+    reloj = window.setTimeout(() => ((reloj = 0), avisa(false)), 200)
+  }
+  addEventListener('scroll', mueve, { passive: true })
+  return () => {
+    removeEventListener('scroll', mueve)
+    clearTimeout(reloj)
+    avisa(false)
+  }
+}
+
 async function aparte(o: Opciones): Promise<Patio3D> {
   const lienzo = o.lienzo
   const mide = () => ({ ancho: lienzo.clientWidth, alto: lienzo.clientHeight, dpr: devicePixelRatio || 1 })
@@ -57,7 +73,9 @@ async function aparte(o: Opciones): Promise<Patio3D> {
   const cambia = () => w.postMessage({ medidas: mide() })
   let zonas: Zonas = { i: -1, rayo: [], items: [], toca: null }
   let resaltado: string | null = null
+  const deja = vigila((si) => w.postMessage({ desplaza: si }))
   const destruir = () => {
+    deja()
     removeEventListener('resize', cambia)
     w.terminate()
   }
@@ -67,7 +85,10 @@ async function aparte(o: Opciones): Promise<Patio3D> {
   w.onmessage = ({ data: d }) => {
     if (d.zonas) zonas = d.zonas
     else if (d.creado) creado()
-    else if (d.listo) avisa()
+    else if (d.listo) {
+      deja()
+      avisa()
+    }
     else if (d.error) falla(new Error(d.error))
   }
   w.onerror = (e) => falla(new Error(e.message || 'el worker no cargó'))
@@ -137,8 +158,20 @@ export async function abrirPatio(o: Opciones): Promise<Patio3D> {
     } catch (e) {
       console.info('3D en la página:', (e as Error).message)
     }
-  const { crearPatio } = (await import('./escena.js')) as unknown as { crearPatio: (o: Opciones) => Promise<Patio3D> }
+  if (!document.createElement('canvas').getContext('webgl2')) throw new Error('sin WebGL2')
+  const { crearPatio, desplaza } = (await import('./escena.js')) as unknown as {
+    crearPatio: (o: Opciones) => Promise<Patio3D>
+    desplaza: (si: boolean) => void
+  }
   const propio = fresco(lienzo)
   propio.dataset.usado = '1'
-  return crearPatio({ ...o, lienzo: propio })
+  const deja = vigila(desplaza)
+  try {
+    const patio = await crearPatio({ ...o, lienzo: propio })
+    patio.listo.finally(deja)
+    return patio
+  } catch (e) {
+    deja()
+    throw e
+  }
 }
