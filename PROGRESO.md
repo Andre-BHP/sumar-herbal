@@ -43,7 +43,21 @@ Por etapa, milisegundos desde abrir (antes con un toque, ahora sin tocar nada; t
 | Memoria de video en celular | 719 MB | 312 MB (la meta era 300) |
 | Memoria de video en computadora | 870 MB | 657 MB |
 
-Lo que no se cumple: la tarea más larga queda en 143 ms (la meta era 133), la memoria se pasa por 12 MB, y con la computadora ocupada las pausas pasan de 200 ms. En 1 de 4 corridas con CPU 4x, desplazando sin parar antes de que el 3D terminara, abrió hasta 6.5 s después (la publicada, 8.1 a 8.7 s en las cuatro).
+En vivo, en https://andre-bhp.github.io/sumar-herbal/ (`e4f1f15`, 2026-12-24, celular simulado en esta computadora):
+
+| Medida | En vivo | Meta |
+|---|---|---|
+| 3D sin tocar nada (mediana de 3) | 2.3 s (2.0 a 2.8) | 2.5 s |
+| 3D desplazando | 3.2 s (3.1 a 3.4) | 3.5 s |
+| 3D en celular lento | 3.9 s (3.5 a 4.9) | 5 s |
+| 3D en segunda visita | 1.2 s (1.2 a 1.3) | 1.5 s |
+| Tarea más larga con el 3D abierto, CPU 4x | 131 ms (114 a 156) | 133 ms |
+| Pausa más larga al recorrer, celular CPU 4x | 400 a 483 ms: no se cumple | 200 ms |
+| Lo mismo en computadora, de noche (2 corridas) | 167 y 464 ms: una no cumple | 200 ms |
+| Lighthouse de celular: portada, catálogo, ficha | 99, 93, 98 | 95 |
+| LCP: portada, catálogo, ficha | 2.1, 3.2, 2.3 s | 2.5 s |
+
+Lo que no se cumple: la tarea más larga quedó en 143 ms en la comparación local (la meta era 133), la memoria se pasa por 12 MB, y con la computadora ocupada las pausas pasan de 200 ms. En 1 de 4 corridas con CPU 4x, desplazando sin parar antes de que el 3D terminara, abrió hasta 6.5 s después (la publicada, 8.1 a 8.7 s en las cuatro).
 
 La tarea larga había empeorado a 199 ms en una versión intermedia: al quitar del arranque la medida de los cinco letreros, cada uno se acomodaba al destaparse su patio. Ahora se acomodan antes, uno por rato libre (`mideUno` en `Patio.tsx`).
 
