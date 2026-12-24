@@ -68,6 +68,7 @@ Pausas y caídas (2026-12-23; medidas en `CALIFICACION.md`):
 | Las plantas se siguen calculando en el teléfono | Guardadas pesarían unos 2 MB: tarda más bajarlas que calcularlas | `web/src/patio/plantas.js` |
 | `src/patio/*.js` ya no se generan con `patio.py`: se editan ahí. Donde esta tabla dice «`cambia` … en `patio.py`», el valor vive ahora en `src/patio/escena.js` | El arranque se reescribió | `git show e08bb6f:web/scripts/patio.py` |
 | El catálogo de la portada se arma 1 s después de arrancar, sin esperar al 3D | Coincidía con el último patio destapándose | `pronto` en `Patio.tsx` |
+| Los letreros de los patios se acomodan poco después de arrancar, uno por rato libre | Hechos juntos detenían el arranque; dejados para el final cargaban el cuadro en que aparece cada patio | `mideUno` en `Patio.tsx` |
 | Si el 3D ya abierto se cae, vuelve la imagen fija y se reintenta una sola vez | Antes quedaba un lienzo vacío encima de la imagen | `cae` en `Patio.tsx` |
 | Sin tarjeta de video real no se abre el 3D | Dibujado por software va a uno o dos cuadros | `failIfMajorPerformanceCaveat` en `patio.py` |
 | «Ver de cerca» sin 3D enseña la foto del producto | La imagen fija del patio enseña otro frasco | `.giro img` al final de `patio-extra.css` |

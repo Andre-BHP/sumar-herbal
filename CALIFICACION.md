@@ -131,6 +131,14 @@ Toda la portada de arriba a abajo en 6 s, carga nueva cada vez, 3 corridas por c
 - **Si el 3D se cae, ahora queda la imagen fija y se puede comprar.** Antes quedaba un lienzo vacío. `scripts/medir/caida.mjs` lo provoca de siete maneras (sin WebGL, worker que no carga, contexto perdido una vez y siempre, error, worker colgado, tarjeta reiniciada) y en cada una salta de patio, abre la ficha, agrega a la bolsa y llega al pago.
 - De paso: «Ver de cerca» sin 3D enseñaba otro producto; ya enseña el correcto.
 
+## 3D en celular (2026-12-24)
+
+- Las tablas de tiempos, pausas, memoria y Lighthouse, contra la publicada `7082e61`, están en [`PROGRESO.md`](PROGRESO.md), sección «3D en celular».
+- **Corrige lo de arriba:** el 3D ya no espera a que la persona pare. Desplazando desde el inicio en celular aparece a los 3.1 s, no a los 12.
+- La memoria de video bajó de 720 a 312 MB en celular y de 870 a 657 en computadora. No se repitió la prueba de varias portadas abiertas a la vez.
+- Las siete caídas de `caida.mjs`, el teclado, los saltos y los cuatro recorridos salieron sin errores en la versión final.
+- La nota A se queda en 87: no se volvió a calificar.
+
 ## Nota B
 
 Cada ronda la calificó un agente distinto, de solo lectura, sin ver el código ni mi opinión. No pudo probar el movimiento: solo vio fotos fijas.

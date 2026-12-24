@@ -2,9 +2,9 @@
 
 Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/sumar-herbal` (público desde 2026-12-11; Pages solo publica la muestra de diseño).
 
-## Estado (2026-12-23)
+## Estado (2026-12-24)
 
-- Publicado en Pages: `d025f4f`. Nota A 87 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
+- Publicado en Pages: `e4cf389` (3D rápido en celular). Nota A 87 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
 - Hecho: 3D más ligero, con rótulos nítidos y productos sin teñir; catálogo pintado desde el HTML; 404, ficha, pago de prueba, pie y tema oscuro corregidos.
 - Falta de mi parte: el 3D en computadora dibuja 46 a 47 cuadros de 55 (tope de la tarjeta de video sin bajar calidad); LCP del catálogo bajo 2.5 s; probar en un teléfono real.
 - Espera a André: Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
@@ -15,12 +15,12 @@ Queja de André: «en el celular carga demasiado lento el 3d de sumar». Tiempo 
 
 | Caso | Antes | Ahora | Meta |
 |---|---|---|---|
-| Sin tocar nada | no aparecía | 1.7 s | 2.5 s |
-| Desplazando desde el inicio | 9.4 s | 2.8 s | 3.5 s |
-| Celular lento (4G, CPU 4x) | 9.8 s, con un toque | 3.0 s, sin tocar | 5 s |
-| Segunda visita | 4.4 s, con un toque | 0.9 s, sin tocar | 1.5 s |
+| Sin tocar nada | no aparecía | 1.9 s | 2.5 s |
+| Desplazando desde el inicio | 9.4 s | 3.1 s | 3.5 s |
+| Celular lento (4G, CPU 4x) | 9.8 s, con un toque | 3.6 s, sin tocar | 5 s |
+| Segunda visita | 4.4 s, con un toque | 1.1 s, sin tocar | 1.5 s |
 
-Por etapa, milisegundos desde abrir (antes con un toque, ahora sin tocar nada):
+Por etapa, milisegundos desde abrir (antes con un toque, ahora sin tocar nada; tomada en `dfba43e`, unos 0.2 s más rápida que la versión final ese día):
 
 | Etapa | Antes | Ahora | Qué cambió |
 |---|---|---|---|
@@ -32,12 +32,20 @@ Por etapa, milisegundos desde abrir (antes con un toque, ahora sin tocar nada):
 | Primer cuadro | 9104 | 1666 | |
 | Listo | 9231 | 1711 | |
 
-| Otras medidas | Antes | Ahora |
+| Otras medidas (publicada y nueva en corridas alternadas) | Antes | Ahora |
 |---|---|---|
-| Pausa más larga al recorrer la portada, celular CPU 4x (3 corridas alternadas) | 567 a 750 ms | 133 a 167 ms |
-| Lo mismo en computadora, de noche | 733 a 900 ms | 84 a 133 ms |
+| Pausa más larga al recorrer la portada, celular CPU 4x, computadora libre (3 corridas) | 567 a 750 ms | 133 a 167 ms |
+| Lo mismo con la computadora ocupada (4 corridas) | 717 a 917 ms | 283 a 367 ms |
+| Lo mismo en computadora, de noche | 700 a 900 ms | 84 a 217 ms |
+| Tarea más larga ya con el 3D abierto, CPU 4x (mediana de 6) | 167 ms | 143 ms |
+| Lighthouse de celular: portada, catálogo, ficha (mediana de 3) | 97, 84, 98 | 98, 86, 97 |
+| Cuadros por segundo del 3D al desplazar, celular CPU 4x y computadora | 44 y 41 | 46 y 42 |
 | Memoria de video en celular | 719 MB | 312 MB (la meta era 300) |
 | Memoria de video en computadora | 870 MB | 657 MB |
+
+Lo que no se cumple: la tarea más larga queda en 143 ms (la meta era 133), la memoria se pasa por 12 MB, y con la computadora ocupada las pausas pasan de 200 ms. En 1 de 4 corridas con CPU 4x, desplazando sin parar antes de que el 3D terminara, abrió hasta 6.5 s después (la publicada, 8.1 a 8.7 s en las cuatro).
+
+La tarea larga había empeorado a 199 ms en una versión intermedia: al quitar del arranque la medida de los cinco letreros, cada uno se acomodaba al destaparse su patio. Ahora se acomodan antes, uno por rato libre (`mideUno` en `Patio.tsx`).
 
 ## Fases
 
