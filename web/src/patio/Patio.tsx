@@ -710,6 +710,17 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     )
     lineas.forEach((l) => pintaRotulo(l.id, true))
     pintaFavs()
+    // Cada patio está oculto para el navegador hasta que se acerca (content-visibility) y acomodar su letrero al destaparlo
+    // sumaba 30 a 50 ms a ese cuadro con CPU 4x. Se acomodan antes, uno por rato libre: los cinco juntos detenían el arranque.
+    const porMedir = $$('.paso .rotulo', caja)
+    const mideUno = () => {
+      const x = porMedir.shift()
+      if (!x || !vivo) return
+      void x.offsetHeight
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(mideUno, { timeout: 300 })
+      else setTimeout(mideUno, 60)
+    }
+    setTimeout(mideUno, 100)
 
     // Tema: la escena 3D cambia los muros y la luz; los productos no.
     enDoc('tema', () => {

@@ -14,7 +14,7 @@ while :; do
     # Con más de 30 minutos quedó olvidada: se toma.
     [ -n "$(find "$T" -maxdepth 0 -mmin +30 2>/dev/null)" ] && break
   fi
-  sleep 1
+  sleep 3
 done
 echo "$YO $(date '+%F %H:%M')" > "$T/quien.txt"
 trap 'grep -q "^$YO" "$T/quien.txt" 2>/dev/null && rm "$T/quien.txt" && rmdir "$T"' EXIT INT TERM
