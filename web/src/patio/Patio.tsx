@@ -12,7 +12,6 @@ import { trazos } from './trazos'
 import { calienta } from './calienta.js'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import type { DatosPatio } from './plantilla'
-import { pub } from '@/tienda/ruta'
 
 type P = (typeof PRODUCTOS)[number] & DatosPatio['productos'][string]
 
