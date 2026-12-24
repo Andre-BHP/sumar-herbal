@@ -1,4 +1,3 @@
-import { VERTICAL } from '@/patio/plantilla'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { ICONOS } from '@/patio/cuerpo'
@@ -10,7 +9,7 @@ import { TemaProvider } from '@/tienda/componentes/Tema'
 import { SITIO } from '@/tienda/datos'
 import '@/patio/patio.css'
 import './globales.css'
-import { BASE, pub } from '@/tienda/ruta'
+import { pub } from '@/tienda/ruta'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
@@ -23,10 +22,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#fff5ea', width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' }
 
 // Antes de pintar: tema guardado o el del equipo, sin parpadeo.
-// En el inicio, además, precarga con prioridad alta la imagen fija del patio del tema que se va a ver (es lo más
-// grande de la primera pantalla mientras el 3D no se arma).
-const ANTES = `try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}` +
-  `try{if(location.pathname.replace(/\\/$/,"")===${JSON.stringify(BASE)}){var q=${JSON.stringify(pub('/img/patio/'))}+"quieta-"+(document.documentElement.classList.contains("oscuro")?"noche-":"")+"0",l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";if(matchMedia("${VERTICAL}").matches)l.href=q+"-v.webp";else{l.imageSrcset=q+"-800.webp 800w, "+q+".webp 1600w";l.imageSizes="100vw";l.href=q+".webp"}document.head.appendChild(l)}}catch(e){}`
+const ANTES = `try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}`
 
 export default function Raiz({ children }: { children: ReactNode }) {
   return (

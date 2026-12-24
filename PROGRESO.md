@@ -2,12 +2,42 @@
 
 Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/sumar-herbal` (público desde 2026-12-11; Pages solo publica la muestra de diseño).
 
-## Estado (2026-12-22)
+## Estado (2026-12-23)
 
 - Publicado en Pages: `d025f4f`. Nota A 87 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
 - Hecho: 3D más ligero, con rótulos nítidos y productos sin teñir; catálogo pintado desde el HTML; 404, ficha, pago de prueba, pie y tema oscuro corregidos.
 - Falta de mi parte: el 3D en computadora dibuja 46 a 47 cuadros de 55 (tope de la tarjeta de video sin bajar calidad); LCP del catálogo bajo 2.5 s; probar en un teléfono real.
 - Espera a André: Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
+
+## 3D en celular (2026-12-23)
+
+Queja de André: «en el celular carga demasiado lento el 3d de sumar». Tiempo desde abrir la página hasta ver el 3D, mediana de 3 corridas, celular simulado de 390 px en esta computadora. **La emulación no imita la tarjeta de video de un teléfono: falta el teléfono de André.**
+
+| Caso | Antes | Ahora | Meta |
+|---|---|---|---|
+| Sin tocar nada | no aparecía | 1.7 s | 2.5 s |
+| Desplazando desde el inicio | 9.4 s | 2.8 s | 3.5 s |
+| Celular lento (4G, CPU 4x) | 9.8 s, con un toque | 3.0 s, sin tocar | 5 s |
+| Segunda visita | 4.4 s, con un toque | 0.9 s, sin tocar | 1.5 s |
+
+Por etapa, milisegundos desde abrir (antes con un toque, ahora sin tocar nada):
+
+| Etapa | Antes | Ahora | Qué cambió |
+|---|---|---|---|
+| Hilo del 3D en marcha | 3426 | 329 | Empieza al terminar de cargar, antes que React |
+| Reflejos | 3665 | con la descarga | Vienen calculados (69 KB) |
+| Piezas y frascos armados | 4334 | 1390 | Etiquetas chicas primero, se afinan después |
+| Programas de la tarjeta de video | 5965 | 1410 | Se piden al inicio y todos los frascos comparten uno |
+| Texturas subidas | 8045 | 1418 | Menos y más chicas |
+| Primer cuadro | 9104 | 1666 | |
+| Listo | 9231 | 1711 | |
+
+| Otras medidas | Antes | Ahora |
+|---|---|---|
+| Pausa más larga al recorrer la portada, celular CPU 4x (3 corridas alternadas) | 567 a 750 ms | 133 a 167 ms |
+| Lo mismo en computadora, de noche | 733 a 900 ms | 84 a 133 ms |
+| Memoria de video en celular | 719 MB | 312 MB (la meta era 300) |
+| Memoria de video en computadora | 870 MB | 657 MB |
 
 ## Fases
 

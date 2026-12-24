@@ -22,7 +22,9 @@ for (let n = 0; n < +corridas; n++) {
   await p.waitForTimeout(3000)
   await p.touchscreen.tap(200, 700)
   await p.waitForFunction(() => document.documentElement.classList.contains('con3d'), null, { timeout: 90000 })
-  await p.waitForTimeout(4000)
+  // HASTA=ms: empieza a esa edad de la página, para comparar versiones que abren el 3D en momentos distintos.
+  if (process.env.HASTA) await p.waitForFunction((ms) => performance.now() > ms, +process.env.HASTA, { timeout: 90000 })
+  else await p.waitForTimeout(4000)
   // Por CDP y no con p.evaluate ni locator: Playwright inyecta su código en la página (140 ms o más con CPU 4x) y
   // esa tarea larga se contaba como si fuera de la tienda.
   const corre = async (expression) => (await cdp.send('Runtime.evaluate', { expression, returnByValue: true })).result.value
