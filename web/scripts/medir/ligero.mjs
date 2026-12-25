@@ -41,7 +41,7 @@ const abre = async ({ freno = 1, tema = 'light', guardado = {}, ruta = '', ancho
   await p.goto(base + ruta, { waitUntil: 'load' })
   return { p, errores, pedidos, ctx, frena: (n) => p.evaluate((n) => window.__w.forEach((w) => w.postMessage({ frena: n })), n), fin: () => { di(!errores.length, 'sin errores', [...new Set(errores)].join(' | ').slice(0, 200)); srv.kill() } }
 }
-const lcp = (p) => p.evaluate(() => new Promise((k) => { let u = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (u = e.startTime))).observe({ type: 'largest-contentful-paint', buffered: true }); setTimeout(() => k(Math.round(u)), 300) }))
+const lcp = (p) => p.evaluate(() => new Promise((k) => { let u = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (u = e.startTime))).observe({ type: 'largest-contentful-paint', buffered: true }); const t0 = performance.now(), f = () => (u || performance.now() - t0 > 8000 ? setTimeout(() => k(Math.round(u) || 99999), 300) : setTimeout(f, 50)); f() }))
 const casos = {
   async 'gráfica normal: pasa la prueba y entra solo'() {
     const s = await abre(), t = await espera(s.p, true, 30000), [m] = await memoria(s.p)
