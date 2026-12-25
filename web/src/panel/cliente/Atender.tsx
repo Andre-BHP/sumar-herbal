@@ -20,7 +20,7 @@ function Siguiente({ p, ahora }: { p: FilaPedido; ahora: string }) {
   return (
     <article className="siguiente" key={p.id}>
       <div className={`vitrina ${pared(p.articulos[0]?.linea ?? '')} v${muestra.length}`} aria-hidden="true">
-        {muestra.map((a) => a.foto && <img key={a.id} src={mini(a.foto, 256)} alt="" width={128} height={160} />)}
+        {muestra.map((a) => a.foto && <img key={a.id} src={mini(a.foto, 256)} alt="" width={128} height={160} fetchPriority="high" />)}
       </div>
       <div className="siguiente-datos">
         <h2>

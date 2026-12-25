@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { salir } from '../api'
 import { Icono, type NombreIcono } from '../Icono'
+import { abrirBuscador } from './Abre'
 import { useVivo } from './Vivo'
 
 export interface Lugar {
@@ -117,6 +118,9 @@ export function Navega({ principales, otros, nombre, rol, avanzado }: { principa
           <img src="/img/marca/logo-96.webp" alt="" width={44} height={44} />
           <span>Sumar Herbal</span>
         </Link>
+        <button type="button" className="lugar abre-busca" aria-haspopup="dialog" aria-keyshortcuts="Control+K" onClick={abrirBuscador}>
+          <Icono n="buscar" /> <span>Buscar</span> <kbd>Ctrl K</kbd>
+        </button>
         <div className="lugares">
           {principales.map((l) => (
             <Enlace key={l.a} l={l} />
@@ -138,6 +142,10 @@ export function Navega({ principales, otros, nombre, rol, avanzado }: { principa
         {principales.map((l) => (
           <Enlace key={l.a} l={l} chico />
         ))}
+        <button type="button" className="tab" aria-haspopup="dialog" onClick={abrirBuscador}>
+          <Icono n="buscar" />
+          <span>Buscar</span>
+        </button>
         <button type="button" className="tab" aria-haspopup="dialog" onClick={() => hoja.current?.showModal()}>
           <Icono n="mas" />
           <span>Más</span>

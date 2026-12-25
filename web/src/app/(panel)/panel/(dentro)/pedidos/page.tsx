@@ -11,11 +11,11 @@ const uno = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)
 
 export default async function PaginaPedidos({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const s = await searchParams
-  const aqui = new URLSearchParams(['ver', 'q', 'pagina'].flatMap((k) => (uno(s[k]) ? [[k, uno(s[k])!]] : []))).toString()
+  const aqui = new URLSearchParams(['ver', 'pagina'].flatMap((k) => (uno(s[k]) ? [[k, uno(s[k])!]] : []))).toString()
   const { payload, persona } = await enPanel(`/panel/pedidos${aqui && '?' + aqui}`)
   if (!permite(persona, 'pedidos')) return <SinPermiso />
   const ver = uno(s.ver) as Vista
-  const d = await paginaPedidos(payload, { vista: VISTAS.includes(ver) ? ver : 'preparar', q: uno(s.q), pagina: Number(uno(s.pagina)) })
+  const d = await paginaPedidos(payload, { vista: VISTAS.includes(ver) ? ver : 'preparar', pagina: Number(uno(s.pagina)) })
   return (
     <>
       <header className="cabeza">

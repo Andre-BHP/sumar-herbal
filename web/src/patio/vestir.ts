@@ -41,8 +41,9 @@ export const netoDe = (slug: string) => {
 }
 export const lineaPatio = (linea: string) => porNombre.get(linea)
 
-/** Retrato 3D del producto (fondo transparente) si existe. */
-export function retrato(slug: string): { src: string; w: number; h: number } | null {
+/** Retrato 3D del producto (fondo transparente) si existe. Si desde el panel se puso otra foto, manda la foto. */
+export function retrato(slug: string, foto?: string | null): { src: string; w: number; h: number } | null {
+  if (foto?.includes('/foto-panel-')) return null
   const t = (TAM as Record<string, number[]>)[slug]
   return t ? { src: pub(`/img/patio/${slug}.webp`), w: t[0], h: t[1] } : null
 }

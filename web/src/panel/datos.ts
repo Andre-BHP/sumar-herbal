@@ -11,16 +11,21 @@ import type { Articulo, DatosHoy, DetallePedido, Dia, FilaPedido, Movimiento, Pa
 const ZONA = 'America/Mexico_City'
 type SQL = ReturnType<typeof sql>
 type Fila = Record<string, any>
-const n = (v: unknown) => Number(v ?? 0)
-const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : '')
+export const n = (v: unknown) => Number(v ?? 0)
+export const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : '')
 
-async function correr(payload: Payload, q: SQL): Promise<Fila[]> {
+export async function correr(payload: Payload, q: SQL): Promise<Fila[]> {
+  // En desarrollo Payload suelta la conexión un instante cada vez que se compila una pantalla.
+  for (let i = 0; !(payload.db as any).drizzle && i < 50; i++) await new Promise((k) => setTimeout(k, 100))
   const r = await (payload.db as any).drizzle.execute(q)
   return (r.rows ?? r) as Fila[]
 }
 
-const foto = (archivo?: string | null) => (archivo ? `/api/medios/file/${encodeURIComponent(archivo)}` : null)
-const lista = (e: readonly EstadoOrden[]) => sql.raw(e.map((x) => `'${x}'`).join(','))
+export const foto = (archivo?: string | null) => (archivo ? `/api/medios/file/${encodeURIComponent(archivo)}` : null)
+export const lista = (e: readonly EstadoOrden[]) => sql.raw(e.map((x) => `'${x}'`).join(','))
+
+/** Texto de búsqueda para comparar con `sin_acentos`, sin que % ni _ sirvan de comodín. */
+export const con = (q: string) => `%${q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[%_\\]/g, '\\$&')}%`
 
 const ARTICULOS = sql`LEFT JOIN LATERAL (
   SELECT json_agg(json_build_object('id', i.producto_id, 'nombre', i.nombre, 'cantidad', i.cantidad, 'linea', pr.linea, 'foto', m.sizes_chica_filename, 'precio', i.precio_unitario_centavos) ORDER BY i._order) AS items, SUM(i.cantidad) AS piezas
@@ -126,12 +131,11 @@ export const POR_PAGINA = 25
 
 export async function paginaPedidos(payload: Payload, op: { vista: Vista; q?: string; pagina?: number }): Promise<PaginaPedidos> {
   const q = (op.q ?? '').trim().slice(0, 80)
-  const texto = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[%_\\]/g, '\\$&')
   const cifras = q.replace(/\D/g, '')
   // Con cuatro cifras o más también se busca el teléfono, escrito como sea.
   const busca = !q
     ? sql``
-    : sql`AND (sin_acentos(translate(p.folio || ' ' || p.cliente_nombre, 'ÁÉÍÓÚÜÑ', 'aeiouun')) LIKE ${'%' + texto + '%'} ${cifras.length >= 4 && !/[a-z]/i.test(q) ? sql`OR regexp_replace(p.cliente_telefono, '\D', '', 'g') LIKE ${'%' + cifras + '%'}` : sql``})`
+    : sql`AND (sin_acentos(translate(p.folio || ' ' || p.cliente_nombre, 'ÁÉÍÓÚÜÑ', 'aeiouun')) LIKE ${con(q)} ${cifras.length >= 4 && !/[a-z]/i.test(q) ? sql`OR regexp_replace(p.cliente_telefono, '\D', '', 'g') LIKE ${'%' + cifras + '%'}` : sql``})`
   const donde = sql`WHERE ${EN_VISTA[op.vista]} ${busca}`
   const [c, t] = await Promise.all([cuentas(payload), q ? correr(payload, sql`SELECT COUNT(*) AS n FROM pedidos p ${donde}`) : null])
   const total = t ? n(t[0]?.n) : c[op.vista]

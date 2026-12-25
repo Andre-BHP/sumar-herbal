@@ -1,5 +1,5 @@
 'use client'
-import { Planta } from '@/panel/piezas'
+import { Planta } from '@/panel/Planta'
 
 export default function Fallo({ reset }: { error: Error; reset: () => void }) {
   return (

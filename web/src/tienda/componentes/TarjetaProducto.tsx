@@ -29,7 +29,7 @@ export function Agregador({
       </a>
     )
   if (!p.disponible) return <span className="agotado">Agotado</span>
-  const r = retrato(p.slug)
+  const r = retrato(p.slug, p.foto?.chica)
   return (
     <span className="agregador">
       {n === 0 ? (
@@ -83,7 +83,7 @@ export function TarjetaProducto({
   prioridad?: boolean
 }) {
   const vitrina = useRef<HTMLAnchorElement>(null)
-  const r = retrato(p.slug)
+  const r = retrato(p.slug, p.foto?.chica)
   return (
     <article className="pieza" data-slug={p.slug} style={vars(paletaDe(p.slug, p.linea))}>
       <Link

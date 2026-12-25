@@ -13,7 +13,7 @@ export function CompraProducto({ p, soloFoto = false }: { p: ProductoVista; solo
   const carrito = useCarrito()
   const [cantidad, setCantidad] = useState(1)
   const max = Math.min(20, p.stock)
-  const r = retrato(p.slug)
+  const r = retrato(p.slug, p.foto?.chica)
 
   if (soloFoto) {
     return (

@@ -1,4 +1,5 @@
 /** Hoy: qué hay que atender, y después cómo va la tienda. */
+import Link from 'next/link'
 import { Atender } from './cliente/Atender'
 import { Grafica } from './cliente/Grafica'
 import { compara, DIA_PASADO, diaLargo, frase, hace, numero, pesos, titular } from './formato'
@@ -46,7 +47,7 @@ export function Hoy({ d, ahora, habitual }: { d: DatosHoy; ahora: string; habitu
               {d.bajas.map((b) => (
                 <li key={b.id}>
                   <Frasco a={b} />
-                  <a href={`/admin/collections/productos/${b.id}`}>{b.nombre}</a>
+                  <Link href={`/panel/productos/${b.id}`}>{b.nombre}</Link>
                   <span className={b.stock ? 'quedan' : 'quedan cero'}>{b.stock === 0 ? 'Agotado' : b.stock === 1 ? 'Queda 1' : `Quedan ${b.stock}`}</span>
                 </li>
               ))}

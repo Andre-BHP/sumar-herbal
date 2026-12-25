@@ -1,6 +1,6 @@
 /** Textos y cuentas del panel: lo que lee una persona no debe salir raro en los bordes. */
 import { describe, expect, it } from 'vitest'
-import { compara, enlaceWhats, fecha, frase, hace, resumenArticulos, telefono, titular } from '@/panel/formato'
+import { compara, enlaceWhats, fecha, frase, hace, resumenArticulos, telefono, titular, cifra, comoVa, detalles, enCampo, PROMETE, queDa } from '@/panel/formato'
 import { barras, tope } from '@/panel/serie'
 
 const N = (s: string) => s.replaceAll('\u00a0', ' ')
@@ -52,5 +52,37 @@ describe('gráfica de ventas', () => {
   it('el eje termina en un número redondo y nunca se queda corto', () => {
     for (const v of [0, 1, 9900, 10000, 10001, 249900, 260000, 999999, 12345678]) expect(tope(v)).toBeGreaterThanOrEqual(v)
     expect(tope(480000)).toBe(500000)
+  })
+})
+
+describe('al escribir una ficha', () => {
+  it('entiende el precio como lo escribe una persona', () => {
+    expect(['1250', '$1,250', ' 1250.50 ', '1,250.5'].map((t) => cifra(t))).toEqual([1250, 1250, 1250.5, 1250.5])
+    expect(['', 'gratis', '-5', '1.234', '1e5'].map((t) => cifra(t))).toEqual([null, null, null, null, null])
+    expect(cifra('12.5', true)).toBeNull()
+    expect([enCampo(180), enCampo(180.5)]).toEqual(['180', '180.50'])
+  })
+  it('aconseja no prometer que cura, sin confundir otras palabras', () => {
+    for (const t of ['Cura la gripa', 'Es un remedio', 'ayuda y alivia', 'Previene resfriados']) expect(PROMETE.test(t)).toBe(true)
+    for (const t of ['Apoya tu descanso', 'Curaduría de hierbas', 'Una rutina sanadora', 'Acompaña tu mañana']) expect(PROMETE.test(t)).toBe(false)
+  })
+})
+
+describe('cupones y bitácora', () => {
+  const c = { id: 1, codigo: 'HOLA', tipo: 'porcentaje' as const, valor: 10, minimo: 500, usosMaximos: 2, usosPorCliente: 1, desde: '', hasta: '', usos: 0, activo: true, nota: '', descontadoCentavos: 0 }
+  it('dice qué da y si sirve hoy', () => {
+    expect(N(queDa(c))).toBe('Descuenta 10 % en compras desde $500, una vez por cliente.')
+    expect(N(queDa({ ...c, tipo: 'envio_gratis', minimo: 0, usosPorCliente: 3 }))).toBe('El envío sale gratis en cualquier compra, 3 veces por cliente.')
+    expect(comoVa(c, AHORA)).toEqual({ sirve: true, texto: 'Sin fecha final' })
+    expect(comoVa({ ...c, activo: false }, AHORA).texto).toBe('Apagado')
+    expect(comoVa({ ...c, usos: 2 }, AHORA).texto).toBe('Ya se usó todas las veces')
+    expect(N(comoVa({ ...c, hasta: '2026-12-22T05:59:59Z' }, AHORA).texto)).toBe('Terminó el 21 dic 2026')
+    expect(N(comoVa({ ...c, desde: '2026-12-24T06:00:00Z' }, AHORA).texto)).toBe('Empieza el 24 dic 2026')
+  })
+  it('enseña lo que cambió con palabras, sin campos internos', () => {
+    expect(detalles({ cambios: { precio: [200, 220.5], activo: [true, false], estado: ['pagado', 'enviado'], slug: ['a', 'b'], ingredientes: ['Azahar', ''] } }).map((f) => f.map(N))).toEqual([
+      ['Precio', '$200', '$220.50'], ['Encendido', 'Sí', 'No'], ['Estado', 'Por preparar', 'Enviado'], ['Ingredientes', 'Azahar', 'Vacío'],
+    ])
+    expect(detalles({ cambios: null })).toEqual([])
   })
 })

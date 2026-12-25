@@ -13,7 +13,7 @@ if (!(await c0.request.post(U + '/api/usuarios/login', { data: { email: datos.ad
 const estado = await c0.storageState()
 const id = (await (await c0.request.get(U + '/api/pedidos?limit=1&depth=0&where[estado][equals]=preparando')).json()).docs[0].id
 const RUTAS = {
-  nuevo: { Hoy: ['/panel', '.siguiente h2'], Pedidos: ['/panel/pedidos', '.c-pedido a'], Todos: ['/panel/pedidos?ver=todos', '.c-pedido a'], Pedido: [`/panel/pedidos/${id}`, '.recibo'] },
+  nuevo: { Hoy: ['/panel', '.siguiente h2'], Pedidos: ['/panel/pedidos', '.c-pedido a'], Todos: ['/panel/pedidos?ver=todos', '.c-pedido a'], Pedido: [`/panel/pedidos/${id}`, '.recibo'], Productos: ['/panel/productos', '.estante .nombre'], Clientes: ['/panel/clientes', '.c-nombre a'] },
   payload: { Hoy: ['/admin', '#tablero-titulo'], Pedidos: ['/admin/collections/pedidos', 'tbody tr td'], Pedido: [`/admin/collections/pedidos/${id}`, '#field-estado'] },
 }
 const PERFIL = { PC: { viewport: { width: 1440, height: 900 } }, Celular: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } }
@@ -30,17 +30,19 @@ for (const que of cuales.split(',')) {
         await s.send('Network.enable')
         s.on('Network.responseReceived', (e) => (tipo[e.requestId] = e.type)); s.on('Network.loadingFinished', (e) => (tam[e.requestId] = e.encodedDataLength))
         if (pn === 'Celular') { await s.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }) }
+        // El cuadro en que el contenido ya está pintado, visto desde la página y no desde Playwright.
+        await p.addInitScript((sel) => { const f = () => { const n = document.querySelector(sel); if (n && n.getClientRects().length) requestAnimationFrame((t) => (window.__visto = t)); else requestAnimationFrame(f) }; requestAnimationFrame(f) }, sel)
         await p.goto(U + ruta, { waitUntil: 'commit' })
         await p.waitForSelector(sel, { state: 'visible', timeout: 60000 })
-        const v = await p.evaluate((sel) => new Promise((k) => requestAnimationFrame(() => requestAnimationFrame(() => k(performance.now())))), sel)
         await p.waitForLoadState('networkidle')
+        const v = await p.evaluate(() => window.__visto)
         const lcp = await p.evaluate(() => new Promise((k) => { let u = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (u = e.startTime))).observe({ type: 'largest-contentful-paint', buffered: true }); setTimeout(() => k(u), 200) }))
         l.push(Math.max(v, 0), lcp)
         js = Object.entries(tam).filter(([r]) => tipo[r] === 'Script').reduce((a, [, x]) => a + x, 0); total = Object.values(tam).reduce((a, x) => a + x, 0)
         await c.close()
       }
       const vis = pc(l.filter((_, i) => i % 2 === 0), 0.5), lcp = pc(l.filter((_, i) => i % 2), 0.5)
-      fila += ` | ${pn}: visible ${(vis / 1000).toFixed(2)} s, LCP ${(lcp / 1000).toFixed(2)} s, JS ${Math.round(js / 1024)} kB, total ${Math.round(total / 1024)} kB`
+      fila += ` | ${pn}: contenido ${(vis / 1000).toFixed(2)} s, LCP ${(lcp / 1000).toFixed(2)} s, JS ${Math.round(js / 1024)} kB, total ${Math.round(total / 1024)} kB`
     }
     console.log(fila)
   }
@@ -51,7 +53,7 @@ for (const que of cuales.split(',')) {
     if (pn === 'Celular') await s.send('Emulation.setCPUThrottlingRate', { rate: 4 })
     const res = [], con = []
     for (let i = 0; i < 4; i++) {
-      await p.goto(U + '/panel', { waitUntil: 'networkidle' })
+      await p.goto(U + '/panel', { waitUntil: 'networkidle' }); await p.waitForTimeout(1500)
       const r = await p.evaluate(() => new Promise((k) => {
         const a = [...document.querySelectorAll('a[href="/panel/pedidos"]')].find((x) => x.offsetParent || x.getClientRects().length), t0 = performance.now(); let r = 0
         const f = () => { if (!r && (!document.querySelector('.siguiente') || a.getAttribute('aria-current') || a.dataset.va)) r = performance.now() - t0; document.querySelector('.tabla') ? k([r, performance.now() - t0]) : requestAnimationFrame(f) }
@@ -62,7 +64,7 @@ for (const que of cuales.split(',')) {
     await p.goto(U + '/panel/pedidos?ver=todos', { waitUntil: 'networkidle' })
     await p.evaluate(() => { window.__l = []; new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__l.push(Math.round(e.duration)))).observe({ type: 'longtask' }) })
     await p.locator('input[type=search]').pressSequentially('hernandez', { delay: 90 })
-    const t0 = Date.now(); await p.waitForURL(/q=hernandez/); const b1 = Date.now() - t0
+    const t0 = Date.now(); await p.waitForFunction(() => { const f = [...document.querySelectorAll('.c-pedido a')]; return f.length && f.every((x) => /hern[aá]ndez/i.test(x.textContent)) }); const b1 = Date.now() - t0
     await p.waitForTimeout(400)
     console.log(`${que.padEnd(8)}${pn}: tocar Pedidos responde ${Math.round(pc(res, 0.5))} ms, lista ${Math.round(pc(con, 0.5))} ms; buscar ${b1} ms tras la última letra; pausas al escribir ${JSON.stringify(await p.evaluate(() => window.__l))}`)
     await c.close()

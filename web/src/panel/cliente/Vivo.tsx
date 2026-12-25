@@ -4,13 +4,14 @@
  * Un cambio de estado manda correo al cliente, así que no sale hasta que pasan unos segundos sin «Deshacer».
  */
 import { useRouter } from 'next/navigation'
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { EstadoOrden } from '@/comercio/tipos'
 import { Fallo, pedir, renovar } from '../api'
 import { ESTADO } from '../formato'
 import { Icono } from '../Icono'
 import type { FilaPedido } from '../tipos'
-import { Acceso } from './Acceso'
+
+const Acceso = lazy(() => import('./Acceso'))
 
 const ESPERA = 8000
 export interface Envio {
@@ -43,7 +44,9 @@ interface Ctx {
   cambiarYa: (pedidos: Mueve[], a: EstadoOrden, datos?: Envio) => Promise<boolean>
   /** El estado como se ve ahora, con los cambios que aún no se guardan. */
   ver: (p: Pick<FilaPedido, 'id' | 'estado'>) => EstadoOrden
-  avisar: (texto: string, mal?: boolean) => void
+  avisar: (texto: string, mal?: boolean, boton?: { texto: string; al: () => void }) => void
+  /** Corre una petición; si la sesión se cerró, pide entrar y la repite. */
+  hacer: <T>(fn: () => Promise<T>) => Promise<T>
 }
 /** Lo que se enseña de cada pedido mientras el servidor sigue en alguno de los estados de `desde`. */
 type Vistos = Record<number, { desde: EstadoOrden[]; a: EstadoOrden }>
@@ -217,9 +220,10 @@ export function Vivo({ children }: { children: ReactNode }) {
       cambiar,
       cambiarYa,
       ver: (p) => seVe(vistos, p),
-      avisar: (texto, mal) => void mostrar({ texto, mal }),
+      avisar: (texto, mal, boton) => void mostrar({ texto, mal, boton }, undefined, boton && !mal ? ESPERA : undefined),
+      hacer: conSesion,
     }),
-    [cambiar, cambiarYa, vistos, mostrar],
+    [cambiar, cambiarYa, conSesion, vistos, mostrar],
   )
 
   return (
@@ -244,12 +248,14 @@ export function Vivo({ children }: { children: ReactNode }) {
         ))}
       </div>
       {cerrada && (
-        <Acceso
-          alEntrar={() => {
-            setCerrada(false)
-            alEntrar.current.splice(0).forEach((k) => k())
-          }}
-        />
+        <Suspense fallback={null}>
+          <Acceso
+            alEntrar={() => {
+              setCerrada(false)
+              alEntrar.current.splice(0).forEach((k) => k())
+            }}
+          />
+        </Suspense>
       )}
     </Contexto.Provider>
   )

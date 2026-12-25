@@ -1,12 +1,13 @@
 'use client'
 /** Pedidos: vistas, búsqueda, selección y páginas. La lista llega pintada del servidor, de 25 en 25. */
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, useTransition } from 'react'
+import { useState } from 'react'
 import { numero, pesos, resumenArticulos, telefono } from '../formato'
 import { Icono } from '../Icono'
 import { Estado, Frascos, Hace, Vacio } from '../piezas'
 import type { PaginaPedidos, Vista } from '../tipos'
+import { Herramientas, NoSePudo, Paginas } from './Partes'
+import { useLista } from './useLista'
 import { useVivo } from './Vivo'
 
 const NOMBRE: Record<Vista, string> = { preparar: 'Por preparar', enviar: 'Por enviar', enviados: 'Enviados', todos: 'Todos' }
@@ -16,111 +17,58 @@ const VACIO: Record<Vista, [string, string]> = {
   enviados: ['Todavía no hay envíos', 'Cuando marques un pedido como enviado lo encuentras aquí, con su guía.'],
   todos: ['Todavía no hay pedidos', 'El primero que llegue de la tienda aparece aquí.'],
 }
-const ruta = (ver: Vista, q: string, pagina = 1) => {
-  const s = new URLSearchParams({ ver })
-  if (q) s.set('q', q)
-  if (pagina > 1) s.set('pagina', String(pagina))
-  return `/panel/pedidos?${s}`
-}
+const ruta = (ver: Vista, pagina = 1) => `/panel/pedidos?ver=${ver}${pagina > 1 ? `&pagina=${pagina}` : ''}`
 
-export function Lista({ d, ahora }: { d: PaginaPedidos; ahora: string }) {
-  const router = useRouter()
+export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string }) {
   const { cambiar, ver } = useVivo()
-  const [espera, empieza] = useTransition()
-  const [vista, setVista] = useState(d.vista)
-  const [texto, setTexto] = useState(d.q)
+  const l = useLista<Vista, PaginaPedidos>({ d: servidor, filtro: servidor.vista, api: '/api/panel/pedidos/lista', campo: 'vista', ruta })
+  const { d, q } = l
   const [elegidos, setElegidos] = useState<number[]>([])
-  const reloj = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const pedido = useRef(d.q)
-
-  const ir = (v: Vista, q: string, pagina = 1, reemplaza = false) => {
-    clearTimeout(reloj.current)
-    pedido.current = q.trim()
-    setVista(v)
+  const ir = (v: Vista, t?: string, pagina?: number) => {
     setElegidos([])
-    empieza(() => (reemplaza ? router.replace : router.push)(ruta(v, q.trim(), pagina), { scroll: pagina !== 1 || !reemplaza }))
+    l.ir(v, t, pagina)
   }
-  // Con Atrás y Adelante la pantalla sigue a la dirección, sin pisar lo que se está escribiendo.
-  useEffect(() => {
-    setVista(d.vista)
-    if (d.q !== pedido.current) {
-      pedido.current = d.q
-      setTexto(d.q)
-    }
-  }, [d.vista, d.q])
-  useEffect(() => () => clearTimeout(reloj.current), [])
 
   const filas = d.filas
   const sel = filas.filter((f) => elegidos.includes(f.id))
   const porPreparar = sel.filter((f) => ver(f) === 'pagado')
   const marcar = (id: number) => setElegidos((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]))
-  const desde = (d.pagina - 1) * 25 + 1
 
   return (
     <div className={sel.length ? 'pedidos con-sel' : 'pedidos'}>
-      <div className="herramientas">
-        <nav className="vistas" aria-label="Vistas de pedidos">
-          {(Object.keys(NOMBRE) as Vista[]).map((v) => (
-            <Link
-              key={v}
-              href={ruta(v, d.q)}
-              aria-current={v === vista ? 'page' : undefined}
-              onClick={(e) => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey) return
-                e.preventDefault()
-                ir(v, texto)
-              }}
-            >
-              {NOMBRE[v]} <span>{numero(d.cuentas[v])}</span>
-            </Link>
-          ))}
-        </nav>
-        <form
-          role="search"
-          className="busca"
-          action="/panel/pedidos"
-          onSubmit={(e) => {
-            e.preventDefault()
-            ir(vista, texto, 1, true)
-          }}
-        >
-          <input type="hidden" name="ver" value={vista} />
-          <Icono n="buscar" />
-          <input
-            type="search"
-            name="q"
-            value={texto}
-            aria-label="Buscar por folio, nombre o teléfono"
-            placeholder="Folio, nombre o teléfono"
-            autoComplete="off"
-            enterKeyHint="search"
-            maxLength={80}
-            onChange={(e) => {
-              const q = e.target.value
-              setTexto(q)
-              clearTimeout(reloj.current)
-              reloj.current = setTimeout(() => q.trim() !== pedido.current && ir(vista, q, 1, true), 280)
-            }}
-          />
-        </form>
-      </div>
+      <Herramientas
+        nombre="Vistas de pedidos"
+        filtros={(Object.keys(NOMBRE) as Vista[]).map((f) => ({ f, texto: NOMBRE[f], cuenta: d.cuentas[f] }))}
+        actual={l.filtro}
+        ruta={ruta}
+        ir={ir}
+        texto={l.texto}
+        escribir={(t) => {
+          setElegidos([])
+          l.escribir(t)
+        }}
+        busca="Buscar por folio, nombre o teléfono"
+        ejemplo="Folio, nombre o teléfono"
+      />
 
       <p className="oculto" role="status">
-        {espera ? 'Buscando' : `${numero(d.total)} pedidos en ${NOMBRE[d.vista]}`}
+        {l.espera ? 'Buscando' : `${numero(d.total)} pedidos en ${NOMBRE[d.vista]}`}
       </p>
 
-      <div className="lista-zona" data-espera={espera || undefined}>
-        {!filas.length ? (
-          d.q ? (
+      <div className="lista-zona" data-espera={l.espera || undefined}>
+        {l.mal ? (
+          <NoSePudo mal={l.mal} otra={l.reintentar} />
+        ) : !filas.length ? (
+          q ? (
             <Vacio
-              titulo={`Nada con «${d.q}»`}
+              titulo={`Nada con «${q}»`}
               accion={
                 d.vista !== 'todos' ? (
-                  <button type="button" className="b linea" onClick={() => ir('todos', texto)}>
+                  <button type="button" className="b linea" onClick={() => ir('todos')}>
                     Buscar en todos
                   </button>
                 ) : (
-                  <button type="button" className="b linea" onClick={() => { setTexto(''); ir('todos', '') }}>
+                  <button type="button" className="b linea" onClick={() => l.escribir('')}>
                     Quitar la búsqueda
                   </button>
                 )
@@ -199,19 +147,7 @@ export function Lista({ d, ahora }: { d: PaginaPedidos; ahora: string }) {
             </tbody>
           </table>
         )}
-        {d.paginas > 1 && (
-          <nav className="paginas" aria-label="Páginas">
-            <button type="button" className="b linea" disabled={d.pagina === 1} onClick={() => ir(d.vista, d.q, d.pagina - 1)}>
-              <Icono n="atras" /> Anteriores
-            </button>
-            <span>
-              {numero(desde)} a {numero(desde + filas.length - 1)} de {numero(d.total)}
-            </span>
-            <button type="button" className="b linea" disabled={d.pagina === d.paginas} onClick={() => ir(d.vista, d.q, d.pagina + 1)}>
-              Siguientes <Icono n="adelante" />
-            </button>
-          </nav>
-        )}
+        {!l.mal && <Paginas {...d} filas={filas.length} ir={(n) => ir(d.vista, undefined, n)} />}
       </div>
 
       {sel.length > 0 && (

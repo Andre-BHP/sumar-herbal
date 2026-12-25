@@ -62,7 +62,7 @@ export function CajonCarrito() {
           <>
             <ul className="cosas">
               {c.lineas.map((l) => {
-                const r = retrato(l.slug)
+                const r = retrato(l.slug, l.foto)
                 const foto = r?.src ?? l.foto
                 return (
                   <li
