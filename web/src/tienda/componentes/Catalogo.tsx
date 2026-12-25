@@ -1,6 +1,6 @@
 'use client'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
 import { coincide } from '../busqueda'
 import { LINEAS, pesos, whatsapp } from '../datos'
@@ -20,12 +20,29 @@ const lugarInicial = (slug: string) => {
   return i < 0 ? LINEAS_PATIO.length : i
 }
 
-/** El filtro de línea vive en la dirección. Mientras se lee, la página ya trae el catálogo entero pintado (CatalogoVista como respaldo). */
+/**
+ * El filtro de línea vive en la dirección. Se lee en un componente aparte: useSearchParams obliga a React a tirar lo que ya
+ * estaba pintado dentro de su Suspense y crearlo otra vez, y cuando ahí estaba el catálogo entero el título «aparecía» un segundo tarde.
+ */
 export function Catalogo({ productos }: { productos: ProductoVista[] }) {
-  return <CatalogoVista productos={productos} linea={useSearchParams().get('linea')} />
+  const [linea, setLinea] = useState<string | null>(null)
+  return (
+    <>
+      <Suspense>
+        <LeeLinea alLeer={setLinea} />
+      </Suspense>
+      <CatalogoVista productos={productos} linea={linea} />
+    </>
+  )
 }
 
-export function CatalogoVista({ productos, linea = null }: { productos: ProductoVista[]; linea?: string | null }) {
+function LeeLinea({ alLeer }: { alLeer: (linea: string | null) => void }) {
+  const linea = useSearchParams().get('linea')
+  useEffect(() => alLeer(linea), [alLeer, linea])
+  return null
+}
+
+function CatalogoVista({ productos, linea }: { productos: ProductoVista[]; linea: string | null }) {
   const router = useRouter()
   const ruta = usePathname()
   const [q, setQ] = useState('')

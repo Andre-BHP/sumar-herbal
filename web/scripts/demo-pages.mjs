@@ -95,7 +95,7 @@ aplanar(SALIDA)
 // En los dos casos los scripts se siguen precargando con <link rel=preload>; solo se pospone su ejecución.
 const SCRIPT = /<script src="([^"]+)"(?: id="([^"]+)")? async=""><\/script>/g
 const VUELO = /<script>(?:\(self\.__next_f=self\.__next_f\|\|\[\]\)\.push\(\[0\]\)|self\.__next_f\.push\((?:[^<]|<(?!\/script>))*?\))<\/script>/g
-const inserta = 'function pon(l){l.forEach(function(a){var e=document.createElement("script");e.src=a[0];e.async=true;if(a[1])e.id=a[1];document.head.appendChild(e)})}'
+const inserta = 'function pon(l,f){l.forEach(function(a){var e=document.createElement("script");e.src=a[0];e.async=true;if(a[1])e.id=a[1];if(f)e.onload=e.onerror=f;document.head.appendChild(e)})}'
 const cargadorPagina = (lista) =>
   `<script>(function(){var s=${JSON.stringify(lista)},y=0;${inserta}function go(){if(y)return;y=1;pon(s)}requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,800)})()</script>`
 // El 3D empieza a bajar y a armarse en su propio hilo al terminar de cargar la página, sin React (src/patio/adelanta.js).
@@ -103,11 +103,27 @@ const TROZOS = path.join(SALIDA, '_next', 'static', 'chunks')
 const obrero = fs.readdirSync(TROZOS, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.js') && fs.readFileSync(path.join(TROZOS, f), 'utf8').includes('patio:worker'))
 if (obrero.length !== 1) throw new Error('No se encontró el worker del patio: ' + obrero.join(', '))
 const abre3D = (html) => `${adelanta};function abre3d(s){adelanta(${JSON.stringify(`${BASE}/_next/static/chunks/${obrero[0]}`)},location.origin+${JSON.stringify(BASE)},${JSON.stringify([...html.matchAll(/class="nicho" data-slug="([^"]+)"/g)].map((m) => m[1]))},s)}`
+// En la portada React arranca a medio desplazamiento: ejecutarlo todo junto la detenía 0.25 a 0.4 s con CPU 4x. Va por partes,
+// con un cuadro entre una y otra: primero bajan y se registran los archivos, luego react-dom (se pide a webpack por su
+// número de módulo) y al final main-app, que es quien arranca la página. Si algo de eso falla, main-app lo hace todo.
+const esEntrada = (a) => /\/main-app-[^/]+\.js$/.test(a[0])
+const reactDom = (lista) => {
+  for (const [src] of lista) {
+    const js = fs.readFileSync(path.join(SALIDA, decodeURIComponent(src.slice(BASE.length))), 'utf8')
+    const m = js.includes('rendererPackageName:"react-dom"') && js.match(/\.push\(\[\[\d+\],\{(\d+):/)
+    if (m) return m[1]
+  }
+  throw new Error('No se encontró react-dom entre los archivos de arranque')
+}
+const porPartes = (lista) => {
+  if (lista.filter(esEntrada).length !== 1) throw new Error('No se encontró main-app entre los archivos de arranque')
+  return `function arranca(){var a=s.filter(function(x){return/\\/main-app-/.test(x[0])}),b=s.filter(function(x){return a.indexOf(x)<0}),n=b.length;pon(b,function(){--n||setTimeout(function(){try{(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([["sumar"],{},function(r){r(${reactDom(lista)})}])}catch(e){}setTimeout(function(){pon(a)},20)},20)})}`
+}
 const cargadorPortada = (lista, vuelo, html) =>
-  `<script>(function(){var s=${JSON.stringify(lista)},v=${JSON.stringify(vuelo)},y=0,q=[],R=document.documentElement,E=["pointerdown","pointermove","touchstart","keydown","wheel","scroll","focusin"];${inserta}` +
+  `<script>(function(){var s=${JSON.stringify(lista)},v=${JSON.stringify(vuelo)},y=0,q=[],R=document.documentElement,E=["pointerdown","pointermove","touchstart","keydown","wheel","scroll","focusin"];${inserta}${porPartes(lista)}` +
   `function suelta(){document.removeEventListener("click",atrapa,true)}` +
   `function atrapa(e){var b=e.target&&e.target.closest&&e.target.closest("button:not([popovertarget])");if(!b)return;e.preventDefault();e.stopPropagation();q.push(b);go()}` +
-  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}${abre3D(html)};addEventListener("load",function(){setTimeout(function(){abre3d(0)},0);(window.requestIdleCallback||setTimeout)(function(){img();setTimeout(function k(){var a=window.__adelanto;y||(a&&!a.mal&&!a.listo?setTimeout(k,300):setTimeout(function(){y||calienta()},a?250:0))},100)},{timeout:1500})});${calienta};function go(){if(y)return;y=1;window.__senal=1;abre3d(1);if(window.__caliente)window.__caliente.remove();img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=function(){pon(s)};document.head.appendChild(f);setTimeout(suelta,8000)}` +
+  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}${abre3D(html)};addEventListener("load",function(){setTimeout(function(){abre3d(0)},0);(window.requestIdleCallback||setTimeout)(function(){img();setTimeout(function k(){var a=window.__adelanto;y||(a&&!a.mal&&!a.listo?setTimeout(k,300):setTimeout(function(){y||calienta()},a?250:0))},100)},{timeout:1500})});${calienta};function go(){if(y)return;y=1;window.__senal=1;abre3d(1);if(window.__caliente)window.__caliente.remove();img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=arranca;document.head.appendChild(f);setTimeout(suelta,8000)}` +
   `E.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});document.addEventListener("click",atrapa,true);` +
   `addEventListener("sumar:listo",function(){suelta();requestAnimationFrame(function(){q.splice(0).forEach(function(b){b.click()})})})})()</script>`
 const posponer = (dir) => {

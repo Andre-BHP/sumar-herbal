@@ -65,10 +65,16 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const viste = (e: HTMLElement, p: { paleta: string }) => {
       const a = PAL[p.paleta],
         o = (D.oscuro.paletas as Record<string, Record<string, string>>)[p.paleta]
-      for (const k in a) {
-        e.style.setProperty('--' + k, a[k])
-        e.style.setProperty('--o-' + k, o[k])
-      }
+      for (const k in a)
+        for (const [n, v] of [['--' + k, a[k]], ['--o-' + k, o[k]]])
+          if (e.style.getPropertyValue(n) !== v) e.style.setProperty(n, v)
+    }
+    // Solo se toca lo que cambia: el HTML ya llega escrito (plantilla.ts) y volver a poner lo mismo obliga a acomodar de nuevo.
+    const escribe = (e: Node, t: string) => {
+      if (e.textContent !== t) e.textContent = t
+    }
+    const pon = (e: Element, k: string, v: string) => {
+      if (e.getAttribute(k) !== v) e.setAttribute(k, v)
     }
     const N = lineas.length
     let patio: Patio3D | null = null
@@ -108,6 +114,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     en('resize', () => { alto = pasos[0].offsetHeight })
     const lugar = () => Math.max(0, Math.min(N, scrollY / alto - 0.17))
     const titular = $('.titular', caja)
+    let escondido = false
     let puesto = '' // último estado pintado: al desplazar solo se toca la página cuando cambia
     const posicion = () => {
       if (ficha.open) return
@@ -128,8 +135,10 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         if (i === c && !enTienda) a.setAttribute('aria-current', 'location')
         else a.removeAttribute('aria-current')
       })
-      titular.style.cssText =
-        s > 0.16 ? 'opacity:0;transform:translateY(30px);pointer-events:none;visibility:hidden' : ''
+      if (escondido !== s > 0.16) {
+        escondido = s > 0.16
+        titular.style.cssText = escondido ? 'opacity:0;transform:translateY(30px);pointer-events:none;visibility:hidden' : ''
+      }
       if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === c))
     }
     en('scroll', posicion, { passive: true })
@@ -240,15 +249,11 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       const v = $('span', c),
         antes = Number(v.textContent)
       const agotado = !p.disponible
-      b.hidden = n > 0
-      c.hidden = !n
-      v.textContent = String(n)
-      b.disabled = agotado
-      b.lastChild!.textContent = agotado
-        ? p.ventaEnLinea
-          ? 'Agotado'
-          : 'Pide por WhatsApp'
-        : 'Agregar'
+      if (b.hidden !== n > 0) b.hidden = n > 0
+      if (c.hidden === n > 0) c.hidden = !n
+      escribe(v, String(n))
+      if (b.disabled !== agotado) b.disabled = agotado
+      escribe(b.lastChild!, agotado ? (p.ventaEnLinea ? 'Agotado' : 'Pide por WhatsApp') : 'Agregar')
       if (!quieto && n && antes && n !== antes && e.isConnected && !c.closest('[hidden]'))
         v.animate(
           [
@@ -257,9 +262,9 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
           ],
           { duration: 260, easing: 'cubic-bezier(.3,1.5,.6,1)' },
         )
-      b.setAttribute('aria-label', agotado ? `${p.nombre}, agotado` : 'Agregar ' + p.nombre)
-      $('[data-mas]', c).setAttribute('aria-label', 'Agregar uno más de ' + p.nombre)
-      $('[data-menos]', c).setAttribute('aria-label', 'Quitar uno de ' + p.nombre)
+      pon(b, 'aria-label', agotado ? `${p.nombre}, agotado` : 'Agregar ' + p.nombre)
+      pon($('[data-mas]', c), 'aria-label', 'Agregar uno más de ' + p.nombre)
+      pon($('[data-menos]', c), 'aria-label', 'Quitar uno de ' + p.nombre)
       const mas = $<HTMLButtonElement>('[data-mas]', c)
       mas.disabled = n >= Math.min(20, p.stock)
     }
@@ -335,17 +340,17 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         p = por(actual[id]),
         l = deLinea(id)
       viste(s, p)
-      $('h2', s).textContent = p.nombre
-      $('.texto', s).textContent = p.descripcion
-      $('.precio', s).textContent = pesos(p.precio)
-      $('[data-lugar]', s).textContent = `${l.indexOf(p) + 1} de ${l.length}`
-      $('.agregador', s).dataset.slug = p.slug
+      escribe($('h2', s), p.nombre)
+      escribe($('.texto', s), p.descripcion)
+      escribe($('.precio', s), pesos(p.precio))
+      escribe($('[data-lugar]', s), `${l.indexOf(p) + 1} de ${l.length}`)
+      pon($('.agregador', s), 'data-slug', p.slug)
       ajusta($('.agregador', s))
       const f = $('.fav', s)
       if (f) pintaFav(f)
       $$<HTMLElement>('.nicho', s).forEach((b) => {
         const si = b.dataset.slug === p.slug
-        b.setAttribute('aria-pressed', String(si))
+        pon(b, 'aria-pressed', String(si))
         // La primera vez ya está en su lugar: medir los cinco rótulos obligaba a acomodar la página cinco veces.
         if (si && !(primera && !b.previousElementSibling)) {
           const t = b.parentElement!
@@ -660,8 +665,9 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     function pintaFav(b: HTMLElement) {
       const s = b.dataset.fav || actual[b.closest('.paso')?.id ?? ''],
         si = guardados.has(s)
-      b.setAttribute('aria-pressed', String(si))
-      b.setAttribute(
+      pon(b, 'aria-pressed', String(si))
+      pon(
+        b,
         'aria-label',
         (si ? 'Quitar de guardados ' : 'Guardar ') + (D.productos[s]?.nombre ?? ''),
       )

@@ -1,5 +1,5 @@
 // Traza de Chrome al usar la portada en un celular de 390 px: qué etapa y qué función se llevan el tiempo.
-// Uso: node scripts/medir/traza.mjs URL salto|scroll|rueda [CPU=4] [archivo.json para abrir en DevTools]
+// Uso: node scripts/medir/traza.mjs URL salto|scroll|rueda|barrido [CPU=4] [archivo.json para abrir en DevTools]
 import { writeFileSync } from 'node:fs'
 import { abrir } from './navegador.mjs'
 
@@ -9,11 +9,16 @@ const cdp = await ctx.newCDPSession(p)
 const nav = await b.newBrowserCDPSession()
 // CSSX: reglas de más, para probar una sospecha sin compilar.
 if (process.env.CSSX) await p.addInitScript((css) => addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = css; document.head.append(s) }), process.env.CSSX)
+// «barrido»: el recorrido de barrido.mjs, sin tocar antes; React arranca con ese primer desplazamiento.
+const barrido = caso === 'barrido'
+if (barrido) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +cpu })
 await p.goto(url, { waitUntil: 'load' })
-await p.waitForTimeout(1500)
-await p.touchscreen.tap(195, 600)
-await p.waitForFunction(() => document.documentElement.classList.contains('con3d'), null, { timeout: 90000 })
-await cdp.send('Emulation.setCPUThrottlingRate', { rate: +cpu })
+if (!barrido) {
+  await p.waitForTimeout(1500)
+  await p.touchscreen.tap(195, 600)
+  await p.waitForFunction(() => document.documentElement.classList.contains('con3d'), null, { timeout: 90000 })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: +cpu })
+}
 await p.waitForTimeout(4000)
 
 const ev = []
@@ -26,6 +31,12 @@ if (caso === 'salto') {
   await p.waitForTimeout(4000)
 } else if (caso === 'rueda') {
   for (let i = 0; i < 8; i++) { await p.mouse.wheel(0, 500); await p.waitForTimeout(400) }
+} else if (barrido) {
+  await p.evaluate(() => new Promise((ok) => {
+    const H = document.documentElement.scrollHeight - innerHeight, t0 = performance.now()
+    const f = (t) => { const a = (t - t0) / 6000; scrollTo({ top: H * Math.min(a, 1), behavior: 'instant' }); a < 1 ? requestAnimationFrame(f) : ok() }
+    requestAnimationFrame(f)
+  }))
 } else {
   await p.evaluate(() => new Promise((ok) => {
     const t0 = performance.now(), y0 = scrollY

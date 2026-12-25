@@ -4,11 +4,18 @@
 // ESPERA=ms entre la carga y el desplazamiento (4000). [listo] también acepta «quieto» (solo dice cuánto tarda el 3D sin
 // desplazar) y «medias» (desplaza cuando el 3D va a medio armar).
 // Uso: node scripts/medir/barrido.mjs URL [veces=3] [casos=pc-dia,pc-noche,cel-dia,cel-noche] [listo: espera antes al 3D]
+import os from 'node:os'
 import { chromium } from '@playwright/test'
 
 const [url, veces = '3', casos = 'pc-dia,pc-noche,cel-dia,cel-noche', listo] = process.argv.slice(2)
+// Qué tan ocupada está la computadora: antes de abrir el navegador (lo ajeno) y durante el recorrido (todo).
+const reloj = () => os.cpus().reduce((s, { times: t }) => [s[0] + t.idle, s[1] + t.idle + t.user + t.sys + t.nice + t.irq], [0, 0])
+const ocupada = (a, z = reloj()) => Math.round(100 - (100 * (z[0] - a[0])) / (z[1] - a[1]))
 for (const caso of casos.split(','))
   for (let n = 0; n < +veces; n++) {
+    const c0 = reloj()
+    await new Promise((k) => setTimeout(k, 1500))
+    const antes = ocupada(c0)
     const srv = await chromium.launchServer({ channel: 'msedge', headless: !process.env.VENTANA })
     const b = await chromium.connect(srv.wsEndpoint())
     const cel = caso.startsWith('cel')
@@ -39,6 +46,7 @@ for (const caso of casos.split(','))
       await p.waitForFunction(() => window.patio, null, { timeout: 60000 })
       await p.waitForTimeout(4000)
     }
+    const c1 = reloj()
     const r = await p.evaluate(async (behavior) => {
       const largos = [], raiz = document.documentElement
       new PerformanceObserver((l) => largos.push(...l.getEntries())).observe({ type: 'long-animation-frame', buffered: false })
@@ -67,8 +75,9 @@ for (const caso of casos.split(','))
         }),
       }
     }, process.env.SUAVE ? 'auto' : 'instant')
+    const durante = ocupada(c1)
     if (!r.con3d) r.con3d = await p.waitForFunction((t0) => document.documentElement.classList.contains('con3d') && performance.now() - t0, r.t0, { timeout: 30000 }).then((h) => h.jsonValue()).then(Math.round, () => 0)
-    console.log(`${caso} #${n + 1}: llega al ${r.llega} %, peor ${r.peor} ms, ${r.pausas} de más de 200, ${r.cuadros} cuadros, 3D a los ${r.con3d || 'nunca'} ${errores.length ? JSON.stringify([...new Set(errores)]).slice(0, 300) : ''}`)
+    console.log(`${caso} #${n + 1}: llega al ${r.llega} %, peor ${r.peor} ms, ${r.pausas} de más de 200, ${r.cuadros} cuadros, 3D a los ${r.con3d || 'nunca'}, equipo ocupado ${antes} % antes y ${durante} % durante ${errores.length ? JSON.stringify([...new Set(errores)]).slice(0, 300) : ''}`)
     r.peores.forEach((x) => console.log('   ' + x))
     srv.kill()
   }

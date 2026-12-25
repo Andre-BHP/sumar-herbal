@@ -8,6 +8,7 @@ import { CUERPO } from './cuerpo'
 import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import OSC from './oscuro.json'
 import TAM from './tamanos.json'
+import { pesos } from '@/tienda/datos'
 import { pub } from '@/tienda/ruta'
 
 type Linea = (typeof LINEAS)[number] & { corto?: string; rotulo?: string[] }
@@ -104,16 +105,19 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
     return `<img${clase} src="${foto(s)}"${clase.includes('sombra') ? '' : ` srcset="${foto(s)} 1x, ${pub(`/img/patio/${s}-hd.webp`)} 2x"`} alt="" width="${w}" height="${h}" decoding="async" loading="lazy" fetchpriority="low">`
   }
 
+  // El letrero sale ya escrito y con sus colores: cuando los ponía React, los cinco se acomodaban de golpe a medio
+  // desplazamiento (0.3 a 0.4 s con CPU 4x). Lo que cambia después lo escribe Patio.tsx.
   const patio = (l: Linea) => {
+    const s = l.inicial, p = productos[s], cual = `${de(l).findIndex((x) => x.slug === s) + 1} de ${de(l).length}`
     const n = de(l)
       .map(
         (p) =>
-          `<button class="nicho" data-slug="${p.slug}" aria-pressed="false" aria-label="${esc(p.corto)}" style="${viste(p.paleta)}"><span class="arco">${img(p.slug)}</span></button>`,
+          `<button class="nicho" data-slug="${p.slug}" aria-pressed="${p.slug === s}" aria-label="${esc(p.corto)}" style="${viste(p.paleta)}"><span class="arco">${img(p.slug)}</span></button>`,
       )
       .join('')
     return (
-      `<section class="paso" id="${l.id}" aria-label="Patio de ${l.nombre}"><div class="fijo"><div class="rotulo"><div class="lamina"><div class="guia"><span data-lugar></span><div><button class="redondo fav" data-fav="" aria-pressed="false" aria-label="Guardar">${ico('corazon')}</button><button class="redondo" data-ir="-1" aria-label="Anterior">${ico('izq')}</button>` +
-      `<button class="redondo" data-ir="1" aria-label="Siguiente">${ico('der')}</button></div></div><h2></h2><p class="texto"></p><div class="compra"><span class="precio"></span>${AGREGA}<button class="boton suave" aria-label="Ver de cerca" data-ficha>${ico('giro')}<span>Ver de cerca</span></button></div>` +
+      `<section class="paso" id="${l.id}" aria-label="Patio de ${l.nombre}" style="${viste(prods.find((x) => x.slug === s)!.paleta)}"><div class="fijo"><div class="rotulo"><div class="lamina"><div class="guia"><span data-lugar>${cual}</span><div><button class="redondo fav" data-fav="" aria-pressed="false" aria-label="Guardar ${nombre(s)}">${ico('corazon')}</button><button class="redondo" data-ir="-1" aria-label="Anterior">${ico('izq')}</button>` +
+      `<button class="redondo" data-ir="1" aria-label="Siguiente">${ico('der')}</button></div></div><h2>${nombre(s)}</h2><p class="texto">${esc(p.descripcion)}</p><div class="compra"><span class="precio">${pesos(p.precio * 100)}</span>${AGREGA.replace('@', s)}<button class="boton suave" aria-label="Ver de cerca" data-ficha>${ico('giro')}<span>Ver de cerca</span></button></div>` +
       `<div class="nichos" role="group" aria-label="Productos de ${l.nombre}">${n}</div></div></div></div></section>`
     )
   }

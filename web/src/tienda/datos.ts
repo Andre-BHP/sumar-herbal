@@ -17,10 +17,14 @@ export const CORREO = 'sumar.natural@gmail.com'
 export const INSTAGRAM = 'https://www.instagram.com/sumar.herbal/'
 export const SITIO = process.env.NEXT_PUBLIC_URL_SITIO ?? 'http://localhost:3000'
 
-// Intl carga los datos de idioma al crearse (0.14 s con CPU 4x): solo cuando de verdad se escribe un precio o una fecha.
-let mxn: Intl.NumberFormat | undefined, dia: Intl.DateTimeFormat | undefined
-const MXN = () => (mxn ??= new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 0, maximumFractionDigits: 2 }))
-export const pesos = (c: number | null | undefined) => (c == null ? '' : MXN().format(c / 100))
+// Precio como lo escribe Intl en es-MX ($1,234.5), sin usarlo: crearlo carga los datos de idioma y detenía la página 0.2 s con
+// CPU 4x, a medio desplazamiento, porque la bolsa escribe un precio en cuanto arranca React. Lo compara tests/unit/precios.test.ts.
+export const pesos = (c: number | null | undefined) => {
+  if (c == null) return ''
+  const n = Math.round(Math.abs(c)), centavos = String(n % 100).padStart(2, '0').replace(/0+$/, '')
+  return (c < 0 && n ? '-$' : '$') + String(Math.floor(n / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (centavos && '.' + centavos)
+}
+let dia: Intl.DateTimeFormat | undefined
 
 export const whatsapp = (texto: string) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`
 
