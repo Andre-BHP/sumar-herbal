@@ -8,7 +8,8 @@ const nuevo = () => {
 // Mancha de extracto: borde líquido y redondo (pocos lóbulos, sin fibras), gotitas sueltas y una orilla brillante.
 export async function crearMancha() {
   const c = nuevo(), o = nuevo()
-  const g = c.getContext('2d'), h = o.getContext('2d'); if (!g || !h) return null
+  // Sin tarjeta de video: leer de ella para sacar la imagen la detenía medio segundo, y con ella la página.
+  const op = { willReadFrequently: true }, g = c.getContext('2d', op), h = o.getContext('2d', op); if (!g || !h) return null
   const r = Math.random, C = S / 2, R = S * 0.28
   const ondas = [2, 3, 5, 7].map((f, k) => ({ f, a: 0.07 / (k + 1) * (0.6 + r() * 0.8), p: r() * TAU }))
   const lobulos = Array.from({ length: 4 + Math.floor(r() * 3) }, () => ({ ang: r() * TAU, ancho: 0.22 + r() * 0.2, largo: 0.06 + r() * 0.12 }))

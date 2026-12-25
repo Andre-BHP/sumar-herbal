@@ -21,9 +21,11 @@ export function crearTema(alCambiar, durante = () => {}) {
   let eleccion = leer(), lista = null, corriendo = false
   const modo = () => eleccion === 'sistema' ? (medio.matches ? 'oscuro' : 'claro') : eleccion
   const aplicar = () => { const o = modo() === 'oscuro'; raiz.classList.toggle('oscuro', o); document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0e141c' : '#fff5ea'); alCambiar(o, eleccion) }
-  const prepara = () => { const f = () => { lista ??= pedirMancha() }; 'requestIdleCallback' in window ? requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 300) }
+  // La mancha se dibuja cuando alguien se acerca al botón, no al abrir la página: ahí detenía el primer recorrido hasta 0.9 s.
+  const prepara = e => { if (!reduce() && e.target.closest?.('[data-tema],.menu-tema')) lista ??= pedirMancha() }
+  for (const n of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(n, prepara, { passive: true })
   medio.addEventListener('change', () => { if (eleccion === 'sistema') aplicar() })
-  aplicar(); if (!reduce()) prepara()
+  aplicar()
 
   // La gota cae desde el gotero hasta un punto un poco más abajo y ahí revienta.
   const cae = (x, y) => new Promise(listo => {
@@ -40,10 +42,12 @@ export function crearTema(alCambiar, durante = () => {}) {
     if (modo() === antes) { aplicar(); return }
     if (!document.startViewTransition) { raiz.classList.add('tema-funde'); aplicar(); setTimeout(() => raiz.classList.remove('tema-funde'), 260); return }
     corriendo = true
-    const m = reduce() ? null : await (lista ?? pedirMancha()); lista = null
+    const pide = reduce() ? null : (lista ?? pedirMancha()); lista = null
     let punto = desde ?? { x: innerWidth / 2, y: innerHeight * 0.3 }, gota = null
     const pa = document.querySelector('.paso.activo'), cg = pa && getComputedStyle(pa).getPropertyValue('--muro').trim(); cg ? raiz.style.setProperty('--gota-c', cg) : raiz.style.removeProperty('--gota-c')
-    if (m) { const c = await cae(punto.x, punto.y); gota = c.gota; punto = { x: c.x, y: c.y } }
+    // La gota cae mientras se termina de dibujar su mancha.
+    let m = null
+    if (pide) { const [c, n] = await Promise.all([cae(punto.x, punto.y), pide.catch(() => null)]); m = n; gota = c.gota; punto = { x: c.x, y: c.y } }
     const clases = ['tema-cambia', m ? 'gota' : 'tema-suave']; raiz.classList.add(...clases)
     let orilla = null
     if (m) { raiz.style.setProperty('--gota-mancha', `url("${m.mancha}")`); raiz.style.setProperty('--gota-orilla', `url("${m.orilla}")`) }
@@ -52,7 +56,7 @@ export function crearTema(alCambiar, durante = () => {}) {
       orilla = document.createElement('div'); orilla.className = 'gota-orilla'; orilla.setAttribute('aria-hidden', 'true')
       orilla.style.setProperty('--gx', punto.x + 'px'); orilla.style.setProperty('--gy', punto.y + 'px'); document.body.append(orilla)
     })
-    const fin = () => { durante(false); raiz.classList.remove(...clases); raiz.style.removeProperty('--gota-mancha'); raiz.style.removeProperty('--gota-orilla'); orilla?.remove(); gota?.remove(); corriendo = false; if (m) { URL.revokeObjectURL(m.mancha); URL.revokeObjectURL(m.orilla) } if (m) prepara() }
+    const fin = () => { durante(false); raiz.classList.remove(...clases); raiz.style.removeProperty('--gota-mancha'); raiz.style.removeProperty('--gota-orilla'); orilla?.remove(); gota?.remove(); corriendo = false; if (m) { URL.revokeObjectURL(m.mancha); URL.revokeObjectURL(m.orilla) } }
     t.finished.then(fin, fin)
     if (!m) return
     const { x, y } = punto, lejos = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)), lado = lejos / m.solido * 1.04
