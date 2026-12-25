@@ -16,6 +16,7 @@
     "test": "npm run test:unit && npm run test:int",
     "test:e2e": "playwright test",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --project int",
+    "tienda": "node scripts/tienda.mjs",
     "pg": "node scripts/pg-local.mjs dev 54329",
     "cargar": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/cargar-productos.ts",
     "admin:prueba": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/admin-prueba.ts",

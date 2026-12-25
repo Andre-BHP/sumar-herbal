@@ -19,12 +19,13 @@ Avance, mediciones y pendientes: [`PROGRESO.md`](PROGRESO.md). Despliegue: [`DES
 - Tema claro y oscuro. El cambio es una gota del color del producto que se está viendo.
 - Páginas legales, SEO local (datos estructurados, sitemap y robots), PWA y accesibilidad AA.
 
-**Panel de administración** (Payload CMS, en `/admin`)
-- Productos con fotos que se recortan y redimensionan solas, existencias y precios.
-- Pedidos: estado, historial, paquetería y número de guía; comprobante imprimible y etiqueta de envío.
-- Clientes, cupones, reglas de envío y bitácora de cambios (quién cambió qué y cuándo).
-- Tablero con ventas del día, pedidos por surtir y existencias bajas; exportación de ventas a Excel.
-- Usuarios con roles.
+**Panel de la tienda** (en `/panel`)
+- Hoy: qué pedidos esperan, ventas del día, semana y mes, existencias bajas y últimos movimientos. Se atiende sin salir de ahí.
+- Pedidos: por preparar, por enviar, enviados y todos; paquetería y guía, comprobante y etiquetas para imprimir.
+- Productos con cambio rápido de precio y existencias, ficha completa y fotos que se recortan desde el teléfono.
+- Clientes, cupones, tarifas de envío por zona, equipo con roles y bitácora de cambios. Buscador general con Ctrl + K.
+- Cada rol (administración, ventas, almacén) ve y hace solo lo suyo; se revisa en el servidor.
+- Payload CMS sigue en `/admin` como respaldo técnico, solo para administración.
 
 ## Estructura
 
@@ -57,6 +58,12 @@ cp .env.example .env      # llenar los valores; .env nunca va al repositorio
 npm run pg                # PostgreSQL local en el puerto 54329 (otra terminal)
 npm run cargar            # carga el catálogo
 npm run dev               # http://localhost:3000
+```
+
+Para usarla sin programar basta un comando: enciende la base, compila solo si algo cambió, abre rápido (sin compilar cada pantalla) y dice la dirección. Los pagos son simulados y `Ctrl + C` apaga todo.
+
+```bash
+npm run tienda            # otro puerto: npm run tienda -- 3001
 ```
 
 Con `PAGOS_SIMULADOS=1` en `.env` se prueban los pagos sin llaves (solo en desarrollo).
