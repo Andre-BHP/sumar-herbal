@@ -26,6 +26,10 @@ const abre = async ({ freno = 1, tema = 'light', guardado = {}, ruta = '', ancho
   p.on('pageerror', (e) => errores.push(e.message))
   p.on('request', (r) => pedidos.push(r.url()))
   await p.addInitScript(([g]) => {
+    // Al navegador recién abierto le falta historia de red y a veces dice «3g»: con eso no se baja el 3D y el caso no prueba nada.
+    const r = navigator.connection
+    window.__red = r && `${r.effectiveType} ${r.downlink}`
+    Object.defineProperty(navigator, 'connection', { value: { effectiveType: '4g', downlink: 10, saveData: false }, configurable: true })
     if (!sessionStorage.__ya) for (const [k, v] of Object.entries(g)) localStorage.setItem(k, v)
     sessionStorage.__ya = 1
     const W = window.Worker
@@ -73,7 +77,7 @@ const casos = {
   },
   async 'baja a mitad del recorrido: se aligera y luego vuelven las imágenes'() {
     const s = await abre()
-    di(await espera(s.p, true, 30000), 'el 3D entra')
+    di(await espera(s.p, true, 30000), 'el 3D entra', await s.p.evaluate(() => `red ${window.__red}, guardado ${localStorage.getItem('sumar-3d')}`))
     await s.p.evaluate(() => { window.__av = []; addEventListener('sumar:aviso', (e) => window.__av.push(e.detail)); document.querySelector('.portada').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })) })
     await s.p.waitForTimeout(2500)
     await s.frena(+(process.env.FRENO2 ?? 5))
@@ -118,7 +122,7 @@ const casos = {
     const n = await abre()
     await n.p.touchscreen.tap(195, 300)
     await n.p.waitForTimeout(3000)
-    const de = async (s) => { const l = []; for (const u of new Set(s.pedidos.filter((u) => /\.js(\?|$)/.test(u)))) if ((await s.p.evaluate((u) => fetch(u).then((r) => r.text()), u)).includes('Sumar Herbal en este teléfono')) l.push(u); return l }
+    const de = async (s) => { const l = []; for (const u of new Set(s.pedidos.filter((u) => /\.js(\?|$)/.test(u)))) if ((await s.p.evaluate((u) => fetch(u).then((r) => r.text()), u)).includes('Sumar Herbal en este tel')) l.push(u); return l }
     di((await de(n)).length === 0, 'sin el parámetro no se baja nada de él')
     n.fin()
     const s = await abre({ ruta: '?medir=1', freno: +(process.env.FRENO3 ?? 1) })
