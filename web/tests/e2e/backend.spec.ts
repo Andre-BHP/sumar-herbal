@@ -185,7 +185,7 @@ test('panel: tablero, almacén prepara y envía, comprobante, guía, Excel y bit
   await expect(page.getByText(new RegExp(`pedido ${pedido.folio}: preparando → enviado`))).toBeVisible()
   await foto(page, info, '09-panel-bitacora')
 
-  await page.context().addCookies([{ name: 'payload-theme', value: 'dark', url: 'http://localhost:3000' }])
+  await page.context().addCookies([{ name: 'payload-theme', value: 'dark', url: new URL(page.url()).origin }])
   await page.goto('/admin')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await sinDesborde(page)

@@ -1,5 +1,5 @@
 /**
- * Comprobante de compra y etiqueta de envío listos para imprimir. Solo el personal con permiso
+ * Comprobante de compra listo para imprimir. Solo el personal con permiso
  * de leer pedidos; se revisa en el servidor.
  */
 import config from '@payload-config'
@@ -19,49 +19,16 @@ const fecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeStyle: '
 export default async function PaginaImpresion({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ doc?: string }> }) {
   const { id } = await params
   const { doc } = await searchParams
+  // La etiqueta tiene su propia hoja, que también imprime varias.
+  if (doc === 'guia') redirect(`/panel/etiquetas?ids=${id}`)
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
-  if (!user) redirect(`/admin/login?redirect=/panel/pedido/${id}`)
+  if (!user) redirect(`/panel/entrar?ir=${encodeURIComponent(`/panel/pedido/${id}?doc=comprobante`)}`)
   if (!puede((user as { rol?: string }).rol, 'pedidos', 'leer')) notFound()
   if (!/^\d+$/.test(id)) notFound()
   const d = await payload.findByID({ collection: 'pedidos', id: Number(id), depth: 0, overrideAccess: true, disableErrors: true })
   if (!d) notFound()
   const o = docAOrden(d as never)
-  const envio = (await payload.findGlobal({ slug: 'envio', depth: 0 })) as { paqueteria?: string }
-
-  if (doc === 'guia') {
-    return (
-      <main className={s.hoja}>
-        <Imprimir />
-        <section className={s.etiqueta} aria-label="Etiqueta de envío">
-          <p className={s.remite}>
-            <strong>Remite:</strong> Sumar Herbal · Zapopan, Jalisco · WhatsApp 33 1616 0675
-          </p>
-          <p className={s.para}>Para</p>
-          <p className={s.nombre}>{o.cliente.nombre}</p>
-          <p className={s.direccion}>
-            {o.envio.calle}
-            <br />
-            Col. {o.envio.colonia}, C.P. {o.envio.cp}
-            <br />
-            {o.envio.ciudad}, {o.envio.estado}
-            {o.envio.referencias ? (
-              <>
-                <br />
-                Referencias: {o.envio.referencias}
-              </>
-            ) : null}
-          </p>
-          <p>Tel. {o.cliente.telefono}</p>
-          <p className={s.pie}>
-            <span className={s.mono}>{o.folio}</span>
-            <span>{o.items.reduce((n, i) => n + i.cantidad, 0)} piezas</span>
-            <span>{o.paqueteria || envio?.paqueteria || 'Paquetería por definir'}{o.guia ? ` · ${o.guia}` : ''}</span>
-          </p>
-        </section>
-      </main>
-    )
-  }
 
   return (
     <main className={s.hoja}>

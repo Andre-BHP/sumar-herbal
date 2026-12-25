@@ -72,3 +72,16 @@ Pausas y caídas (2026-12-23; medidas en `CALIFICACION.md`):
 | Si el 3D ya abierto se cae, vuelve la imagen fija y se reintenta una sola vez | Antes quedaba un lienzo vacío encima de la imagen | `cae` en `Patio.tsx` |
 | Sin tarjeta de video real no se abre el 3D | Dibujado por software va a uno o dos cuadros | `failIfMajorPerformanceCaveat` en `patio.py` |
 | «Ver de cerca» sin 3D enseña la foto del producto | La imagen fija del patio enseña otro frasco | `.giro img` al final de `patio-extra.css` |
+
+Celular ligero primero y panel propio (2026-12-25):
+
+| Decisión | Por qué | Cómo revertir |
+|---|---|---|
+| En celular la tienda abre con imágenes quietas; el 3D solo entra si pasa una prueba corta y oculta, o si la persona toca «Ver en 3D» | André: en su teléfono seguía lento. La prueba mide el equipo; no se decide por marca ni modelo | `web/src/patio/modo.js` |
+| En celular las paredes del catálogo son de un tono con su luz, sin textura | Las cinco capas de cada pared bajaban el recorrido a 3 cuadros por segundo sin tarjeta de video | Bloque de celular en `patio-extra.css` y `patio.css` |
+| La tinta del cambio de tema se dibuja al acercarse al botón | Dibujarla al abrir detenía el primer recorrido hasta 0.9 s | `prepara` en `web/src/patio/tema.js` |
+| **El panel se rehace en `/panel`**, con la API local, los permisos y las reglas de Payload. `/admin` queda como «Ajustes avanzados» solo para administración. Cambia lo que recomendaba `MANO_PANEL_ADMIN.md` | André lo pidió: que sea simple, rápido y con mejor diseño. Payload manda su editor completo aunque solo se quiera marcar un envío | Las rutas viven en `web/src/app/(panel)` y `web/src/panel`; se quitan sin tocar lo demás |
+| Un cambio de estado espera 8 s con «Deshacer» antes de guardarse; cancelar y reembolsar no esperan, pero piden confirmación con folio y monto | Preparar, enviar y entregar mandan correo al cliente: deshacer después ya no lo regresa | `ESPERA` en `web/src/panel/cliente/Vivo.tsx` |
+| Las acciones del panel son rutas `/api/panel`, no Server Actions | La demostración de Pages cambia un solo archivo (`src/panel/api.ts`) | `web/src/panel/http.ts` |
+| El panel no agrega bibliotecas: la gráfica, los íconos y los diálogos son HTML, SVG y CSS | Menos peso y el mismo dibujo que la tienda | No aplica |
+| La etiqueta de envío tiene su hoja (`/panel/etiquetas`), que imprime varias; la dirección anterior lleva ahí | Imprimir de a una por pedido hacía perder tiempo | `web/src/app/(panel)/panel/etiquetas` |

@@ -41,6 +41,7 @@ export const LIMITES = {
   // Solo cuentan las búsquedas fallidas: frena adivinar folios sin cortar la espera del pago.
   rastrearFallido: [10, 10 * 60_000],
   buscar: [60, 60_000],
+  entrar: [20, 10 * 60_000],
 } as const satisfies Record<string, readonly [number, number]>
 
 export const limite = (req: Request, clave: keyof typeof LIMITES) => limitar(req, clave, LIMITES[clave][0], LIMITES[clave][1])

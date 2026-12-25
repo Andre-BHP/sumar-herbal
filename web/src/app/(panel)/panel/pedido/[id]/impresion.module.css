@@ -1,10 +1,8 @@
-@font-face { font-family: 'Inter Tight Variable'; font-weight: 100 900; src: url('/fuentes/inter-tight.woff2') format('woff2-variations'); }
-@font-face { font-family: 'Geist Mono Variable'; font-weight: 100 900; src: url('/fuentes/geist-mono.woff2') format('woff2-variations'); }
-@font-face { font-family: 'Fraunces Variable'; font-weight: 100 900; src: url('/fuentes/fraunces.woff2') format('woff2-variations'); }
-
+@font-face { font-family: Archivo; font-weight: 100 900; src: url('/fuentes/archivo.woff2') format('woff2'); }
+@font-face { font-family: 'Young Serif'; font-weight: 400; src: url('/fuentes/young-serif-400.woff2') format('woff2'); }
 .hoja {
-  font-family: 'Inter Tight Variable', system-ui, sans-serif;
-  color: #1a1428;
+  font-family: Archivo, 'Segoe UI', sans-serif;
+  color: #34101c;
   background: #fff;
   max-width: 720px;
   margin: 0 auto;
@@ -24,14 +22,14 @@
   min-height: 44px;
   padding: 0 22px;
   border: 0;
-  border-radius: 8px;
-  background: #7b5fc0;
-  color: #fff;
+  border-radius: 99px;
+  background: #ffc933;
+  color: #3b0a10;
   cursor: pointer;
 }
 
 .boton:focus-visible {
-  outline: 2px solid #5a40a0;
+  outline: 2px solid #34101c;
   outline-offset: 2px;
 }
 
@@ -39,18 +37,18 @@
   display: flex;
   gap: 16px;
   align-items: center;
-  border-bottom: 2px solid #1a1428;
+  border-bottom: 2px solid #34101c;
   padding-bottom: 16px;
 }
 
 .cabeza p {
   margin: 4px 0 0;
-  color: #5c5470;
+  color: #6f4e55;
 }
 
 .titulo {
-  font-family: 'Fraunces Variable', Georgia, serif;
-  font-weight: 500;
+  font-family: 'Young Serif', Georgia, serif;
+  font-weight: 400;
   font-size: 1.75rem;
   margin: 0;
 }
@@ -64,7 +62,7 @@
 
 .datos dt {
   font-size: 0.8125rem;
-  color: #5c5470;
+  color: #6f4e55;
 }
 
 .datos dd {
@@ -73,7 +71,7 @@
 
 .mono,
 .num {
-  font-family: 'Geist Mono Variable', ui-monospace, monospace;
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
 }
 
@@ -90,7 +88,7 @@
 .tabla th,
 .tabla td {
   padding: 8px 4px;
-  border-bottom: 1px solid #ddd8e6;
+  border-bottom: 1px solid #e6d6cc;
   text-align: left;
 }
 
@@ -107,17 +105,17 @@
 .total th,
 .total td {
   font-weight: 700;
-  border-top: 2px solid #1a1428;
+  border-top: 2px solid #34101c;
 }
 
 .nota {
   margin-top: 32px;
   font-size: 0.8125rem;
-  color: #5c5470;
+  color: #6f4e55;
 }
 
 .etiqueta {
-  border: 2px dashed #1a1428;
+  border: 2px dashed #34101c;
   border-radius: 8px;
   padding: 24px;
   max-width: 560px;
@@ -131,7 +129,7 @@
 
 .para {
   font-size: 0.875rem;
-  color: #5c5470;
+  color: #6f4e55;
   margin: 0;
 }
 
@@ -150,13 +148,30 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px;
-  border-top: 1px solid #1a1428;
+  border-top: 1px solid #34101c;
   padding-top: 12px;
   margin: 16px 0 0;
   font-size: 0.9375rem;
 }
 
+/* En pantalla las etiquetas van una debajo de otra; en papel, una por hoja. */
+.etiqueta + .etiqueta {
+  margin-top: 24px;
+}
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 @media print {
+  .etiqueta + .etiqueta {
+    margin-top: 0;
+    break-before: page;
+  }
   .barra {
     display: none;
   }
