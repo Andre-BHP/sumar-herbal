@@ -3,7 +3,8 @@
 // No se copió su código: React Bits usa MIT + Commons Clause, que no permite redistribuir sus componentes ni versiones portadas.
 // Todo se pausa fuera de vista o con la pestaña oculta y respeta prefers-reduced-motion.
 
-const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+// En celular los fondos se dibujan una vez y se quedan quietos: rehacerlos 60 veces por segundo le quita cuadros al desplazamiento.
+const quieto = () => matchMedia('(prefers-reduced-motion: reduce),(pointer:coarse),(max-device-width:820px)').matches
 const tinta = e => getComputedStyle(e).color
 
 // Ruido de valor 2D suave (sin dependencias)

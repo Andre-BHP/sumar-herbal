@@ -13,12 +13,19 @@ type Opciones = {
   noche: boolean
   /** Dónde va el recorrido al abrir: 0 es la vista de arriba; 1, 2…, cada patio. */
   lugar: number
+  /** Teléfono o tableta y cómo entra ahí el 3D (modo.js). */
+  celular: boolean
+  prueba: boolean
+  forzado: boolean
+  nivel: number
+  /** Cómo salió la prueba oculta o que la escena se aligeró. */
+  aviso: (d: Aviso) => void
   /** El 3D ya abierto dejó de funcionar: contexto perdido, error o worker muerto. Se avisa una sola vez. */
   cae: (motivo: string) => void
 }
 /** El hilo que abrió adelanta.js antes de que llegara React. */
 type Adelanto = { w: Worker; avisos: Aviso[]; mal: boolean; suelta: () => void }
-type Aviso = { cae?: string; error?: string; creado?: boolean; listo?: boolean; sigo?: boolean; zonas?: Zonas }
+export type Aviso = { prueba?: { p95: number; cps: number }; nivel?: number; cps?: number; cae?: string; error?: string; creado?: boolean; listo?: boolean; sigo?: boolean; zonas?: Zonas }
 type Zonas = { i: number; rayo: number[]; items: [string, number, number, number][]; toca: number[] | null }
 export type Patio3D = {
   listo: Promise<void>
@@ -37,6 +44,8 @@ export type Patio3D = {
   fijar(escala: number): void
   elegir(i: number, x: number, y: number, marca?: boolean): string | null
   cuarto(x: number, y: number): number
+  /** Empieza o deja de contar los cuadros del 3D (panel ?medir=1); llegan por aviso. Dice si corre en su propio hilo. */
+  cuenta(si: boolean): boolean
   toca(i: number, x: number, y: number): boolean
 }
 
@@ -103,7 +112,8 @@ async function aparte(o: Opciones, previo?: Adelanto): Promise<Patio3D> {
   const listo = new Promise<void>((si) => (avisa = si))
   const recibe = (d: Aviso) => {
     if (callado > 0) callado = 0
-    if (d.cae) cae(d.cae)
+    if (d.prueba || d.nivel || d.cps != null) o.aviso(d)
+    else if (d.cae) cae(d.cae)
     else if (d.zonas) zonas = d.zonas
     else if (d.creado) creado()
     else if (d.listo) {
@@ -114,6 +124,7 @@ async function aparte(o: Opciones, previo?: Adelanto): Promise<Patio3D> {
     else if (d.error) falla(new Error(d.error))
   }
   previo?.suelta()
+  if (previo) w.postMessage({ desplaza: false }) // el reloj que lo iba a avisar se acaba de soltar
   w.onmessage = ({ data: d }) => recibe(d)
   w.onerror = (e) => cae(e.message || 'el worker no cargó')
   try {
@@ -121,7 +132,7 @@ async function aparte(o: Opciones, previo?: Adelanto): Promise<Patio3D> {
     else {
       lienzo.dataset.usado = '1'
       const fuera = lienzo.transferControlToOffscreen()
-      const { lienzo: _l, cae: _c, slugs, ...opciones } = o
+      const { lienzo: _l, cae: _c, aviso: _a, slugs, ...opciones } = o
       w.postMessage({ crear: { base: base(), slugs, opciones, lienzo: fuera, medidas: mide() } }, [fuera])
     }
     addEventListener('resize', cambia)
@@ -151,6 +162,7 @@ async function aparte(o: Opciones, previo?: Adelanto): Promise<Patio3D> {
     soltar: (i) => orden('soltar', i),
     activar: (v) => orden('activar', v),
     fijar: (v) => orden('fijar', v),
+    cuenta: (v) => (w.postMessage({ cuenta: v }), true),
     elegir(i, x, y, marca) {
       let slug: string | null = null, md = Infinity
       if (i === zonas.i)
@@ -182,12 +194,16 @@ export async function abrirPatio(o: Opciones): Promise<Patio3D> {
   if (previo) v.__adelanto = undefined
   if (previo && !previo.mal) return aparte(o, previo)
   const lienzo = fresco(o.lienzo)
+  // En celular nunca corre en el hilo de la página sin que lo pidan: detendría el desplazamiento.
+  const enPagina = !o.celular || o.forzado
   if (typeof Worker !== 'undefined' && 'transferControlToOffscreen' in lienzo)
     try {
       return await aparte({ ...o, lienzo })
     } catch (e) {
+      if (!enPagina) throw e
       console.info('3D en la página:', (e as Error).message)
     }
+  if (!enPagina) throw new Error('sin WebGL en un hilo aparte')
   if (!document.createElement('canvas').getContext('webgl2')) throw new Error('sin WebGL2')
   const trae = recursos(base(), document.fonts)
   const { crearPatio, desplaza, LINEAS, PRODUCTOS, oscuro } = (await import('./todo.js')) as unknown as {
@@ -203,12 +219,20 @@ export async function abrirPatio(o: Opciones): Promise<Patio3D> {
   propio.dataset.usado = '1'
   const deja = vigila(desplaza)
   try {
-    const patio = await crearPatio({ ...o, lienzo: propio, lineas, productos, oscuro, recursos: trae })
+    const patio = await crearPatio({ ...o, prueba: false, lienzo: propio, lineas, productos, oscuro, recursos: trae })
     patio.listo.finally(deja)
-    let vive = true
+    let vive = true, reloj = 0
+    const p = patio as unknown as { hechos: () => number }
+    patio.cuenta = (si) => {
+      clearInterval(reloj)
+      let antes = p.hechos()
+      if (si) reloj = window.setInterval(() => { const n = p.hechos(); o.aviso({ cps: n - antes }); antes = n }, 1000)
+      return false
+    }
     const destruir = patio.destruir
     patio.destruir = () => {
       vive = false
+      clearInterval(reloj)
       destruir()
     }
     propio.addEventListener('webglcontextlost', () => {

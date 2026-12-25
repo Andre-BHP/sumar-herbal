@@ -171,7 +171,8 @@ export function armarPatio(lista: ProductoVista[]): { html: string; datos: Datos
         )
         .join(''),
   }
-  let html = CUERPO
+  // Solo se ve en celular (patio-extra.css): cambia entre las imágenes quietas y el 3D.
+  let html = CUERPO.replace('<div class="titular">', `<div class="titular"><button type="button" class="modo" data-modo>${ico('giro')}<span>Ver en 3D</span></button>`)
   for (const [k, v] of Object.entries(piezas)) html = html.split(`@@${k}@@`).join(v)
   html = html.split('data-slug="@"').join('data-slug=""')
   const fotos = Object.fromEntries(prods.map((p) => [p.slug, foto(p.slug)]))

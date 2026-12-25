@@ -11,6 +11,8 @@ import path from 'node:path'
 import sharp from 'sharp'
 import { adelanta } from '../src/patio/adelanta.js'
 import { calienta } from '../src/patio/calienta.js'
+import { apunta, modo } from '../src/patio/modo.js'
+import { version3d } from '../version3d.mjs'
 
 const WEB = path.resolve(import.meta.dirname, '..')
 const SALIDA = path.resolve(WEB, process.argv[2] ?? '../sitio')
@@ -102,7 +104,7 @@ const cargadorPagina = (lista) =>
 const TROZOS = path.join(SALIDA, '_next', 'static', 'chunks')
 const obrero = fs.readdirSync(TROZOS, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.js') && fs.readFileSync(path.join(TROZOS, f), 'utf8').includes('patio:worker'))
 if (obrero.length !== 1) throw new Error('No se encontró el worker del patio: ' + obrero.join(', '))
-const abre3D = (html) => `${adelanta};function abre3d(s){adelanta(${JSON.stringify(`${BASE}/_next/static/chunks/${obrero[0]}`)},location.origin+${JSON.stringify(BASE)},${JSON.stringify([...html.matchAll(/class="nicho" data-slug="([^"]+)"/g)].map((m) => m[1]))},s)}`
+const abre3D = (html) => `${modo};${apunta};${adelanta};function abre3d(s){adelanta(${JSON.stringify(`${BASE}/_next/static/chunks/${obrero[0]}`)},location.origin+${JSON.stringify(BASE)},${JSON.stringify([...html.matchAll(/class="nicho" data-slug="([^"]+)"/g)].map((m) => m[1]))},s,${JSON.stringify(version3d(WEB))})}`
 // En la portada React arranca a medio desplazamiento: ejecutarlo todo junto la detenía 0.25 a 0.4 s con CPU 4x. Va por partes,
 // con un cuadro entre una y otra: primero bajan y se registran los archivos, luego react-dom (se pide a webpack por su
 // número de módulo) y al final main-app, que es quien arranca la página. Si algo de eso falla, main-app lo hace todo.
@@ -123,7 +125,7 @@ const cargadorPortada = (lista, vuelo, html) =>
   `<script>(function(){var s=${JSON.stringify(lista)},v=${JSON.stringify(vuelo)},y=0,q=[],R=document.documentElement,E=["pointerdown","pointermove","touchstart","keydown","wheel","scroll","focusin"];${inserta}${porPartes(lista)}` +
   `function suelta(){document.removeEventListener("click",atrapa,true)}` +
   `function atrapa(e){var b=e.target&&e.target.closest&&e.target.closest("button:not([popovertarget])");if(!b)return;e.preventDefault();e.stopPropagation();q.push(b);go()}` +
-  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}${abre3D(html)};addEventListener("load",function(){setTimeout(function(){abre3d(0)},0);(window.requestIdleCallback||setTimeout)(function(){img();setTimeout(function k(){var a=window.__adelanto;y||(a&&!a.mal&&!a.listo?setTimeout(k,300):setTimeout(function(){y||calienta()},a?250:0))},100)},{timeout:1500})});${calienta};function go(){if(y)return;y=1;window.__senal=1;abre3d(1);if(window.__caliente)window.__caliente.remove();img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=arranca;document.head.appendChild(f);setTimeout(suelta,8000)}` +
+  `function img(){document.querySelectorAll("img[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src");i.removeAttribute("data-srcset")})}${abre3D(html)};addEventListener("load",function(){if(/[?&]medir=1/.test(location.search))return go();setTimeout(function(){abre3d(0)},0);(window.requestIdleCallback||setTimeout)(function(){img();setTimeout(function k(){var a=window.__adelanto;y||(a&&!a.mal&&!a.listo?setTimeout(k,300):setTimeout(function(){y||calienta()},a?250:0))},100)},{timeout:1500})});${calienta};function go(){if(y)return;y=1;window.__senal=1;abre3d(1);if(window.__caliente)window.__caliente.remove();img();E.forEach(function(t){removeEventListener(t,go,true)});var f=document.createElement("script");f.src=v;f.onload=f.onerror=arranca;document.head.appendChild(f);setTimeout(suelta,8000)}` +
   `E.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});document.addEventListener("click",atrapa,true);` +
   `addEventListener("sumar:listo",function(){suelta();requestAnimationFrame(function(){q.splice(0).forEach(function(b){b.click()})})})})()</script>`
 const posponer = (dir) => {

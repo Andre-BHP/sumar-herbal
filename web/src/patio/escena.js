@@ -158,8 +158,11 @@ function contrario(hex) {
   return new T.Color(L2, L2, L2)
 }
 
+// celular: teléfono o tableta (modo.js). prueba: antes de enseñarse, la escena se recorre oculta y solo se queda si va fluida.
+// forzado: la persona pidió el 3D; se aligera si hace falta, pero no se cierra. nivel: 0 completo, 1 sin sombras en movimiento ni
+// desenfoque. aviso: { prueba: { p95, cps } }, { nivel: 1 } o { cae: 'lento' }.
 // recursos: { logo, letras, entorno } son promesas (patio.worker.js y puente.ts las piden antes de que esto cargue).
-export async function crearPatio({ lienzo, lineas, productos, recursos, movil, quieto, oscuro, noche = false, lugar = 0 }) {
+export async function crearPatio({ lienzo, lineas, productos, recursos, movil, quieto, oscuro, noche = false, lugar = 0, celular = false, prueba = false, forzado = false, nivel = 0, aviso = () => {} }) {
   marca('empieza')
   // Viento: las hojas se mecen por vértice, más arriba más. aViento dice qué tan rígida es cada planta.
   const viento = { value: 0 }
@@ -288,6 +291,7 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
     ...[[cuartos[0].muro, [UV]], [cuartos[0].hojaA, HOJA]].map(([m, a]) => compila(muestra(sombraPara(m), ...a), sol.shadow.camera, escena)),
     ...[[mAo, rtAo], [mBloque, rtB], [mVecinos, rtV], [mFin, null]].map(([m, d]) => { pase.material = m; return compila(eP, cP, null, d) }),
   ])
+  let preparar = 0; const inicio = performance.now(); programas.then(() => { preparar = performance.now() - inicio }, () => {})
   // Las piezas de muros y pisos, mientras.
   const texturasListas = (async () => { await respiro(); losas(piedra); await respiro(); await aplanado(relieve); await respiro(); await manchas(tono) })()
   marca('piezas'); await respiro()
@@ -397,7 +401,7 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
 
   let W = 1, A = 1, vertical = false, escala = 1, reposo = false, quietud = 0, fijo = 0
   const medir = () => {
-    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (reposo ? Math.min(1, escala * (movil ? 1.45 : 1.7)) : escala)); if (lienzo.width !== Math.floor(W * q) || lienzo.height !== Math.floor(A * q)) renderer.setDrawingBufferSize(W, A, q)
+    W = lienzo.clientWidth; A = lienzo.clientHeight; const dpr = Math.min(devicePixelRatio || 1, movil ? 2 : 1.5); const q = dpr * (fijo || (celular ? escala : reposo ? Math.min(1, escala * (movil ? 1.45 : 1.7)) : escala)); if (lienzo.width !== Math.floor(W * q) || lienzo.height !== Math.floor(A * q)) renderer.setDrawingBufferSize(W, A, q)
     const w = Math.round(W * q), h = Math.round(A * q); rt.setSize(w, h); rtAo.setSize(w >> 1, h >> 1); rtB.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); rtV.setSize(Math.ceil(w / 16), Math.ceil(h / 16)); u.alcance.value = Math.ceil(0.022 * h / 16 + 0.1); u.px.value.set(1 / w, 1 / h); u.asp.value = W / A; cam.aspect = W / A; vertical = W / A < 0.95 || (W <= 820 && W / A < 1.3); cuartos.forEach(c => c.acomoda(vertical)); cam.updateProjectionMatrix(); sucio = true
   }
 
@@ -421,17 +425,19 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
     cam.position.copy(ojo); cam.fov = fov; cam.lookAt(mira)
     // encuadre: el motivo se corre a un lado para dejar sitio al texto
     const d = ojo.distanceTo(mira), an = 2 * d * Math.tan(fov * P / 360) * cam.aspect; cam.setViewOffset(W, A, dx / an * W, 0, W, A); cam.updateProjectionMatrix(); u.tanf.value = Math.tan(fov * P / 360)
-    const sa = az + m('sol') + 0.12 * Math.sin(t * 0.00012), se = m('se'); sol.position.set(Math.sin(sa) * Math.cos(se) * 28, Math.sin(se) * 28, Math.cos(sa) * Math.cos(se) * 28)
-    const cerca = Math.min(1, s / 0.8); u.foco.value = mezcla(d, r - zB, cerca); u.apert.value = mezcla(0.12, 1.15, suave(Math.max(0, cerca))) * (1 - 0.6 * cruza)
+    const fija = nivel && toma(Math.min(N, Math.round(s))), sa = fija ? fija.az + fija.sol : az + m('sol') + 0.12 * Math.sin(t * 0.00012), se = fija ? fija.se : m('se'); sol.position.set(Math.sin(sa) * Math.cos(se) * 28, Math.sin(se) * 28, Math.cos(sa) * Math.cos(se) * 28)
+    const cerca = Math.min(1, s / 0.8); u.foco.value = mezcla(d, r - zB, cerca); u.apert.value = nivel ? 0 : mezcla(0.12, 1.15, suave(Math.max(0, cerca))) * (1 - 0.6 * cruza)
     fondo.set(cieloDe(i === 0 ? -1 : Math.max(0, Math.min(N - 1, i - 1)))).lerp(new T.Color(cieloDe(Math.max(0, Math.min(N - 1, i === 0 ? 0 : i)))), e); escena.background.copy(fondo)
   }
 
+  // Nivel 1: las sombras solo se rehacen al cambiar de patio o de producto, y el desenfoque se apaga.
+  let sinFoco = false, sombraEn = -1
   let previo = 0, activo = true, id = 0, cuadros = 0, lento = 0.016, muestras = 0; const medida = {}
   function dibujar(t) {
     u.t.value = t * 0.001 % 10; if (!quieto) viento.value = t * 0.001 % 3600
     renderer.setRenderTarget(rt); renderer.render(escena, cam); medida.calls = renderer.info.render.calls; medida.tri = renderer.info.render.triangles
     pase.material = mAo; renderer.setRenderTarget(rtAo); renderer.render(eP, cP)
-    pase.material = mBloque; renderer.setRenderTarget(rtB); renderer.render(eP, cP); pase.material = mVecinos; renderer.setRenderTarget(rtV); renderer.render(eP, cP)
+    if (!nivel || !sinFoco) { pase.material = mBloque; renderer.setRenderTarget(rtB); renderer.render(eP, cP); pase.material = mVecinos; renderer.setRenderTarget(rtV); renderer.render(eP, cP); sinFoco = !!nivel }
     pase.material = mFin; renderer.setRenderTarget(null); renderer.render(eP, cP)
   }
   const nada = new T.PerspectiveCamera(1, 1, 0.01, 0.02), rtN = new T.WebGLRenderTarget(1, 1); nada.position.set(0, 5000, 0); nada.lookAt(0, 6000, 1); nada.updateMatrixWorld()
@@ -448,29 +454,71 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
       if (cerca && !quieto) for (const p of c.plantas) { p.o.rotation.z = (Math.sin(t * 0.0011 + p.f) * 0.042 + Math.sin(t * 0.00031 + p.f * 2.3) * 0.03) * p.v; p.o.rotation.x = Math.cos(t * 0.0008 + p.f * 1.3) * 0.026 * p.v }
       const g = c.giro; if (g.arrastra) g.a = g.meta; else { g.v += ((g.meta - g.a) * 60 - g.v * 12) * dt; g.a += g.v * dt }
       const d = Math.abs(s - 1 - i), ve = s < 1.05 || d < 0.85
-      if (ve && !c.ve) { c.ve = true; c.reloj = quieto ? 99 : 0 } else if (!ve && s > 1.05 && d > 1.6) c.ve = false
+      if (ve && !c.ve) { c.ve = true; c.reloj = quieto || nivel ? 99 : 0 } else if (!ve && s > 1.05 && d > 1.6) c.ve = false
       c.reloj += dt; if (c.reloj < 2.6) sucio = true; mover(c, t, dt)
     })
     cuartos.forEach((c, i) => { const ver = s < 1.02 || Math.abs(s - 1 - i) < 1.6; c.gr.visible = ver; for (const p of c.plantas) p.o.visible = ver })
-    cuadros++; renderer.shadowMap.needsUpdate = movil ? ((sucio || Math.abs(sMeta - s) > 0.004) && cuadros % 3 === 0) || cuadros % 6 === 0 : sucio || Math.abs(sMeta - s) > 0.004 || cuadros % 4 === 0; if (!movil || cuadros % 3 === 0) sucio = false
+    cuadros++; const aqui = Math.round(s), cambia = aqui !== sombraEn; sombraEn = aqui
+    renderer.shadowMap.needsUpdate = nivel ? cambia || (sucio && cuadros % 6 === 0) : movil ? ((sucio || Math.abs(sMeta - s) > 0.004) && cuadros % 3 === 0) || cuadros % 6 === 0 : sucio || Math.abs(sMeta - s) > 0.004 || cuadros % 4 === 0; if (nivel ? cuadros % 6 === 0 : !movil || cuadros % 3 === 0) sucio = false
     const aparte = movil && !fijo && renderer.shadowMap.needsUpdate && cuadros > 1; if (aparte) renderer.shadowMap.needsUpdate = false
     dibujar(t); if (aparte) setTimeout(sombras)
-    if (!quieto && !fijo && quietud < 14) { lento += (dt - lento) * 0.06; if (++muestras > 24 && lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62) { escala = Math.max(0.6, escala * 0.85); muestras = 0; medir() } }
+    if (!celular && !quieto && !fijo && quietud < 14) { lento += (dt - lento) * 0.06; if (++muestras > 24 && lento > (movil ? 1 / 34 : 1 / 56) && escala > 0.62) { escala = Math.max(0.6, escala * 0.85); muestras = 0; medir() } }
   }
   // En movimiento manda la fluidez; en reposo, la nitidez (la mitad de cuadros, más resolución).
   let par = 0, movido = 0, cedidos = 0; const vallas = []; const gl = renderer.getContext()
+  // ¿La tarjeta de video ya terminó lo anterior? Si no, este cuadro se salta.
+  const alDia = t => {
+    while (vallas.length && gl.getSyncParameter(vallas[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(vallas.shift())
+    if (vallas.length > 1) { if (t - previo < 400) return false; vallas.splice(0).forEach(v => gl.deleteSync(v)) }
+    return true
+  }
+  const manda = () => { vallas.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush(); hechos++ }
+  // Celular: menos de 45 cuadros por segundo durante 2 s baja un escalón. Primero sin sombras en movimiento ni desenfoque; luego se
+  // cierra y vuelven las imágenes. Si la persona pidió el 3D no se cierra: baja la resolución.
+  let hechos = 0, media = 16, malo = 0, espera = 0
+  const vigila = (ms, medio) => {
+    if (ms > 1000) return false // venía de una pausa (otra pestaña, el catálogo)
+    if (espera > 0) { espera -= ms; return false }
+    media += ((medio ? ms / 2 : ms) - media) * 0.1; malo = media > 1000 / 45 ? malo + ms : Math.max(0, malo - ms)
+    if (malo < 2000) return false
+    malo = 0; media = 16; espera = 1000
+    if (!nivel) { nivel = 1; sucio = true; aviso({ nivel: 1 }); return false }
+    if (!forzado) { activo = false; cancelAnimationFrame(id); aviso({ cae: 'lento' }); return true }
+    if (escala > 0.62) { escala = escala > 0.85 ? 0.8 : 0.6; medir() }
+    return false
+  }
   const ciclo = t => {
     if (!activo) return
     id = requestAnimationFrame(ciclo)
     if (cedidos > 0) { cedidos--; return }
-    while (vallas.length && gl.getSyncParameter(vallas[0], gl.SYNC_STATUS) === gl.SIGNALED) gl.deleteSync(vallas.shift())
-    if (vallas.length > 1) { if (t - previo < 400) return; vallas.splice(0).forEach(v => gl.deleteSync(v)) }
+    if (celular && t - previo < 10) return // pantallas de 120 Hz: con 60 basta y el teléfono no se calienta
+    if (!alDia(t)) return
     const mueve = Math.abs(sMeta - s) > 0.002 || Math.abs(fichaMeta - ficha) > 0.004 || cuartos.some(c => c.giro.arrastra || Math.abs(c.giro.v) > 0.02 || c.reloj < 2.6 || c.items.some(it => it.t !== it.meta || it.sobre !== (c.hover === it ? 1 : 0)))
     quietud = mueve ? 0 : quietud + 1; if (mueve) movido = t; const calma = t - movido > 700
-    if (reposo !== calma && escala < 1) { reposo = calma; medir() }
+    if (!celular && reposo !== calma && escala < 1) { reposo = calma; medir() }
     if (quietud > 14 && ++par % 2) return
-    paso(t); mejora(); vallas.push(gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); gl.flush()
+    if (celular && !fijo && vigila(t - previo, quietud > 14)) return
+    paso(t); mejora(); manda()
   }
+  // Prueba oculta: con la página quieta se recorren todos los patios 2.5 s, como si alguien desplazara, y se mide cada cuadro. Antes
+  // se dibujan las etiquetas nítidas. Si la persona desplaza o se va, se detiene y vuelve a empezar. Muy lento: ni se termina.
+  const probar = () => new Promise(fin => {
+    let desde = 0, antes = 0; const l = [], previos = []
+    const acaba = l => { cancelAnimationFrame(id); cuartos.forEach(c => { c.reloj = 99 }); s = sMeta; const o = [...l].sort((a, b) => a - b), suma = l.reduce((a, b) => a + b, 0); fin({ p95: Math.round(o[Math.floor(o.length * 0.95)] * 10) / 10, cps: Math.round(1000 * l.length / suma) }) }
+    const q = t => {
+      if (muerto) return
+      id = requestAnimationFrame(q)
+      if (!activo || mueve) { desde = antes = 0; l.length = previos.length = 0; return }
+      if (t - previo < 10 || !alDia(t)) return
+      const ms = antes && t - antes, real = sMeta, faltan = pendientes(), a = ((t - (desde || t)) / 2500) % 1; antes = t
+      s = N * (1 - Math.abs(1 - 2 * a)); sMeta = s + 0.02; paso(t); s = sMeta = real; mejora(); manda()
+      if (faltan) { if (ms && previos.push(ms) > 12) { previos.shift(); if ([...previos].sort((a, b) => a - b)[6] > 50) return acaba(previos) } return }
+      if (!desde) { desde = t; return }
+      if (ms) l.push(ms)
+      if (t - desde >= 2500 || (t - desde > 1000 && l.filter(x => x > 20).length > 12)) acaba(l)
+    }
+    id = requestAnimationFrame(q)
+  })
   {
     escena.updateMatrixWorld(true); const fijos = new Set(cuartos.flatMap(c => [c.muro, c.canto, c.piso])), grupos = new Map()
     escena.traverse(o => { if (o.isMesh && fijos.has(o.material)) { if (!grupos.has(o.material)) grupos.set(o.material, []); grupos.get(o.material).push(o) } })
@@ -493,6 +541,7 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
   // Con el 3D ya a la vista: una mejora cada pocos cuadros (etiquetas nítidas y grano), primero lo más cercano a donde va la persona.
   let vez = 0; const grano = []
   superficies(() => new Promise(r => grano.push(r)))
+  const pendientes = () => grano.length > 0 || cuartos.some(c => c.items.some(it => it.tam === PRIMERA))
   const mejora = () => {
     if (++vez % (mueve || Math.abs(sMeta - s) > 0.01 ? 4 : 2)) return
     let mejor = null, md = 1e9
@@ -502,6 +551,7 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
   const listo = (async () => {
     // Trabajos chicos para la tarjeta de video, uno a la vez: los programas ya listos, las texturas y las piezas por grupos.
     await Promise.all([programas, texturasListas]); marca('compilado'); if (muerto) return
+    if (prueba && preparar > 8000) return aviso({ cae: 'lento' }) // preparar los programas ya tomó demasiado: no se insiste
     env.image.data = await recursos.entorno; env.needsUpdate = true
     await gpuLibre(renderer); for (const p of [...renderer.info.programs]) { p.getUniforms(); p.getAttributes(); await respiro() }
     marca('texturas'); let peso = 0
@@ -526,6 +576,7 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
     rtN.dispose(); luces.forEach(l => l.layers.disable(5))
     marca('primero'); await gpuLibre(renderer); if (muerto) return
     renderer.shadowMap.needsUpdate = true; previo = performance.now(); paso(previo); await gpuLibre(renderer); if (muerto) return
+    if (prueba) { marca('prueba'); const r = await probar(); if (muerto) return; aviso({ prueba: r }); if (!(r.p95 <= 20)) return aviso({ cae: 'lento' }) }
     marca('listo'); pronto = true; if (activo) id = requestAnimationFrame(ciclo)
   })()
 
@@ -554,6 +605,6 @@ export async function crearPatio({ lienzo, lineas, productos, recursos, movil, q
     },
     // ¿el punto cae sobre el producto?
     toca: (i, x, y) => { const q = new T.Vector3(); cuartos[i].frasco.getWorldPosition(q); q.y += 1.4; const d = cam.position.distanceTo(q); q.project(cam); const u = 1 / (d * Math.tan(cam.fov * P / 360)); return Math.abs(q.y - y) < 1.7 * u && Math.abs(q.x - x) < 0.85 * u / cam.aspect },
-    destruir() { muerto = true; activo = false; cancelAnimationFrame(id); removeEventListener('resize', medir); renderer.dispose(); renderer.forceContextLoss() }, fijar: v => { fijo = v; medir() }, cuadro: t => paso(t), info: () => ({ escala, ...medida, programas: renderer.info.programs?.length }), estado: () => ({ s, sMeta, ficha }),
+    destruir() { muerto = true; activo = false; cancelAnimationFrame(id); removeEventListener('resize', medir); renderer.dispose(); renderer.forceContextLoss() }, fijar: v => { fijo = v; medir() }, cuadro: t => paso(t), info: () => ({ escala, nivel, hechos, ...medida, programas: renderer.info.programs?.length }), estado: () => ({ s, sMeta, ficha }), hechos: () => hechos,
   }
 }

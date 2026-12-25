@@ -6,7 +6,8 @@
  */
 import { useEffect, useRef } from 'react'
 import { useCarrito, type LineaCarrito } from '@/tienda/carrito'
-import type { Patio3D } from './puente'
+import type { Aviso, Patio3D } from './puente'
+import { apunta, modo } from './modo.js'
 import { semitono, topografia } from './fondos.js'
 import { trazos } from './trazos'
 import { calienta } from './calienta.js'
@@ -14,6 +15,8 @@ import { LINEAS, PALETAS, PRODUCTOS } from './datos.js'
 import type { DatosPatio } from './plantilla'
 
 type P = (typeof PRODUCTOS)[number] & DatosPatio['productos'][string]
+
+const V3D = process.env.NEXT_PUBLIC_V3D ?? ''
 
 export function Patio({ datos, children }: { datos: DatosPatio; children: React.ReactNode }) {
   const raizRef = useRef<HTMLDivElement>(null)
@@ -33,17 +36,21 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches
     // Equipos con pocos núcleos: la calidad de celular aunque la pantalla sea grande.
     // Imagen fija de un patio: se pide la primera vez que se muestra.
-    const muestra = (f: HTMLImageElement, si: boolean) => {
+    const trae = (f: HTMLImageElement) => {
       const delTema = f.classList.contains(document.documentElement.classList.contains('oscuro') ? 'noche' : 'dia')
-      if (si && delTema && f.dataset.src) {
+      if (delTema && f.dataset.src) {
         const vertical = matchMedia('(max-aspect-ratio:19/20),(max-width:820px) and (max-aspect-ratio:13/10)').matches
         if (!vertical) f.srcset = f.dataset.srcset ?? ''
         f.src = vertical ? f.dataset.src.replace('.webp', '-v.webp') : f.dataset.src
         delete f.dataset.src
       }
-      f.classList.toggle('ve', si)
     }
-    const movil = innerWidth <= 820 || (navigator.hardwareConcurrency || 8) <= 4
+    const muestra = (f: HTMLImageElement, si: boolean) => {
+      if (si) trae(f)
+      if (f.classList.contains('ve') !== si) f.classList.toggle('ve', si)
+    }
+    const { celular } = modo(V3D)
+    const movil = celular || innerWidth <= 820 || (navigator.hardwareConcurrency || 8) <= 4
     const lineas = (
       LINEAS as unknown as { id: string; nombre: string; paleta: string; inicial: string }[]
     ).filter((l) => $(`#${l.id}`, caja))
@@ -79,6 +86,8 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     const N = lineas.length
     let patio: Patio3D | null = null
     let vivo = true
+    // El 3D ya está a la vista. Mientras se arma o se prueba oculto, lo que se mueve son las imágenes.
+    const hay3d = () => !!patio && raiz.classList.contains('con3d')
     const limpiar: (() => void)[] = []
     // Todo lo que se escucha se suelta junto al salir (y en el doble montaje de desarrollo).
     const ac = new AbortController()
@@ -125,7 +134,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       const c = Math.round(s),
         fuera = Math.abs(s - c) > 0.3,
         enTienda = tienda <= innerHeight * 0.5
-      const estado = [c, fuera, enTienda, s > 0.16, !patio].join()
+      const estado = [c, fuera, enTienda, s > 0.16, hay3d()].join()
       if (estado === puesto) return
       puesto = estado
       patio?.cede()
@@ -139,7 +148,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         escondido = s > 0.16
         titular.style.cssText = escondido ? 'opacity:0;transform:translateY(30px);pointer-events:none;visibility:hidden' : ''
       }
-      if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === c))
+      if (!hay3d()) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === c))
     }
     en('scroll', posicion, { passive: true })
     en('resize', posicion)
@@ -180,6 +189,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
       if (marca) patio?.elegir(-1, 0, 0, true)
       if (
         !patio ||
+        !hay3d() ||
         (e.target as Element).closest?.(
           'a,button,input,dialog,.rotulo,.titular,.azulejos,.pie-pagina,.barra',
         )
@@ -441,7 +451,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
         patio?.saltar(i + 1)
       }
       // También a medio desplazamiento: con la ficha abierta ya no se cambia la imagen fija.
-      if (!patio) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === i + 1))
+      if (!hay3d()) fotos.forEach((f) => muestra(f, Number(f.dataset.i) === i + 1))
       elige(p)
       pintaFicha()
       ficha.showModal()
@@ -730,7 +740,7 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     // Tema: la escena 3D cambia los muros y la luz; los productos no.
     enDoc('tema', () => {
       patio?.tema(raiz.classList.contains('oscuro'))
-      fotos.forEach((f) => f.classList.contains('ve') && muestra(f, true))
+      fotos.forEach((f) => (f.classList.contains('ve') ? muestra(f, true) : celular && trae(f)))
     })
 
     // Fondos animados: se pausan fuera de la vista o con la pestaña oculta.
@@ -795,29 +805,64 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
     // Si el 3D ya abierto se cae (la tarjeta de video se reinicia, el worker muere), vuelve la imagen fija y se intenta
     // abrir una vez más; a la segunda seguida se queda la imagen. Comprar no depende del 3D.
     let intentos = 0,
-      abiertoEn = 0
-    const cae = (motivo: string) => {
-      if (!vivo) return
-      console.info('El 3D se cerró:', motivo)
+      abiertoEn = 0,
+      turno = 0 // cambia al cerrar o volver a pedir el 3D: lo que venía de un turno anterior se descarta
+    const regresa = () => {
+      turno++
       patio = null
       delete (window as unknown as { patio?: Patio3D | null }).patio
       raiz.classList.remove('con3d')
+      pidiendo = false
+      pintaModo()
       if (ficha.open) pintaFicha()
       posicion()
+    }
+    const cae = (motivo: string) => {
+      if (!vivo) return
+      // Este teléfono no puede con el 3D: se queda con las imágenes, sin avisos y sin volver a intentar (modo.js lo recuerda).
+      if (motivo === 'lento') {
+        apunta(V3D, 'no')
+        return regresa()
+      }
+      console.info('El 3D se cerró:', motivo)
+      regresa()
       if (performance.now() - abiertoEn > 60000) intentos = 0
       if (++intentos > 1) return
       // Con la pestaña oculta (el celular quita el contexto al cambiar de app) se espera a que regrese.
+      const mio = turno
       const otra = () => {
+        if (mio !== turno) return // mientras, la persona eligió otra cosa
         if (!document.hidden) return void abre()
         document.addEventListener('visibilitychange', otra, { once: true, signal: ac.signal })
       }
       const reloj = setTimeout(otra, 3000)
       limpiar.push(() => clearTimeout(reloj))
     }
-    const abre = async () => {
+    const aviso = (d: Aviso) => {
+      if (d.nivel && !modo(V3D).forzado && !solo3d) apunta(V3D, '1')
+      if (d.prueba) apunta(V3D, d.prueba.p95 <= 20 ? 'si' : 'no', d.prueba.p95)
+      if (d.nivel || d.cps != null) dispatchEvent(new CustomEvent('sumar:aviso', { detail: d }))
+    }
+    // En celular: 1.2 s sin tocar ni desplazar, con la página a la vista y sin estar en el catálogo.
+    const calma = (ms = 1200) =>
+      new Promise<void>((listo) => {
+        let ultimo = performance.now()
+        const toca = () => (ultimo = performance.now())
+        for (const t of ['scroll', 'touchstart', 'touchmove', 'pointerdown']) addEventListener(t, toca, { passive: true, signal: ac.signal })
+        const reloj = setInterval(() => {
+          if (performance.now() - ultimo < ms || document.hidden || ficha.open || todos.getBoundingClientRect().top <= 0) return
+          clearInterval(reloj)
+          listo()
+        }, 200)
+        limpiar.push(() => clearInterval(reloj))
+      })
+    const abre = async (pedido = false) => {
+      const mio = ++turno
       if (!vivo) return
       const { abrirPatio } = await import('./puente')
-      if (!vivo) return
+      const m = modo(V3D)
+      if (pedido) Object.assign(m, { abre: true, prueba: false, forzado: true })
+      if (!vivo || mio !== turno || !m.abre) return
       try {
         // Si hay WebGL2 de verdad lo prueba el worker (puente.ts): crear el contexto aquí detenía la página 0.4 s.
         if (typeof WebGL2RenderingContext === 'undefined') return
@@ -828,9 +873,14 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
           quieto,
           noche: raiz.classList.contains('oscuro'),
           lugar: lugar(),
-          cae,
+          celular,
+          prueba: m.prueba,
+          forzado: m.forzado,
+          nivel: m.nivel,
+          cae: (motivo) => mio === turno && cae(motivo),
+          aviso,
         })
-        if (!vivo) return nuevo.destruir()
+        if (!vivo || mio !== turno) return nuevo.destruir()
         patio = nuevo
         // Mientras se armaba, la persona pudo cambiar el tema, elegir otro producto o desplazarse.
         patio.tema(raiz.classList.contains('oscuro'))
@@ -839,13 +889,18 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
           if (p) patio.producto(indice(l.id), p)
         }
         posicion()
-        await patio!.listo
-        if (!vivo) return
+        await nuevo.listo
+        if (!vivo || patio !== nuevo) return
+        if (celular) await calma(250) // el fundido no coincide con un desplazamiento
+        if (!vivo || patio !== nuevo) return
         posicion()
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             if (patio !== nuevo) return // se cayó en estos dos cuadros
+            if (!raiz.classList.contains('con3d')) performance.mark('sumar:3d')
             raiz.classList.add('con3d')
+            pidiendo = false
+            pintaModo()
             giro.disabled = false
             abiertoEn = performance.now()
             // Para las pruebas y para sacar las imágenes de respaldo (scripts/quietas.mjs).
@@ -853,11 +908,82 @@ export function Patio({ datos, children }: { datos: DatosPatio; children: React.
           }),
         )
       } catch (e) {
+        if (mio !== turno) return
+        const motivo = (e as Error).message
         patio = null
-        console.warn('Sin 3D:', (e as Error).message)
+        if (motivo === 'lento') return cae(motivo)
+        console.warn('Sin 3D:', motivo)
+        if (pidiendo) {
+          // Lo pidió y no se pudo: se le dice, y no se vuelve a intentar solo.
+          elige3d(null)
+          $('[data-voz]', caja).textContent = 'Este teléfono no puede mostrar los patios en 3D'
+        }
+        regresa()
       }
     }
-    ;(ahorra ? primeraSenal() : reposo()).then(abre)
+
+    // Botón «Ver en 3D» / «Ver ligero» (solo celular): manda sobre la prueba y se recuerda.
+    const botonModo = $<HTMLButtonElement>('[data-modo]', caja)
+    let pidiendo = false,
+      solo3d = false
+    const elige3d = (v: '3d' | 'ligero' | null) => {
+      try {
+        if (v) localStorage.setItem('sumar-vista', v)
+        else localStorage.removeItem('sumar-vista')
+      } catch {}
+    }
+    function pintaModo() {
+      if (!botonModo) return
+      escribe($('span', botonModo), pidiendo ? 'Preparando 3D' : raiz.classList.contains('con3d') ? 'Ver ligero' : 'Ver en 3D')
+      pon(botonModo, 'aria-busy', String(pidiendo))
+    }
+    // solo: lo pide el panel de medición; no se recuerda.
+    const cambia3d = (v: '3d' | 'ligero', solo = false) => {
+      const viejo = patio
+      regresa()
+      viejo?.destruir()
+      if (v === '3d') {
+        pidiendo = true
+        pintaModo()
+        intentos = 0
+        solo3d = solo
+        void abre(solo)
+      }
+    }
+    if (botonModo) {
+      if (typeof WebGL2RenderingContext === 'undefined') botonModo.hidden = true
+      escucha(botonModo, 'click', () => {
+        const v = pidiendo || raiz.classList.contains('con3d') ? 'ligero' : '3d'
+        elige3d(v)
+        cambia3d(v)
+      })
+      pintaModo()
+    }
+
+    if (celular) {
+      // Las demás imágenes del tema se piden en ratos libres: al llegar a cada patio ya están.
+      const libre = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 300))
+      reposo().then(() => libre(() => vivo && fotos.forEach(trae)))
+      const previo = (window as unknown as { __adelanto?: { mal: boolean } }).__adelanto
+      if (previo && !previo.mal) void abre()
+      else reposo().then(() => calma(modo(V3D).prueba ? 2500 : 1200)).then(() => void (patio || pidiendo || abre()))
+    } else (ahorra ? primeraSenal() : reposo()).then(() => abre())
+
+    // Panel de medición para el teléfono (?medir=1): sin eso en la dirección no se baja nada de él.
+    if (/[?&]medir=1/.test(location.search))
+      void import('./medir').then(
+        ({ panel }) =>
+          vivo &&
+          limpiar.push(
+            panel({
+              pasos: () => N,
+              alto: () => alto,
+              cambia: cambia3d,
+              activo: () => (raiz.classList.contains('con3d') ? 'tres' : 'imagenes'),
+              cuenta: (si) => patio?.cuenta(si) ?? null,
+            }),
+          ),
+      )
 
     // Aviso para la demostración estática: React ya está listo y se pueden repetir los clics guardados.
     dispatchEvent(new Event('sumar:listo'))

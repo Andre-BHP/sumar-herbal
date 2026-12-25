@@ -11,7 +11,8 @@ for (const [tema, prefijo] of [
   ['oscuro', 'quieta-noche-'],
 ]) {
   const ctx = await b.newContext(VERTICALES ? { viewport: { width: 450, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1600, height: 1000 } })
-  await ctx.addInitScript((t) => localStorage.setItem('sumar-tema', t), tema)
+  // En celular el 3D se pide a propósito: si no, primero haría su prueba (src/patio/modo.js).
+  await ctx.addInitScript((t) => (localStorage.setItem('sumar-tema', t), localStorage.setItem('sumar-vista', '3d')), tema)
   const p = await ctx.newPage()
   await p.goto(base + '/')
   await p.mouse.move(20, 300) // el 3D se arma con la primera señal de la persona
