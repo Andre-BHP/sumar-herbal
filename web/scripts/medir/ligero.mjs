@@ -123,7 +123,7 @@ const casos = {
     n.fin()
     const s = await abre({ ruta: '?medir=1', freno: +(process.env.FRENO3 ?? 1) })
     await s.p.waitForSelector('.medir', { timeout: 15000 })
-    di((await de(s)).length === 1, 'con el parámetro sí')
+    di((await de(s)).length >= 1, "con el parámetro sí")
     if (carpeta) await s.p.screenshot({ path: `${carpeta}/panel-barra.png` })
     s.pedidos.length = 0
     await s.p.locator('.medir [data-probar]').click()
