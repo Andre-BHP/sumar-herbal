@@ -23,7 +23,7 @@ for (const que of cuales.split(',')) {
     for (let i = 0; i < 21; i++) { const a = performance.now(); await (await c0.request.get(U + ruta)).body(); if (i) t.push(performance.now() - a) }
     let fila = `${que.padEnd(8)}${n.padEnd(9)} servidor p50 ${Math.round(pc([...t], 0.5))} p95 ${Math.round(pc(t, 0.95))} ms`
     for (const [pn, perfil] of Object.entries(PERFIL)) {
-      const l = []; let js = 0, total = 0
+      const l = [], listo = []; let js = 0, total = 0
       for (let i = 0; i < 3; i++) {
         const c = await b.newContext({ ...perfil, storageState: estado }), p = await c.newPage(), s = await c.newCDPSession(p)
         const tam = {}, tipo = {}
@@ -31,18 +31,21 @@ for (const que of cuales.split(',')) {
         s.on('Network.responseReceived', (e) => (tipo[e.requestId] = e.type)); s.on('Network.loadingFinished', (e) => (tam[e.requestId] = e.encodedDataLength))
         if (pn === 'Celular') { await s.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await s.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 1.6e6 / 8, uploadThroughput: 750e3 / 8 }) }
         // El cuadro en que el contenido ya está pintado, visto desde la página y no desde Playwright.
-        await p.addInitScript((sel) => { const f = () => { const n = document.querySelector(sel); if (n && n.getClientRects().length) requestAnimationFrame((t) => (window.__visto = t)); else requestAnimationFrame(f) }; requestAnimationFrame(f) }, sel)
+        await p.addInitScript((sel) => { const f = () => { const n = document.querySelector(sel); if (n && n.getClientRects().length) requestAnimationFrame((t) => (window.__visto = t)); else requestAnimationFrame(f) }; requestAnimationFrame(f)
+          // Ya responde: React tomó esa parte de la página y no queda tarea en curso.
+          const g = () => { const n = document.querySelector(sel); if (n && n.getClientRects().length && Object.keys(n).some((k) => k.startsWith('__react'))) window.__listo = performance.now(); else setTimeout(g, 16) }; setTimeout(g, 16) }, sel)
         await p.goto(U + ruta, { waitUntil: 'commit' })
         await p.waitForSelector(sel, { state: 'visible', timeout: 60000 })
+        await p.waitForFunction(() => window.__listo, null, { timeout: 60000 })
         await p.waitForLoadState('networkidle')
         const v = await p.evaluate(() => window.__visto)
         const lcp = await p.evaluate(() => new Promise((k) => { let u = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (u = e.startTime))).observe({ type: 'largest-contentful-paint', buffered: true }); setTimeout(() => k(u), 200) }))
-        l.push(Math.max(v, 0), lcp)
+        l.push(Math.max(v, 0), lcp); listo.push(await p.evaluate(() => window.__listo))
         js = Object.entries(tam).filter(([r]) => tipo[r] === 'Script').reduce((a, [, x]) => a + x, 0); total = Object.values(tam).reduce((a, x) => a + x, 0)
         await c.close()
       }
       const vis = pc(l.filter((_, i) => i % 2 === 0), 0.5), lcp = pc(l.filter((_, i) => i % 2), 0.5)
-      fila += ` | ${pn}: contenido ${(vis / 1000).toFixed(2)} s, LCP ${(lcp / 1000).toFixed(2)} s, JS ${Math.round(js / 1024)} kB, total ${Math.round(total / 1024)} kB`
+      fila += ` | ${pn}: contenido ${(vis / 1000).toFixed(2)} s, LCP ${(lcp / 1000).toFixed(2)} s, responde ${(pc(listo, 0.5) / 1000).toFixed(2)} s, JS ${Math.round(js / 1024)} kB, total ${Math.round(total / 1024)} kB`
     }
     console.log(fila)
   }

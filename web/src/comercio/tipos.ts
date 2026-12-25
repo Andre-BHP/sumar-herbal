@@ -166,3 +166,21 @@ export interface EventoPago {
   moneda?: string | null
   capturaId?: string | null
 }
+
+/** Como se leen en el panel, el comprobante y el Excel. */
+export const ETIQUETAS_ESTADO: Record<EstadoOrden, string> = {
+  pendiente: 'Pendiente de pago',
+  pagado: 'Pagado, por preparar',
+  preparando: 'Preparando',
+  enviado: 'Enviado',
+  entregado: 'Entregado',
+  cancelado: 'Cancelado',
+  reembolsado: 'Reembolsado',
+}
+
+export const ESTADOS_MX = [
+  'Aguascalientes', 'Baja California', 'Baja California Sur', 'Campeche', 'Chiapas', 'Chihuahua', 'Ciudad de México',
+  'Coahuila', 'Colima', 'Durango', 'Estado de México', 'Guanajuato', 'Guerrero', 'Hidalgo', 'Jalisco', 'Michoacán',
+  'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo', 'San Luis Potosí', 'Sinaloa',
+  'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas',
+] as const

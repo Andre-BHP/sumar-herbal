@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { detallePedido, paqueteriaHabitual } from '@/panel/datos'
 import { enPanel, permite } from '@/panel/sesion'
-import { Etiqueta } from '../pedido/[id]/Etiqueta'
-import s from '../pedido/[id]/impresion.module.css'
-import { Imprimir } from '../pedido/[id]/Imprimir'
+import { Etiqueta } from '@/panel/impresion/Etiqueta'
+import s from '@/panel/impresion/impresion.module.css'
+import { Imprimir } from '@/panel/impresion/Imprimir'
 
 export const metadata: Metadata = { title: 'Etiquetas de envío' }
 

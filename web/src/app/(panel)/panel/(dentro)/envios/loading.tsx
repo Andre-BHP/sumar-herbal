@@ -1,4 +1,4 @@
 import { Hueso } from '@/panel/piezas'
 export default function Cargando() {
-  return <Hueso filas={5} />
+  return <Hueso titulo="Envíos" filas={5} />
 }

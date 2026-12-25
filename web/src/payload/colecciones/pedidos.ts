@@ -1,7 +1,7 @@
 import type { CollectionConfig, Field } from 'payload'
 import { APIError } from 'payload'
 import { nadie, permiso } from '../acceso'
-import { ESTADOS, type EstadoOrden } from '../../comercio/tipos'
+import { ESTADOS, ETIQUETAS_ESTADO, type EstadoOrden } from '../../comercio/tipos'
 import { devuelveExistencias, validarCambioManual } from '../../comercio/reglas'
 import { ErrorDominio } from '../../comercio/errores'
 import { devolverCuponSQL, devolverStockSQL, docAOrden } from '../../servicios/almacen-payload'
@@ -26,15 +26,7 @@ const dinero = (name: string, label: string, requerido = true): Field[] => [
   },
 ]
 
-export const ETIQUETAS_ESTADO: Record<EstadoOrden, string> = {
-  pendiente: 'Pendiente de pago',
-  pagado: 'Pagado, por preparar',
-  preparando: 'Preparando',
-  enviado: 'Enviado',
-  entregado: 'Entregado',
-  cancelado: 'Cancelado',
-  reembolsado: 'Reembolsado',
-}
+export { ETIQUETAS_ESTADO }
 
 const bitacora = conBitacora('pedidos', (d) => `pedido ${d.folio}`)
 

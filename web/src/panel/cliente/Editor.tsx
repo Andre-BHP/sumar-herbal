@@ -12,6 +12,7 @@ import { CambiaFoto } from './CambiaFoto'
 import { Dialogo } from './Dialogo'
 import { useSinGuardar } from './useSinGuardar'
 import { useVivo } from './Vivo'
+import { pub } from '@/tienda/ruta'
 
 interface Valores {
   nombre: string
@@ -72,9 +73,10 @@ export function Editor({ p, principales, edita }: { p: FichaProducto | null; pri
   const guardia = useSinGuardar(sucio)
 
   // Otra persona guardó mientras esta pantalla estaba abierta: entra lo nuevo y se respeta lo que aquí se escribió.
+  // Lo que llega con fecha anterior a lo último guardado es la pantalla de antes: no regresa nada.
   const vista = useRef(p?.version)
   useEffect(() => {
-    if (!p || vista.current === p.version) return
+    if (!p || p.version <= (vista.current ?? '')) return
     vista.current = p.version
     const n = de(p)
     setV((a) => ({ ...n, ...solo(a, distintas(a, base)) }))
@@ -252,7 +254,7 @@ export function Editor({ p, principales, edita }: { p: FichaProducto | null; pri
         <h2>Así se ve en la tienda</h2>
         <Vista v={v} />
         {p && base.activo && (
-          <a className="b linea" href={`/producto/${p.slug}`} target="_blank" rel="noopener">
+          <a className="b linea" href={pub(`/producto/${p.slug}`)} target="_blank" rel="noopener">
             <Icono n="tienda" /> Abrir en la tienda
           </a>
         )}

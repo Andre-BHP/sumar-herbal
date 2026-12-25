@@ -61,12 +61,20 @@ export function SinPermiso() {
 }
 
 /** Mientras llega el contenido: la misma forma, sin textos. */
-export const Hueso = ({ filas = 5, forma = 'filas' }: { filas?: number; forma?: 'filas' | 'vitrina' | 'ficha' }) => (
-  <div className={`huesos de-${forma}`} role="status">
-    <span className="oculto">Cargando</span>
-    <i className="h-titulo" />
-    {Array.from({ length: forma === 'vitrina' ? 10 : forma === 'ficha' ? 4 : filas }, (_, k) => (
-      <i key={k} className="h-fila" />
-    ))}
-  </div>
+export const Hueso = ({ titulo, filas = 5, forma = 'filas' }: { titulo?: string; filas?: number; forma?: 'filas' | 'vitrina' | 'ficha' }) => (
+  <>
+    {titulo ? (
+      <header className="cabeza">
+        <h1>{titulo}</h1>
+      </header>
+    ) : (
+      <h1 className="oculto">Cargando</h1>
+    )}
+    <div className={`huesos de-${forma}`} role="status">
+      {titulo ? <span className="oculto">Cargando</span> : <i className="h-titulo" />}
+      {Array.from({ length: forma === 'vitrina' ? 10 : forma === 'ficha' ? 4 : filas }, (_, k) => (
+        <i key={k} className="h-fila" />
+      ))}
+    </div>
+  </>
 )

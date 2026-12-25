@@ -4,6 +4,7 @@ import { detalles, diaLargo, frase, horaDe } from './formato'
 import { Icono } from './Icono'
 import { Vacio } from './piezas'
 import type { Movimiento, PaginaBitacora } from './tipos'
+import { pub } from '@/tienda/ruta'
 
 export const SECCIONES: [string, string][] = [
   ['pedidos', 'Pedidos'],
@@ -29,7 +30,7 @@ export function Bitacora({ d }: { d: PaginaBitacora }) {
   }
   return (
     <>
-      <form className="filtros-bitacora" action="/panel/bitacora">
+      <form className="filtros-bitacora" action={pub('/panel/bitacora')}>
         <label className="campo">
           <span>Quién</span>
           <select name="quien" defaultValue={d.quien ?? ''}>

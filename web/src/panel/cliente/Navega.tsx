@@ -6,6 +6,7 @@ import { salir } from '../api'
 import { Icono, type NombreIcono } from '../Icono'
 import { abrirBuscador } from './Abre'
 import { useVivo } from './Vivo'
+import { pub } from '@/tienda/ruta'
 
 export interface Lugar {
   a: string
@@ -36,7 +37,7 @@ function Enlace({ l, chico }: { l: Lugar; chico?: boolean }) {
       {dentro}
     </Link>
   ) : (
-    <a href={l.a} className={clase}>
+    <a href={pub(l.a)} className={clase}>
       {dentro}
     </a>
   )
@@ -86,7 +87,7 @@ function Salir() {
             // Sin sesión también es haber salido.
             if (e.estado === 0) throw e
           })
-          .then(() => location.assign('/panel/entrar'))
+          .then(() => location.assign(pub('/panel/entrar')))
           .catch(() => avisar('No se pudo salir: no hay conexión.', true))
       }
     >
@@ -100,7 +101,7 @@ export function Navega({ principales, otros, nombre, rol, avanzado }: { principa
   const fin = (
     <>
       <BotonTema />
-      <a className="lugar" href="/">
+      <a className="lugar" href={pub('/')}>
         <Icono n="tienda" /> <span>Ver la tienda</span>
       </a>
       {avanzado && (
@@ -115,7 +116,7 @@ export function Navega({ principales, otros, nombre, rol, avanzado }: { principa
     <>
       <nav className="lado" aria-label="Panel">
         <Link className="casa" href="/panel">
-          <img src="/img/marca/logo-96.webp" alt="" width={44} height={44} />
+          <img src={pub('/img/marca/logo-96.webp')} alt="" width={44} height={44} />
           <span>Sumar Herbal</span>
         </Link>
         <button type="button" className="lugar abre-busca" aria-haspopup="dialog" aria-keyshortcuts="Control+K" onClick={abrirBuscador}>

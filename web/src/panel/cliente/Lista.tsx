@@ -9,6 +9,7 @@ import type { PaginaPedidos, Vista } from '../tipos'
 import { Herramientas, NoSePudo, Paginas } from './Partes'
 import { useLista } from './useLista'
 import { useVivo } from './Vivo'
+import { pub } from '@/tienda/ruta'
 
 const NOMBRE: Record<Vista, string> = { preparar: 'Por preparar', enviar: 'Por enviar', enviados: 'Enviados', todos: 'Todos' }
 const VACIO: Record<Vista, [string, string]> = {
@@ -155,7 +156,7 @@ export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string 
           <p aria-live="polite">
             <b>{sel.length}</b> {sel.length === 1 ? 'elegido' : 'elegidos'}
           </p>
-          <a className="b linea" href={`/panel/etiquetas?ids=${sel.map((f) => f.id).join(',')}`} target="_blank" rel="noopener">
+          <a className="b linea" href={pub(`/panel/etiquetas?ids=${sel.map((f) => f.id).join(',')}`)} target="_blank" rel="noopener">
             <Icono n="etiqueta" /> Imprimir etiquetas
           </a>
           {porPreparar.length > 0 && (

@@ -6,6 +6,7 @@ import { enlaceTel, enlaceWhats, PASO, pesos, telefono } from './formato'
 import { Icono } from './Icono'
 import { Frasco } from './piezas'
 import type { DetallePedido } from './tipos'
+import { pub } from '@/tienda/ruta'
 
 const VUELVE = { pagado: ['preparar', 'Por preparar'], preparando: ['enviar', 'Por enviar'], enviado: ['enviados', 'Enviados'], entregado: ['enviados', 'Enviados'] } as Record<string, [string, string]>
 
@@ -105,10 +106,10 @@ export function Pedido({ p, rol, habitual }: { p: DetallePedido; rol: Rol; habit
         <section aria-labelledby="t-papeles">
           <h2 id="t-papeles">Para imprimir</h2>
           <div className="botones">
-            <a className="b linea" href={`/panel/etiquetas?ids=${p.id}`} target="_blank" rel="noopener">
+            <a className="b linea" href={pub(`/panel/etiquetas?ids=${p.id}`)} target="_blank" rel="noopener">
               <Icono n="etiqueta" /> Etiqueta de envío
             </a>
-            <a className="b linea" href={`/panel/pedido/${p.id}?doc=comprobante`} target="_blank" rel="noopener">
+            <a className="b linea" href={pub(`/panel/pedido/${p.id}?doc=comprobante`)} target="_blank" rel="noopener">
               <Icono n="imprimir" /> Comprobante
             </a>
           </div>
