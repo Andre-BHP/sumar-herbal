@@ -107,6 +107,13 @@ html:not(.con3d) .giro img{display:block;width:100%;height:100%;object-fit:conta
  .lamina,html.oscuro .lamina{background:linear-gradient(128deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 22%,transparent 36%) border-box,var(--grano),color-mix(in srgb,var(--fondo) 95%,transparent)}
  /* El follaje del catálogo y del pie, quieto: mecerlo obliga a mezclar toda la sección en cada cuadro. */
  .azulejos::after,.pie-pagina>.follaje{animation:none}
+ /* Paredes del catálogo con un solo tono y su luz: cinco capas con textura en cada una, sobre una sección tan alta, bajaban
+    el recorrido a 3 cuadros por segundo sin tarjeta de video; así van 18. */
+ .azulejos{background:var(--papel)}
+ .pie-pagina{background:linear-gradient(var(--pie2),var(--pie))}
+ .estante{background:color-mix(in srgb,var(--muro) 17%,var(--papel))}
+ .cab-linea{background:linear-gradient(to top,color-mix(in srgb,var(--fondo) 82%,#000) 0 16%,transparent 16%),linear-gradient(160deg,color-mix(in srgb,var(--muro) 86%,#fff),var(--muro) 45%,var(--fondo))}
+ .vitrina{background:linear-gradient(to top,color-mix(in srgb,var(--fondo) 80%,#000) 0 14%,transparent 14%),linear-gradient(160deg,color-mix(in srgb,var(--muro) 84%,#fff),var(--muro) 50%,var(--fondo))}
  /* Botón «Ver en 3D» / «Ver ligero»: flota sobre la imagen, encima del titular. */
  .titular{position:relative}
  .modo{position:absolute;right:1rem;bottom:calc(100% + .8rem);display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:0 1rem 0 .8rem;border-radius:99rem;background:var(--vidrio);border:1px solid var(--orilla);color:var(--tinta);font-weight:600;font-size:1rem}
