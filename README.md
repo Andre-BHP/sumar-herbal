@@ -60,11 +60,13 @@ npm run cargar            # carga el catálogo
 npm run dev               # http://localhost:3000
 ```
 
-Para usarla sin programar basta un comando: enciende la base, compila solo si algo cambió, abre rápido (sin compilar cada pantalla) y dice la dirección. Los pagos son simulados y `Ctrl + C` apaga todo.
+Para usarla sin programar basta un comando: enciende la base, compila solo si algo cambió, abre rápido (sin compilar cada pantalla) y dice la dirección. Los pagos son simulados.
 
 ```bash
 npm run tienda            # otro puerto: npm run tienda -- 3001
 ```
+
+La primera vez carga los productos y compila (unos tres minutos); después abre en unos diez segundos. Con la base nueva, la primera cuenta del panel se crea en `/admin`. `Ctrl + C`, o cerrar la ventana, apaga la tienda y la base.
 
 Con `PAGOS_SIMULADOS=1` en `.env` se prueban los pagos sin llaves (solo en desarrollo).
 
