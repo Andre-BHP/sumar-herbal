@@ -72,7 +72,7 @@ export function compara(actual: number, anterior: number, que: string): string {
   const c = Math.round(((actual - anterior) / anterior) * 100)
   if (!c) return `Igual que ${que}`
   // Con más del doble el porcentaje deja de decir algo.
-  if (c >= 100) return `${String(Math.round((actual / anterior) * 10) / 10)} veces lo de ${que}`
+  if (c >= 100) return `${String(Math.round((actual / anterior) * 10) / 10)} veces lo ${que.startsWith('el ') ? 'del ' + que.slice(3) : 'de ' + que}`
   return `${Math.abs(c)} % ${c > 0 ? 'más' : 'menos'} que ${que}`
 }
 

@@ -364,7 +364,7 @@ html.oscuro .siguiente{box-shadow:inset 0 0 0 1px var(--raya)}
 .repisa{display:flex;align-items:flex-end;justify-content:center;gap:2%;width:100%;height:58%;padding-bottom:9%}
 .repisa img{height:100%;width:auto;min-width:0;max-width:34%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(1rem .5rem .6rem rgba(30,0,10,.38))}.repisa img:nth-child(2){max-height:62%}
 .puerta{align-self:center;justify-self:center;display:grid;gap:1rem;width:min(24rem,100%);padding:2rem 1.5rem}
-.puerta h1{font-size:2rem;margin-bottom:.5rem}.puerta h1 span{display:block;font:800 1.5rem/1.2 "Sansita Swashed",var(--serif);color:var(--nav)}html.oscuro .puerta h1 span{color:var(--nav-on)}
+.puerta h1{font-size:2rem;margin-bottom:.5rem}.puerta h1 span{display:block;margin-bottom:.4rem;font:800 1.5rem/1.2 "Sansita Swashed",var(--serif);color:var(--nav)}html.oscuro .puerta h1 span{color:var(--nav-on)}
 .puerta .logo{border-radius:50%}
 .acceso{display:grid;gap:1rem}.acceso .muestra{justify-self:start;margin-top:-.6rem;gap:.5rem}
 .acceso .principal{width:100%}
@@ -434,7 +434,7 @@ html.oscuro .siguiente{box-shadow:inset 0 0 0 1px var(--raya)}
  .tabla-cli td{height:auto}.tabla-cli td.c-tel{display:none}.tabla-cli td.c-ultimo{grid-area:2/1;color:var(--tinta2);font-size:.9375rem}.tabla-cli td.c-total{grid-area:1/2;align-self:start}.tabla-cli td.c-cuantos{grid-area:2/2;padding:0;color:var(--tinta2);font-size:.9375rem;align-self:end}.c-cuantos .chico{display:inline}
  .paginas{flex-wrap:wrap;justify-content:center}.paginas span{order:-1;flex:1 0 100%;text-align:center}.paginas .b{flex:1}
  .seleccion{border-radius:1.5rem;padding:.75rem 1rem 1rem;gap:.625rem}.seleccion p{flex:1 0 auto}.seleccion .b.texto{order:1;min-height:2.75rem}.seleccion p{order:0}.seleccion .b.linea,.seleccion .b.principal{order:2;flex:1 1 9rem;padding-inline:.75rem}
- .siguiente{grid-template-columns:minmax(0,1fr)}.vitrina{min-height:0;height:10.5rem;padding:0 1rem .25rem}.vitrina img,.vitrina.v3 img,.vitrina.v4 img{height:11.75rem}.vitrina img+img,.vitrina.v3 img+img,.vitrina.v4 img+img{margin-left:-5rem}.siguiente-datos{padding:1.125rem 1.125rem 1.35rem}.siguiente h2{font-size:1.5rem}
+ .siguiente{grid-template-columns:minmax(0,1fr)}.vitrina{min-height:0;height:11.5rem;padding:0 1rem .5rem}.vitrina img,.vitrina.v3 img,.vitrina.v4 img{height:9.75rem}.vitrina img+img,.vitrina.v3 img+img,.vitrina.v4 img+img{margin-left:-4.1rem}.siguiente-datos{padding:1.125rem 1.125rem 1.35rem}.siguiente h2{font-size:1.5rem}
  .siguiente .botones .b{flex:1 1 auto}
  .renglon{grid-template-columns:auto minmax(0,1fr) auto;padding:.875rem 0}.renglon .frascos{min-width:0;grid-row:1/3;align-self:start}.renglon .frascos .frasco:nth-child(n+2),.renglon .cuantos{display:none}
  .renglon-datos{grid-column:2}.renglon>.monto{grid-column:3;grid-row:1;place-self:start end}.renglon .espera{grid-column:2;grid-row:2;align-self:center}.renglon>.b{grid-column:3;grid-row:2}

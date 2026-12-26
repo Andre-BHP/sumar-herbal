@@ -86,3 +86,12 @@ describe('cupones y bitácora', () => {
     expect(detalles({ cambios: null })).toEqual([])
   })
 })
+
+describe('la comparación de ventas en palabras', () => {
+  it('se lee como se dice', () => {
+    expect(compara(350, 100, 'el viernes pasado a esta hora')).toBe('3.5 veces lo del viernes pasado a esta hora')
+    expect(compara(200, 100, 'los 7 anteriores')).toBe('2 veces lo de los 7 anteriores')
+    expect(compara(80, 100, 'el mes pasado a esta fecha')).toBe('20 % menos que el mes pasado a esta fecha')
+    expect(compara(80, 0, 'el mes pasado a esta fecha')).toBe('Sin ventas el mes pasado a esta fecha')
+  })
+})
