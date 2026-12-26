@@ -177,7 +177,7 @@ Lo corregido después de la ronda 3 **no tiene nota**: ya no quedaban rondas. El
 | Pantalla | Nota | Lo más débil |
 |---|---|---|
 | Entrar | 90 | En computadora la mitad de arriba de la pared roja queda vacía |
-| Hoy | 89 (antes 86) | En celular sigue siendo larga: 3,300 px, antes 4,724. En computadora queda hueco bajo «Cómo va la tienda» |
+| Hoy | 89 (antes 86) | En celular sigue siendo larga: 3,418 px, antes 4,724. En computadora queda hueco bajo «Cómo va la tienda» |
 | Pedidos | 89 (antes 86) | En celular lo que lleva cada pedido se corta en una línea; completo se ve al abrirlo |
 | Pedido | 89 | A 1440 × 900 faltan 38 px para que quepa entero. «Falta el número de guía» parece un botón cualquiera, no un aviso |
 
