@@ -114,8 +114,8 @@ export function Atender({ preparar, enviar, ahora, habitual }: { preparar: { tot
               <Renglon key={x.id} p={x} ahora={ahora} habitual={habitual} />
             ))}
           </ul>
-          {totalP > p.length && (
-            <Link className="ver-mas" href="/panel/pedidos?ver=preparar">
+          {(totalP > p.length || demas.length > 3) && (
+            <Link className={totalP > p.length ? 'ver-mas' : 'ver-mas solo-cel'} href="/panel/pedidos?ver=preparar">
               Ver los {numero(totalP)} por preparar
             </Link>
           )}
@@ -129,8 +129,8 @@ export function Atender({ preparar, enviar, ahora, habitual }: { preparar: { tot
               <Renglon key={x.id} p={x} ahora={ahora} habitual={habitual} />
             ))}
           </ul>
-          {totalE > e.length && (
-            <Link className="ver-mas" href="/panel/pedidos?ver=enviar">
+          {(totalE > e.length || e.length > 3) && (
+            <Link className={totalE > e.length ? 'ver-mas' : 'ver-mas solo-cel'} href="/panel/pedidos?ver=enviar">
               Ver los {numero(totalE)} por enviar
             </Link>
           )}

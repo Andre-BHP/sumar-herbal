@@ -44,6 +44,13 @@ export function diaCorto(dia: string, conSemana = true): string {
   return `${conSemana ? s.slice(0, 3) + ' ' : ''}${d} ${MESES[m - 1]}`
 }
 
+/** Días de calendario entre dos momentos, en la hora de la tienda. */
+function diasEntre(iso: string | Date, ahora: string | Date): number {
+  const p = partes(new Date(iso))
+  const q = partes(new Date(ahora))
+  return Math.round((Date.UTC(q.a, q.m - 1, q.d) - Date.UTC(p.a, p.m - 1, p.d)) / 86_400_000)
+}
+
 /** «hace 2 horas», «ayer», «hace 3 días»; después de una semana, la fecha. */
 export function hace(iso: string | Date, ahora: string | Date): string {
   const d = new Date(iso)
@@ -54,15 +61,15 @@ export function hace(iso: string | Date, ahora: string | Date): string {
   const h = Math.floor(min / 60)
   const p = partes(d)
   const q = partes(n)
-  const dias = Math.round((Date.UTC(q.a, q.m - 1, q.d) - Date.UTC(p.a, p.m - 1, p.d)) / 86_400_000)
+  const dias = diasEntre(d, n)
   if (dias === 0 || h < 6) return h === 1 ? 'hace 1 hora' : `hace ${h} horas`
   if (dias === 1) return 'ayer'
   if (dias < 7) return `hace ${dias} días`
   return `${p.d} ${MESES[p.m - 1]}${p.a === q.a ? '' : ' ' + p.a}`
 }
 
-/** Más de un día esperando: se marca. */
-export const tarde = (iso: string, ahora: string) => new Date(ahora).getTime() - new Date(iso).getTime() > 86_400_000
+/** Tres días o más esperando: se marca. Antes de eso el orden de la lista ya dice cuál va primero. */
+export const tarde = (iso: string, ahora: string) => diasEntre(iso, ahora) >= 3
 
 export const DIA_PASADO = (ahora: string | Date) => `el ${DIAS[partes(new Date(ahora)).semana]} pasado a esta hora`
 

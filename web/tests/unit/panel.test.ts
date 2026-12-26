@@ -1,6 +1,6 @@
 /** Textos y cuentas del panel: lo que lee una persona no debe salir raro en los bordes. */
 import { describe, expect, it } from 'vitest'
-import { compara, enlaceWhats, fecha, frase, hace, resumenArticulos, telefono, titular, cifra, comoVa, detalles, enCampo, PROMETE, queDa } from '@/panel/formato'
+import { compara, enlaceWhats, fecha, frase, hace, resumenArticulos, tarde, telefono, titular, cifra, comoVa, detalles, enCampo, PROMETE, queDa } from '@/panel/formato'
 import { barras, tope } from '@/panel/serie'
 
 const N = (s: string) => s.replaceAll('\u00a0', ' ')
@@ -16,6 +16,8 @@ describe('textos del panel', () => {
     expect(hace('2026-12-22T19:36:40Z', AHORA)).toBe('hace un momento')
     expect(hace('2026-12-22T17:30:00Z', AHORA)).toBe('hace 2 horas')
     expect(hace('2026-12-20T17:30:00Z', AHORA)).toBe('hace 2 días')
+    expect(tarde('2026-12-20T17:30:00Z', AHORA)).toBe(false)
+    expect(tarde('2026-12-19T23:30:00Z', AHORA)).toBe(true)
   })
   it('el título contesta y concuerda', () => {
     expect(titular(12, 3)).toBe('Tienes 12 pedidos por preparar y 3 por enviar')

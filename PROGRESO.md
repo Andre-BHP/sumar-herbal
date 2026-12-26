@@ -7,7 +7,7 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - Publicado en Pages: `c6fe930` (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
 - [x] Celular: abre ligero y mide el equipo antes de encender el 3D.
 - [x] Primera visita en celular sin la pausa larga (tabla abajo). **Falta el teléfono de André.**
-- [x] Panel propio en `/panel`: todas las pantallas, por rol, con pruebas. Entrar 90, Hoy 86, Pedidos 86, Pedido 89, sin juez externo.
+- [x] Panel propio en `/panel`: todas las pantallas, por rol, con pruebas. Entrar 90, Hoy 89, Pedidos 89, Pedido 89, sin juez externo.
 - [x] `npm run tienda` abre la tienda y el panel con un solo comando. Desde cero, 3 min; después, unos 10 s. 10 de 10 cierres sin dejar procesos ni puertos.
 - [ ] Demostración navegable del panel en Pages: escrita en la rama `panel-pages`, sin compilar ni probar. Espera el visto bueno de André. Mientras, `/panel/` sigue con capturas.
 - [ ] Panel: JavaScript 159 a 160 kB (meta 150), pausas al escribir de hasta 130 ms en celular (meta 100).

@@ -177,11 +177,13 @@ Lo corregido después de la ronda 3 **no tiene nota**: ya no quedaban rondas. El
 | Pantalla | Nota | Lo más débil |
 |---|---|---|
 | Entrar | 90 | En computadora la mitad de arriba de la pared roja queda vacía |
-| Hoy | 86 | En celular mide 4,724 px de alto. En computadora los frascos del primer pedido se tapan entre sí y la etiqueta no se lee. «Pagado hace 2 días» va en rojo en todas las filas: si todo es urgente, nada lo es |
-| Pedidos | 86 | En celular caben tres pedidos por pantalla, «Por preparar» se repite en cada tarjeta dentro de esa misma vista, y «Todos» queda fuera de la orilla |
+| Hoy | 89 (antes 86) | En celular sigue siendo larga: 3,300 px, antes 4,724. En computadora queda hueco bajo «Cómo va la tienda» |
+| Pedidos | 89 (antes 86) | En celular lo que lleva cada pedido se corta en una línea; completo se ve al abrirlo |
 | Pedido | 89 | A 1440 × 900 faltan 38 px para que quepa entero. «Falta el número de guía» parece un botón cualquiera, no un aviso |
 
-Las 32 capturas (320, 360, 390 y 1440, claro y oscuro) salieron con axe en cero y sin desborde.
+Corregido el mismo día, en Hoy y Pedidos: frascos uno junto al otro con su etiqueta a la vista; rojo solo desde tres días de espera; tres pedidos por grupo en celular, con enlace a todos; lista corrida en vez de tarjetas, con cuatro pedidos por pantalla en vez de tres; las cuatro vistas caben desde 320 px; el estado no se repite donde todos tienen el mismo; y entre 901 y 1360 px las ventas bajan para que los renglones no se aprieten.
+
+Las 96 capturas de ocho pantallas (320 a 1440, claro y oscuro) salieron con axe en cero y sin desborde. La velocidad de abajo se midió antes de estos ajustes, que son de estilo.
 
 ### Velocidad
 

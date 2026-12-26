@@ -18,6 +18,8 @@ const VACIO: Record<Vista, [string, string]> = {
   enviados: ['Todavía no hay envíos', 'Cuando marques un pedido como enviado lo encuentras aquí, con su guía.'],
   todos: ['Todavía no hay pedidos', 'El primero que llegue de la tienda aparece aquí.'],
 }
+/** En estas vistas todos llevan el mismo estado: en celular solo se escribe si acaba de cambiar. */
+const UNICO: Partial<Record<Vista, string>> = { preparar: 'pagado', enviar: 'preparando' }
 const ruta = (ver: Vista, pagina = 1) => `/panel/pedidos?ver=${ver}${pagina > 1 ? `&pagina=${pagina}` : ''}`
 
 export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string }) {
@@ -107,7 +109,7 @@ export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string 
             </thead>
             <tbody role="rowgroup">
               {filas.map((f) => (
-                <tr role="row" key={f.id} aria-selected={elegidos.includes(f.id) || undefined}>
+                <tr role="row" key={f.id} data-igual={ver(f) === UNICO[d.vista] || undefined} aria-selected={elegidos.includes(f.id) || undefined}>
                   <td role="cell" className="c-sel">
                     <label>
                       <input type="checkbox" checked={elegidos.includes(f.id)} onChange={() => marcar(f.id)} />
