@@ -93,13 +93,17 @@ aplanar(SALIDA)
 //   ejecuta hasta la primera señal de la persona (mover, tocar, teclear, desplazar o enfocar). Los datos de React
 //   (__next_f) salen del HTML a un archivo aparte que se pide en ese momento. Un clic en un botón antes de que
 //   React esté listo se guarda y se repite al terminar (evento «sumar:listo», lo lanza Patio.tsx).
-// - Demás páginas: React se ejecuta después del primer cuadro.
+// - Demás páginas: los datos también salen del HTML (traían otra copia del CSS: el catálogo baja de 204 a 109 KB) y todo se pide
+//   cuando ya se vio el primer contenido, para no quitarles la conexión a las letras y las fotos. Un toque lo adelanta. Si los
+//   datos no llegan, la página se queda como HTML: se lee y sus enlaces funcionan.
 // En los dos casos los scripts se siguen precargando con <link rel=preload>; solo se pospone su ejecución.
 const SCRIPT = /<script src="([^"]+)"(?: id="([^"]+)")? async=""><\/script>/g
 const VUELO = /<script>(?:\(self\.__next_f=self\.__next_f\|\|\[\]\)\.push\(\[0\]\)|self\.__next_f\.push\((?:[^<]|<(?!\/script>))*?\))<\/script>/g
 const inserta = 'function pon(l,f){l.forEach(function(a){var e=document.createElement("script");e.src=a[0];e.async=true;if(a[1])e.id=a[1];if(f)e.onload=e.onerror=f;document.head.appendChild(e)})}'
-const cargadorPagina = (lista) =>
-  `<script>(function(){var s=${JSON.stringify(lista)},y=0;${inserta}function go(){if(y)return;y=1;pon(s)}requestAnimationFrame(function(){setTimeout(go,0)});setTimeout(go,800)})()</script>`
+const cargadorPagina = (lista, vuelo) =>
+  `<script>(function(){var s=${JSON.stringify(lista)},v=${JSON.stringify(vuelo)},y=0,E=["pointerdown","touchstart","keydown","focusin"];${inserta}` +
+  `function go(){if(y)return;y=1;E.forEach(function(t){removeEventListener(t,go,true)});s.forEach(function(a){var l=document.createElement("link");l.rel="preload";l.as="script";l.href=a[0];document.head.appendChild(l)});pon([[v]],function(e){e.type==="load"&&pon(s)})}` +
+  `E.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});try{new PerformanceObserver(function(l){l.getEntriesByName("first-contentful-paint").length&&setTimeout(go,0)}).observe({type:"paint",buffered:true})}catch(e){requestAnimationFrame(function(){setTimeout(go,0)})}setTimeout(go,3000)})()</script>`
 // El 3D empieza a bajar y a armarse en su propio hilo al terminar de cargar la página, sin React (src/patio/adelanta.js).
 const TROZOS = path.join(SALIDA, '_next', 'static', 'chunks')
 const obrero = fs.readdirSync(TROZOS, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.js') && fs.readFileSync(path.join(TROZOS, f), 'utf8').includes('patio:worker'))
@@ -137,13 +141,13 @@ const posponer = (dir) => {
       const lista = [...html.matchAll(SCRIPT)].map((m) => [m[1], m[2] ?? ''])
       if (!lista.length) continue
       const portada = p === path.join(SALIDA, 'index.html')
-      let cargador = cargadorPagina(lista)
+      const trozos = [...html.matchAll(VUELO)].map((m) => m[0].slice(8, -9))
+      const codigo = trozos.join(';\n')
+      const nombre = `${portada ? 'portada' : 'pagina'}-${crypto.createHash('sha1').update(codigo).digest('hex').slice(0, 10)}.js`
+      fs.writeFileSync(path.join(SALIDA, '_next', 'static', nombre), codigo)
+      html = html.replace(VUELO, '')
+      let cargador = cargadorPagina(lista, `${BASE}/_next/static/${nombre}`)
       if (portada) {
-        const trozos = [...html.matchAll(VUELO)].map((m) => m[0].slice(8, -9))
-        const codigo = trozos.join(';\n')
-        const nombre = `portada-${crypto.createHash('sha1').update(codigo).digest('hex').slice(0, 10)}.js`
-        fs.writeFileSync(path.join(SALIDA, '_next', 'static', nombre), codigo)
-        html = html.replace(VUELO, '')
         // Retratos que React manda precargar pero no están en la primera pantalla (van dentro de <template> o con
         // loading=lazy): compiten con las letras y la foto del patio. Se quitan solo de la portada.
         html = html.replace(/<link rel="preload"(?: as="image")? href="[^"]*\/img\/patio\/(?!quieta|logo)[^"]+(?<!-mini)\.webp"(?: as="image")?\/>/g, '')
