@@ -2,12 +2,31 @@
 
 Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/sumar-herbal` (público desde 2026-12-11; Pages solo publica la muestra de diseño).
 
-## Estado (2026-12-24)
+## Estado (2026-12-26)
 
-- Publicado en Pages: `e4cf389` (3D rápido en celular). Nota A 87 de 100, nota B 79 de 100; detalle en [`CALIFICACION.md`](CALIFICACION.md), decisiones en [`DECISIONES.md`](DECISIONES.md).
-- Hecho: 3D más ligero, con rótulos nítidos y productos sin teñir; catálogo pintado desde el HTML; 404, ficha, pago de prueba, pie y tema oscuro corregidos.
-- Falta de mi parte: el 3D en computadora dibuja 46 a 47 cuadros de 55 (tope de la tarjeta de video sin bajar calidad); LCP del catálogo bajo 2.5 s; probar en un teléfono real.
-- Espera a André: Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
+- Publicado en Pages: `c6fe930` (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
+- [x] Celular: abre ligero y mide el equipo antes de encender el 3D.
+- [x] Primera visita en celular sin la pausa larga (tabla abajo). **Falta el teléfono de André.**
+- [x] Panel propio en `/panel`: todas las pantallas, por rol, con pruebas. Entrar 90, Hoy 86, Pedidos 86, Pedido 89, sin juez externo.
+- [x] `npm run tienda` abre la tienda y el panel con un solo comando. Desde cero, 3 min; después, unos 10 s. 10 de 10 cierres sin dejar procesos ni puertos.
+- [ ] Demostración navegable del panel en Pages: escrita en la rama `panel-pages`, sin compilar ni probar. Espera el visto bueno de André. Mientras, `/panel/` sigue con capturas.
+- [ ] Panel: JavaScript 159 a 160 kB (meta 150), pausas al escribir de hasta 130 ms en celular (meta 100).
+- [ ] LCP del catálogo en vivo 3.2 s (meta 2.5); el 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
+- Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
+
+## Primera visita en celular (2026-12-26)
+
+Pausa más larga al empezar a bajar, con navegador recién abierto y celular simulado en esta computadora. Cinco corridas de cada una, alternadas.
+
+| | Corridas | Mediana | Meta |
+|---|---|---|---|
+| Publicada | 167, 399, 467, 500, 467 ms | 467 ms | 200 ms |
+| Nueva | 167, 183, 150, 350, 167 ms | 167 ms | 200 ms |
+
+Una de las cinco (350 ms) no cumple. La portada aparece igual de rápido: 0.66 s antes, 0.68 s ahora.
+
+**Causa:** al primer desplazamiento la tarjeta de video preparaba de golpe 39 programas de dibujo, sobre todo sombras. Eso era 582 de 750 ms. No es GitHub Pages: otra página en el mismo equipo no se detiene, y sin 3D la pausa seguía.
+**Arreglo:** lo que está bajo la portada se pinta por partes, una cada cuatro cuadros, mientras la persona ve la portada. Al terminar queda idéntico.
 
 ## 3D en celular (2026-12-23)
 

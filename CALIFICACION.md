@@ -169,3 +169,35 @@ Lo corregido después de la ronda 3 **no tiene nota**: ya no quedaban rondas. El
 - **Nombres con padecimientos** (Hipertensión, Diabetes, Gastritis, Artritis) y «Ungüento Analgésico CBD»: los decide André.
 - **Nosotros no tiene foto de Susana ni del taller.** Hace falta una foto real.
 - Menores sin tocar: tres márgenes izquierdos distintos (barra, contenido y pie), y «Todos al sol» también de noche.
+
+## Panel propio (2026-12-26)
+
+**Sin juez externo:** la nota la puso quien lo hizo, viendo las capturas contra `ENCARGO_SUMAR_PANEL.md`. Tómala como borrador. Meta 90, mínimo 85. Capturas en [`capturas/panel`](capturas/panel); el panel anterior, en `capturas/backend/05` a `10`.
+
+| Pantalla | Nota | Lo más débil |
+|---|---|---|
+| Entrar | 90 | En computadora la mitad de arriba de la pared roja queda vacía |
+| Hoy | 86 | En celular mide 4,724 px de alto. En computadora los frascos del primer pedido se tapan entre sí y la etiqueta no se lee. «Pagado hace 2 días» va en rojo en todas las filas: si todo es urgente, nada lo es |
+| Pedidos | 86 | En celular caben tres pedidos por pantalla, «Por preparar» se repite en cada tarjeta dentro de esa misma vista, y «Todos» queda fuera de la orilla |
+| Pedido | 89 | A 1440 × 900 faltan 38 px para que quepa entero. «Falta el número de guía» parece un botón cualquiera, no un aviso |
+
+Las 32 capturas (320, 360, 390 y 1440, claro y oscuro) salieron con axe en cero y sin desborde.
+
+### Velocidad
+
+Producción local, base aparte con 5,000 pedidos, 500 productos y 2,000 clientes inventados. Celular: 4G lenta y procesador frenado, simulado en esta computadora.
+
+| Medida | Payload `/admin` | Panel `/panel` | Meta | |
+|---|---|---|---|---|
+| Servidor, percentil 95 | 89 a 117 ms | 31 a 89 ms | 200 ms | Cumple |
+| Contenido en computadora | | 0.20 a 0.25 s | 1.5 s | Cumple |
+| Contenido en celular | 0.95 a 1.03 s | 0.89 a 1.39 s | 2.5 s | Cumple |
+| Ya responde al toque, celular | 5.92 a 6.15 s | 2.48 a 2.80 s | 2.5 s | Justo o fuera |
+| JavaScript | 602 a 607 kB | 159 a 160 kB | 150 kB | No cumple |
+| Tocar «Pedidos»: responde, celular | | 91 ms | 100 ms | Cumple |
+| Tocar «Pedidos»: lista completa, celular | | 331 ms | 400 ms | Cumple |
+| Pausa más larga al escribir, celular (3) | | 57, 117, 130 ms | 100 ms | No cumple siempre |
+
+- Una corrida anterior dio 356 ms de percentil 95 en Hoy; la última, 89.
+- **Causa de la lentitud:** la base no era. Payload manda unos 600 kB de JavaScript y el celular tarda 6 s en procesarlo antes de responder. React y Next solos ya pesan 134 de los 150 kB de la meta.
+- **`npm run dev`:** compila cada pantalla al abrirla por primera vez. Con Turbopack, lo que usa ese comando, `/panel` abrió en 2.0 s y luego en 0.4 a 1.0 s; `/admin`, en 17.8 s. En 3 arranques y 18 vistas no se colgó. El cuelgue de casi 4 minutos solo salió con `next dev --webpack`, que no es ese comando; su causa interna no se rastreó.

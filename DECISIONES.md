@@ -85,3 +85,12 @@ Celular ligero primero y panel propio (2026-12-25):
 | Las acciones del panel son rutas `/api/panel`, no Server Actions | La demostración de Pages cambia un solo archivo (`src/panel/api.ts`) | `web/src/panel/http.ts` |
 | El panel no agrega bibliotecas: la gráfica, los íconos y los diálogos son HTML, SVG y CSS | Menos peso y el mismo dibujo que la tienda | No aplica |
 | La etiqueta de envío tiene su hoja (`/panel/etiquetas`), que imprime varias; la dirección anterior lleva ahí | Imprimir de a una por pedido hacía perder tiempo | `web/src/app/(panel)/panel/etiquetas` |
+
+Primera visita y `npm run tienda` (2026-12-26):
+
+| Decisión | Por qué | Cómo revertir |
+|---|---|---|
+| En celular, lo que está bajo la portada se pinta en 20 pasos al abrir | Pintarlo de golpe detenía el primer desplazamiento casi medio segundo | `POR_PASOS` en `web/src/app/(frontend)/page.tsx` y las reglas `html.pN` al final de `patio.css` |
+| `npm run tienda` usa la compilación de producción, no `next dev` | `next dev` compila cada pantalla al abrirla; `/admin` tardaba 17.8 s la primera vez | `web/scripts/tienda.mjs`; `npm run dev` sigue igual |
+| Con `npm run tienda` la base vive en su propia consola oculta y se apaga sola cuando la tienda desaparece | Al cerrar la ventana se apagaban las dos a la vez y un proceso se quedaba con el puerto | `PG_CON_TIENDA` en `web/scripts/pg-local.mjs` y `tienda.mjs` |
+| El panel navegable de muestra se queda fuera de `main` | Espera a que André lo revise | Rama `panel-pages` |
