@@ -177,13 +177,15 @@ Lo corregido después de la ronda 3 **no tiene nota**: ya no quedaban rondas. El
 | Pantalla | Nota | Lo más débil |
 |---|---|---|
 | Entrar | 90 | En computadora la mitad de arriba de la pared roja queda vacía |
-| Hoy | 89 (antes 86) | En celular sigue siendo larga: 3,418 px, antes 4,724. En computadora queda hueco bajo «Cómo va la tienda» |
+| Hoy | 90 (antes 86) | En celular sigue siendo larga: 3,316 px, antes 4,724 |
 | Pedidos | 89 (antes 86) | En celular lo que lleva cada pedido se corta en una línea; completo se ve al abrirlo |
-| Pedido | 89 | A 1440 × 900 faltan 38 px para que quepa entero. «Falta el número de guía» parece un botón cualquiera, no un aviso |
+| Pedido | 90 (antes 89) | Un pedido de más de dos productos ya no cabe entero en 1440 × 900 |
 
 Corregido el mismo día, en Hoy y Pedidos: frascos uno junto al otro con su etiqueta a la vista; rojo solo desde tres días de espera; tres pedidos por grupo en celular, con enlace a todos; lista corrida en vez de tarjetas, con cuatro pedidos por pantalla en vez de tres; las cuatro vistas caben desde 320 px; el estado no se repite donde todos tienen el mismo; y entre 901 y 1360 px las ventas bajan para que los renglones no se aprieten.
 
-Las 96 capturas de ocho pantallas (320 a 1440, claro y oscuro) salieron con axe en cero y sin desborde. La velocidad de abajo se midió antes de estos ajustes, que son de estilo.
+Después, en Hoy y Pedido: «Lo más vendido» y «Lo último que se hizo» llenan el hueco de la derecha (la pantalla baja de 2,752 a 2,274 px); un pedido de dos productos mide 900 px justos; y lo que falta se ve como aviso, con raya cortada y punto, no como botón.
+
+Las 96 capturas de ocho pantallas (320 a 1440, claro y oscuro) salieron con axe en cero y sin desborde. Las cuatro principales se volvieron a revisar tras el último ajuste, también en cero.
 
 ### Velocidad
 
@@ -191,15 +193,17 @@ Producción local, base aparte con 5,000 pedidos, 500 productos y 2,000 clientes
 
 | Medida | Payload `/admin` | Panel `/panel` | Meta | |
 |---|---|---|---|---|
-| Servidor, percentil 95 | 89 a 117 ms | 31 a 89 ms | 200 ms | Cumple |
+| Servidor, percentil 95 | 89 a 117 ms | 27 a 32 ms; Hoy, 349 | 200 ms | Ver nota |
 | Contenido en computadora | | 0.20 a 0.25 s | 1.5 s | Cumple |
-| Contenido en celular | 0.95 a 1.03 s | 0.89 a 1.39 s | 2.5 s | Cumple |
-| Ya responde al toque, celular | 5.92 a 6.15 s | 2.48 a 2.80 s | 2.5 s | Justo o fuera |
-| JavaScript | 602 a 607 kB | 159 a 160 kB | 150 kB | No cumple |
-| Tocar «Pedidos»: responde, celular | | 91 ms | 100 ms | Cumple |
-| Tocar «Pedidos»: lista completa, celular | | 331 ms | 400 ms | Cumple |
-| Pausa más larga al escribir, celular (3) | | 57, 117, 130 ms | 100 ms | No cumple siempre |
+| Contenido en celular | 0.95 a 1.03 s | 0.84 a 1.73 s | 2.5 s | Cumple |
+| Ya responde al toque, celular | 5.92 a 6.15 s | 2.33 a 3.37 s | 2.5 s | Justo o fuera |
+| JavaScript | 602 a 607 kB | 153 kB | 150 kB | Por 3 kB no cumple |
+| Tocar «Pedidos»: responde, celular | | 55 ms | 100 ms | Cumple |
+| Tocar «Pedidos»: lista completa, celular | | 102 ms | 400 ms | Cumple |
+| Pausa más larga al escribir, celular | | 85 ms (antes 130) | 100 ms | Cumple |
 
-- Una corrida anterior dio 356 ms de percentil 95 en Hoy; la última, 89.
+- **Hoy, 349 ms:** es la primera vista después de llenar la base. En 120 vistas seguidas, ninguna pasó de 36 ms.
+- **JavaScript:** los 159 a 160 kB de antes contaban también los encabezados de cada archivo. El código de Hoy son 153 kB, y 131 son React y Next.
+- **Pausa al escribir:** cada letra volvía a armar toda la lista. Ahora la lista solo cambia cuando llegan los resultados. Es una corrida.
 - **Causa de la lentitud:** la base no era. Payload manda unos 600 kB de JavaScript y el celular tarda 6 s en procesarlo antes de responder. React y Next solos ya pesan 134 de los 150 kB de la meta.
 - **`npm run dev`:** compila cada pantalla al abrirla por primera vez. Con Turbopack, lo que usa ese comando, `/panel` abrió en 2.0 s y luego en 0.4 a 1.0 s; `/admin`, en 17.8 s. En 3 arranques y 18 vistas no se colgó. El cuelgue de casi 4 minutos solo salió con `next dev --webpack`, que no es ese comando; su causa interna no se rastreó.

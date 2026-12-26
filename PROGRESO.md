@@ -4,14 +4,15 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Estado (2026-12-26)
 
-- Publicado en Pages: `c6fe930` (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
+- Publicado en Pages: `c1ecaa4` (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
 - [x] Celular: abre ligero y mide el equipo antes de encender el 3D.
 - [x] Primera visita en celular sin la pausa larga (tabla abajo). **Falta el teléfono de André.**
-- [x] Panel propio en `/panel`: todas las pantallas, por rol, con pruebas. Entrar 90, Hoy 89, Pedidos 89, Pedido 89, sin juez externo.
+- [x] Panel propio en `/panel`: todas las pantallas, por rol, con pruebas. Entrar 90, Hoy 90, Pedidos 89, Pedido 90, sin juez externo.
 - [x] `npm run tienda` abre la tienda y el panel con un solo comando. Desde cero, 3 min; después, unos 10 s. 10 de 10 cierres sin dejar procesos ni puertos.
-- [ ] Demostración navegable del panel en Pages: escrita en la rama `panel-pages`, sin compilar ni probar. Espera el visto bueno de André. Mientras, `/panel/` sigue con capturas.
-- [ ] Panel: JavaScript 159 a 160 kB (meta 150), pausas al escribir de hasta 130 ms en celular (meta 100).
-- [ ] LCP del catálogo en vivo 3.2 s (meta 2.5); el 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
+- [x] Catálogo en celular: LCP de 3.2 a 4.1 s baja a 2.3 a 2.4 (meta 2.5) y Lighthouse de 93 a 98 o 99, en local (tabla abajo).
+- [ ] Panel navegable de muestra en Pages: compilado y probado en la rama local `panel-muestra`. Espera el visto bueno de André. Mientras, `/panel/` sigue con capturas.
+- [ ] Panel: JavaScript 153 kB (meta 150); en celular responde al toque entre 2.3 y 3.4 s (meta 2.5).
+- El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
 - Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
 ## Primera visita en celular (2026-12-26)
@@ -27,6 +28,21 @@ Una de las cinco (350 ms) no cumple. La portada aparece igual de rápido: 0.66 s
 
 **Causa:** al primer desplazamiento la tarjeta de video preparaba de golpe 39 programas de dibujo, sobre todo sombras. Eso era 582 de 750 ms. No es GitHub Pages: otra página en el mismo equipo no se detiene, y sin 3D la pausa seguía.
 **Arreglo:** lo que está bajo la portada se pinta por partes, una cada cuatro cuadros, mientras la persona ve la portada. Al terminar queda idéntico.
+
+## Catálogo y ficha en celular (2026-12-26)
+
+Lighthouse de celular, 6 corridas de cada una, alternadas, en esta computadora.
+
+| | Antes | Ahora | Meta |
+|---|---|---|---|
+| Catálogo, LCP | 3.2 a 4.1 s | 2.3 a 2.4 s | 2.5 s |
+| Catálogo, Lighthouse | 92 a 93 | 98 a 99 | 95 |
+| Ficha, LCP | 2.5 a 2.9 s | 2.2 a 2.3 s | 2.5 s |
+| Ficha, Lighthouse | 98 | 99 | 95 |
+| Ficha, «Agregar» ya responde | 2.42 s | 2.57 s | |
+
+**Causa:** el HTML llevaba otra copia del CSS dentro de los datos de React, y React se pedía antes de que se viera algo: les quitaba la conexión a las letras y las fotos.
+**Arreglo:** los datos salen del HTML (el catálogo baja de 42 a 21 kB comprimido) y React se pide cuando ya se vio la página, o con el primer toque. El diseño no cambia. A cambio, la ficha responde 0.15 s después. Solo aplica a la versión de Pages.
 
 ## 3D en celular (2026-12-23)
 
