@@ -1,11 +1,11 @@
 'use client'
 /** Pedidos: vistas, búsqueda, selección y páginas. La lista llega pintada del servidor, de 25 en 25. */
 import Link from 'next/link'
-import { useState } from 'react'
+import { memo, useState, type Dispatch, type SetStateAction } from 'react'
 import { numero, pesos, resumenArticulos, telefono } from '../formato'
 import { Icono } from '../Icono'
 import { Estado, Frascos, Hace, Vacio } from '../piezas'
-import type { PaginaPedidos, Vista } from '../tipos'
+import type { FilaPedido, PaginaPedidos, Vista } from '../tipos'
 import { Herramientas, NoSePudo, Paginas } from './Partes'
 import { useLista } from './useLista'
 import { useVivo } from './Vivo'
@@ -22,6 +22,80 @@ const VACIO: Record<Vista, [string, string]> = {
 const UNICO: Partial<Record<Vista, string>> = { preparar: 'pagado', enviar: 'preparando' }
 const ruta = (ver: Vista, pagina = 1) => `/panel/pedidos?ver=${ver}${pagina > 1 ? `&pagina=${pagina}` : ''}`
 
+/** Aparte y recordada: escribir en la búsqueda no vuelve a pintar los 25 pedidos con cada letra. */
+const Tabla = memo(function Tabla({ filas, vista, ahora, elegidos, elegir }: { filas: FilaPedido[]; vista: Vista; ahora: string; elegidos: number[]; elegir: Dispatch<SetStateAction<number[]>> }) {
+  const { ver } = useVivo()
+  const sel = filas.filter((f) => elegidos.includes(f.id)).length
+  return (
+    <table className="tabla" role="table">
+      <caption className="oculto">Pedidos: {NOMBRE[vista]}</caption>
+      <thead role="rowgroup">
+        <tr role="row">
+          <th role="columnheader" className="c-sel">
+            <input
+              type="checkbox"
+              aria-label="Elegir todos los de esta página"
+              checked={sel === filas.length}
+              ref={(n) => {
+                if (n) n.indeterminate = sel > 0 && sel < filas.length
+              }}
+              onChange={(e) => elegir(e.target.checked ? filas.map((f) => f.id) : [])}
+            />
+          </th>
+          <th role="columnheader">Pedido</th>
+          <th role="columnheader">Lleva</th>
+          <th role="columnheader">Envío a</th>
+          <th role="columnheader">Estado</th>
+          <th role="columnheader" className="der">
+            Total
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup">
+        {filas.map((f) => (
+          <tr role="row" key={f.id} data-igual={ver(f) === UNICO[vista] || undefined} aria-selected={elegidos.includes(f.id) || undefined}>
+            <td role="cell" className="c-sel">
+              <label>
+                <input type="checkbox" checked={elegidos.includes(f.id)} onChange={() => elegir((l) => (l.includes(f.id) ? l.filter((x) => x !== f.id) : [...l, f.id]))} />
+                <span className="oculto">Elegir {f.folio}</span>
+              </label>
+            </td>
+            <td role="cell" className="c-pedido">
+              <div>
+                <Frascos de={f.articulos} />
+                <span className="dos">
+                  <Link href={`/panel/pedidos/${f.id}`}>{f.cliente}</Link>
+                  <span className="folio">{f.folio}</span>
+                </span>
+              </div>
+            </td>
+            <td role="cell" className="c-lleva">
+              {resumenArticulos(f.articulos)}
+            </td>
+            <td role="cell" className="c-destino">
+              <span className="dos">
+                <span>
+                  {f.ciudad}, {f.estadoEnvio}
+                </span>
+                <span className="tel">{telefono(f.telefono)}</span>
+              </span>
+            </td>
+            <td role="cell" className="c-estado">
+              <span className="dos">
+                <Estado e={ver(f)} />
+                <Hace iso={f.desde} ahora={ahora} />
+              </span>
+            </td>
+            <td role="cell" className="c-total der">
+              {pesos(f.totalCentavos)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+})
+
 export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string }) {
   const { cambiar, ver } = useVivo()
   const l = useLista<Vista, PaginaPedidos>({ d: servidor, filtro: servidor.vista, api: '/api/panel/pedidos/lista', campo: 'vista', ruta })
@@ -35,7 +109,6 @@ export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string 
   const filas = d.filas
   const sel = filas.filter((f) => elegidos.includes(f.id))
   const porPreparar = sel.filter((f) => ver(f) === 'pagado')
-  const marcar = (id: number) => setElegidos((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]))
 
   return (
     <div className={sel.length ? 'pedidos con-sel' : 'pedidos'}>
@@ -83,72 +156,7 @@ export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string 
             <Vacio titulo={VACIO[d.vista][0]}>{VACIO[d.vista][1]}</Vacio>
           )
         ) : (
-          <table className="tabla" role="table">
-            <caption className="oculto">Pedidos: {NOMBRE[d.vista]}</caption>
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader" className="c-sel">
-                  <input
-                    type="checkbox"
-                    aria-label="Elegir todos los de esta página"
-                    checked={sel.length === filas.length}
-                    ref={(n) => {
-                      if (n) n.indeterminate = sel.length > 0 && sel.length < filas.length
-                    }}
-                    onChange={(e) => setElegidos(e.target.checked ? filas.map((f) => f.id) : [])}
-                  />
-                </th>
-                <th role="columnheader">Pedido</th>
-                <th role="columnheader">Lleva</th>
-                <th role="columnheader">Envío a</th>
-                <th role="columnheader">Estado</th>
-                <th role="columnheader" className="der">
-                  Total
-                </th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup">
-              {filas.map((f) => (
-                <tr role="row" key={f.id} data-igual={ver(f) === UNICO[d.vista] || undefined} aria-selected={elegidos.includes(f.id) || undefined}>
-                  <td role="cell" className="c-sel">
-                    <label>
-                      <input type="checkbox" checked={elegidos.includes(f.id)} onChange={() => marcar(f.id)} />
-                      <span className="oculto">Elegir {f.folio}</span>
-                    </label>
-                  </td>
-                  <td role="cell" className="c-pedido">
-                    <div>
-                      <Frascos de={f.articulos} />
-                      <span className="dos">
-                        <Link href={`/panel/pedidos/${f.id}`}>{f.cliente}</Link>
-                        <span className="folio">{f.folio}</span>
-                      </span>
-                    </div>
-                  </td>
-                  <td role="cell" className="c-lleva">
-                    {resumenArticulos(f.articulos)}
-                  </td>
-                  <td role="cell" className="c-destino">
-                    <span className="dos">
-                      <span>
-                        {f.ciudad}, {f.estadoEnvio}
-                      </span>
-                      <span className="tel">{telefono(f.telefono)}</span>
-                    </span>
-                  </td>
-                  <td role="cell" className="c-estado">
-                    <span className="dos">
-                      <Estado e={ver(f)} />
-                      <Hace iso={f.desde} ahora={ahora} />
-                    </span>
-                  </td>
-                  <td role="cell" className="c-total der">
-                    {pesos(f.totalCentavos)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Tabla filas={filas} vista={d.vista} ahora={ahora} elegidos={elegidos} elegir={setElegidos} />
         )}
         {!l.mal && <Paginas {...d} filas={filas.length} ir={(n) => ir(d.vista, undefined, n)} />}
       </div>

@@ -61,7 +61,9 @@ html.oscuro .solo-claro,html:not(.oscuro) .solo-oscuro{display:none}
 .b.principal{background:var(--boton);color:var(--boton-t);padding-inline:1.5rem;min-height:3rem;box-shadow:inset 0 0 0 1.5px var(--boton-o),0 .2rem 0 var(--boton-b)}
 .b.principal:hover{background:color-mix(in srgb,var(--boton) 88%,#fff)}
 .b.principal:active{transform:translateY(.15rem);box-shadow:inset 0 0 0 1.5px var(--boton-o),0 .05rem 0 var(--boton-b)}
-.b.principal[data-falta],.b.principal[data-falta]:active{background:var(--papel2);color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--raya2)}
+/* Lo que falta es un aviso, no una acción: raya cortada y punto. Al tocarlo lleva al campo. */
+.b.principal[data-falta],.b.principal[data-falta]:active{background:transparent;color:var(--tinta);box-shadow:none;border:1.5px dashed var(--tinta2);font-weight:600}
+.b.principal[data-falta]::before{content:"";width:.7rem;height:.7rem;border-radius:50%;background:var(--boton);box-shadow:inset 0 0 0 1px var(--tinta2)}
 .b.linea{border:1.5px solid var(--raya2);background:transparent}
 .b.linea:hover{background:var(--papel2);border-color:var(--tinta)}
 .b.linea:disabled{opacity:.45;cursor:default}
@@ -155,8 +157,8 @@ html.oscuro .siguiente{box-shadow:inset 0 0 0 1px var(--raya)}
 .chicos .frasco{width:2.5rem;height:3rem}
 .chicos a{display:flex;align-items:center;min-height:2.75rem;text-decoration:none;font-weight:550}.chicos a:hover{text-decoration:underline}
 .quedan{color:var(--tinta2);font-variant-numeric:tabular-nums;white-space:nowrap}.quedan.cero{color:var(--mal);font-weight:650}
-.grafica,.pie-hoy{grid-column:1/-1}
-.pie-hoy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:2.75rem 3.5rem}
+.grafica{grid-column:1/-1}
+.lado-hoy .movimientos li{display:grid;gap:0}.lado-hoy .movimientos time{font-size:.9375rem}
 .movimientos{margin-top:.5rem}.movimientos li{display:flex;justify-content:space-between;gap:1.25rem;padding:.7rem 0;border-top:1px solid var(--raya)}.movimientos time{color:var(--tinta2);white-space:nowrap}.movimientos span{min-width:0;overflow-wrap:anywhere}
 
 /* Gráfica */
@@ -206,12 +208,12 @@ html.oscuro .siguiente{box-shadow:inset 0 0 0 1px var(--raya)}
 .seleccion p{margin-right:auto}
 
 /* Pedido */
-.pedido{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.75rem 3.5rem;align-items:start}
+.pedido{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1.35rem 3.5rem;align-items:start}
 .pedido .cabeza{grid-column:1/-1;margin:0}.pedido h2{margin-bottom:.4rem}
 .bajo-titulo{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.25rem}.bajo-titulo .estado{color:var(--tinta)}
 .copia{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;font-weight:600;overflow-wrap:anywhere}.copia .i{width:1.125rem;height:1.125rem;color:var(--tinta2)}.copia:hover span:first-child{text-decoration:underline}
-.pedido-izq,.pedido-der{display:grid;gap:1.75rem;min-width:0}
-.sigue{display:grid;gap:.5rem;justify-items:start;padding:1.35rem 1.5rem 1.6rem;border-radius:1.5rem;background:var(--papel2)}
+.pedido-izq,.pedido-der{display:grid;gap:1.35rem;min-width:0}
+.sigue{display:grid;gap:.5rem;justify-items:start;padding:1.15rem 1.5rem 1.35rem;border-radius:1.5rem;background:var(--papel2)}
 .sigue .b.principal{margin-top:.35rem}.sigue .enviar{width:100%;padding:0;background:none;border-radius:0}.sigue h2{font-size:1.5rem}
 .sigue.quieto{padding-block:1.1rem}
 .recibo{position:relative;padding:1.35rem 1.5rem 1.9rem;background:var(--tarjeta);border-radius:1rem 1rem 0 0;filter:drop-shadow(0 .5rem .9rem rgba(80,20,20,.1));-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/.9rem 51% repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - .5rem) no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/.9rem 51% repeat-x,linear-gradient(#000,#000) 0 0/100% calc(100% - .5rem) no-repeat}
@@ -395,8 +397,10 @@ html.oscuro .siguiente{box-shadow:inset 0 0 0 1px var(--raya)}
  .muro{background-size:auto 1.25rem,auto,auto,auto}.repisa{height:78%;padding-bottom:4%}
  .puerta{align-self:start;padding-top:1.5rem}.puerta .logo{display:none}.puerta h1{font-size:1.75rem}
 }
+/* Un pedido común entra completo en 1440 por 900. */
+@media (min-width:901px){.panel>main:has(>.pedido){padding-bottom:3rem}}
 /* La columna de ventas baja antes de que los renglones de Hoy se aprieten. */
-@media (max-width:1360px) and (min-width:901px){.hoy{grid-template-columns:minmax(0,1fr)}.lado-hoy{grid-template-columns:1fr 1fr;gap:3rem}.lado-hoy>:only-child{grid-column:1/-1}.lado-hoy>:only-child .van{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2rem}}
+@media (max-width:1360px) and (min-width:901px){.hoy{grid-template-columns:minmax(0,1fr)}.lado-hoy{grid-template-columns:1fr 1fr;gap:2.75rem 3rem}.lado-hoy>:first-child{grid-column:1/-1}.lado-hoy>:first-child .van{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2rem}}
 @media (max-width:1180px) and (min-width:901px){.panel{grid-template-columns:13.5rem minmax(0,1fr)}.c-lleva{display:none}.tabla:not(.tabla-cli,.tabla-pro) th:nth-child(3){display:none}}
 @media (max-width:1180px){.editor{grid-template-columns:minmax(0,1fr)}.previa{display:none}.solo-chico{display:inline-flex}}
 @media (max-width:900px){
@@ -447,7 +451,7 @@ html.oscuro .siguiente{box-shadow:inset 0 0 0 1px var(--raya)}
  .renglon{grid-template-columns:auto minmax(0,1fr) auto;padding:.875rem 0}.renglon .frascos{min-width:0;grid-row:1/3;align-self:start}.renglon .frascos .frasco:nth-child(n+2),.renglon .cuantos{display:none}
  .renglon-datos{grid-column:2/-1;grid-row:1}.renglon-datos a{max-width:calc(100% - 5.5rem)}.renglon>.monto{grid-column:3;grid-row:1;place-self:start end}.renglon .espera{grid-column:2;grid-row:2;align-self:center}.renglon>.b{grid-column:3;grid-row:2}
  /* En celular Hoy enseña lo que sigue; la lista completa está a un toque. */
- .cola li:nth-child(n+4),.pie-hoy li:nth-child(n+5){display:none}.solo-cel{display:inline-flex}.renglon{gap:.1rem .875rem;padding:.75rem 0}
+ .lado-hoy{display:contents}.grafica{order:1}.mas-vendido{order:2}.ultimo{order:3}.cola li:nth-child(n+4),.mas-vendido li:nth-child(n+5),.ultimo li:nth-child(n+4){display:none}.solo-cel{display:inline-flex}.renglon{gap:.1rem .875rem;padding:.75rem 0}
  .enviar{grid-template-columns:minmax(0,1fr);padding:1rem}.enviar .b{width:100%}
  .sigue{padding:1.125rem 1.125rem 1.35rem}.sigue .b.principal{width:100%}
  .recibo{padding-inline:1.125rem}

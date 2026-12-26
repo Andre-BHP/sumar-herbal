@@ -54,11 +54,8 @@ export function Hoy({ d, ahora, habitual }: { d: DatosHoy; ahora: string; habitu
             </ul>
           </section>
         )}
-      </div>
-      <Grafica dias={d.dias} />
-      <div className="pie-hoy">
         {d.vendidos.length > 0 && (
-          <section aria-labelledby="t-vendidos">
+          <section className="mas-vendido" aria-labelledby="t-vendidos">
             <h2 id="t-vendidos">Lo más vendido en 30 días</h2>
             <ol className="chicos">
               {d.vendidos.map((b) => (
@@ -72,7 +69,7 @@ export function Hoy({ d, ahora, habitual }: { d: DatosHoy; ahora: string; habitu
           </section>
         )}
         {!!d.movimientos?.length && (
-          <section aria-labelledby="t-mov">
+          <section className="ultimo" aria-labelledby="t-mov">
             <h2 id="t-mov">Lo último que se hizo</h2>
             <ul className="movimientos">
               {d.movimientos.map((m) => (
@@ -87,6 +84,7 @@ export function Hoy({ d, ahora, habitual }: { d: DatosHoy; ahora: string; habitu
           </section>
         )}
       </div>
+      <Grafica dias={d.dias} />
     </div>
   )
 }

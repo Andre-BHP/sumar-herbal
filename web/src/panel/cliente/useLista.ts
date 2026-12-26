@@ -4,7 +4,7 @@
  * y teléfonos: viaja por POST y se guarda en esta entrada del historial para que «Atrás» lo encuentre.
  */
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { startTransition, useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { pedir } from '../api'
 import { useVivo } from './Vivo'
 
@@ -43,7 +43,7 @@ export function useLista<F extends string, D extends { pagina: number }>(op: { d
       setMal('')
       try {
         const r = await hacer(() => pedir<D>(api, { [campo]: f, q, pagina }))
-        if (t === turno.current) setHallado(r)
+        if (t === turno.current) startTransition(() => setHallado(r))
       } catch (e) {
         if (t === turno.current) setMal((e as Error).message)
       } finally {
