@@ -3,6 +3,7 @@
 // y compila con `output: 'export'`. No toca web/ ni usa secretos: no hay .env, llaves ni pasarelas.
 //
 // Uso, desde web/:  node scripts/demo-pages.mjs [salida] [base]
+// DEMO_PANEL=1 cambia las capturas de /panel/ por el panel navegable con datos inventados (src/demo/panel).
 //   salida: carpeta del sitio (por omisión ../sitio)    base: ruta base (por omisión /sumar-herbal)
 import { execSync } from 'node:child_process'
 import crypto from 'node:crypto'
@@ -20,6 +21,8 @@ const BASE = process.argv[3] ?? '/sumar-herbal'
 // DEMO_COPIA permite armar la copia fuera de carpetas sincronizadas (OneDrive) en local.
 const COPIA = path.resolve(WEB, process.env.DEMO_COPIA ?? '../.demo-web')
 
+const PANEL = process.env.DEMO_PANEL === '1'
+
 const fuera = new Set(['node_modules', '.next', 'out', 'test-results', 'playwright-report', '.env', '.env.local'])
 fs.rmSync(COPIA, { recursive: true, force: true })
 fs.cpSync(WEB, COPIA, { recursive: true, filter: (f) => !fuera.has(path.basename(f)) })
@@ -33,7 +36,7 @@ const poner = (desde, ...a) => {
 }
 
 // Fuera lo que necesita servidor: administración de Payload, rutas /api, panel de impresión y pruebas.
-for (const d of ['(payload)', '(tienda)', '(panel)']) quitar('src', 'app', d)
+for (const d of ['(payload)', '(tienda)', PANEL ? '(panel)/panel' : '(panel)']) quitar('src', 'app', d)
 quitar('src', 'app', '(frontend)', 'sitemap.ts')
 quitar('src', 'app', 'robots.ts')
 quitar('src', 'app', '(frontend)', 'pedido', '[folio]')
@@ -46,24 +49,29 @@ poner('src/demo/catalogo.ts', 'src', 'servicios', 'catalogo.ts')
 poner('src/demo/api.ts', 'src', 'tienda', 'api.ts')
 poner('src/demo/paginas/pedido.tsx', 'src', 'app', '(frontend)', 'pedido', 'page.tsx')
 poner('src/demo/paginas/checkout.tsx', 'src', 'app', '(frontend)', 'checkout', 'page.tsx')
-poner('src/demo/paginas/panel.tsx', 'src', 'app', '(frontend)', 'panel', 'page.tsx')
+if (PANEL) {
+  poner('src/demo/panel/layout.tsx', 'src', 'app', '(panel)', 'panel', 'layout.tsx')
+  poner('src/demo/panel/page.tsx', 'src', 'app', '(panel)', 'panel', '[[...ruta]]', 'page.tsx')
+  poner('src/demo/panel/api.ts', 'src', 'panel', 'api.ts')
+  poner('src/demo/panel/foto.ts', 'src', 'panel', 'cliente', 'foto.ts')
+} else poner('src/demo/paginas/panel.tsx', 'src', 'app', '(frontend)', 'panel', 'page.tsx')
 // En la exportación estática solo existen las fichas que se generan al compilar.
 const ficha = en('src', 'app', '(frontend)', 'producto', '[slug]', 'page.tsx')
 fs.writeFileSync(ficha, fs.readFileSync(ficha, 'utf8').replace('export const dynamicParams = true', 'export const dynamicParams = false'))
 // Las url() del CSS no llevan la base de la ruta solas.
-const css = en('src', 'patio', 'patio.css')
-fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replaceAll('url(/fuentes/', `url(${BASE}/fuentes/`))
+for (const css of [en('src', 'patio', 'patio.css'), en('src', 'panel', 'panel.css'), en('src', 'panel', 'impresion', 'impresion.module.css')])
+  fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replace(/url\((['"]?)\/fuentes\//g, `url($1${BASE}/fuentes/`))
 // Capturas del panel real, en WebP.
 fs.mkdirSync(en('public', 'demo', 'panel'), { recursive: true })
 const capturas = path.resolve(WEB, '../capturas/backend')
-for (const f of fs.readdirSync(capturas).filter((f) => f.endsWith('-1440.png') && /panel|comprobante|etiqueta/.test(f))) {
+if (!PANEL) for (const f of fs.readdirSync(capturas).filter((f) => f.endsWith('-1440.png') && /panel|comprobante|etiqueta/.test(f))) {
   await sharp(path.join(capturas, f)).resize({ width: 1440, withoutEnlargement: true }).webp({ quality: 78 }).toFile(en('public', 'demo', 'panel', f.replace('-1440.png', '.webp')))
 }
 
 execSync('npx next build --webpack', {
   cwd: COPIA,
   stdio: 'inherit',
-  env: { ...process.env, NEXT_PUBLIC_DEMO: '1', NEXT_PUBLIC_URL_SITIO: process.env.DEMO_URL ?? 'https://andre-bhp.github.io' + BASE, NEXT_PUBLIC_BASE_PATH: BASE, NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000', PAYLOAD_SECRET: 'demo-sin-servidor', DATABASE_URI: 'postgres://demo@127.0.0.1:1/demo' },
+  env: { ...process.env, NEXT_PUBLIC_DEMO: '1', NEXT_PUBLIC_DEMO_AHORA: new Date().toISOString(), NEXT_PUBLIC_URL_SITIO: process.env.DEMO_URL ?? 'https://andre-bhp.github.io' + BASE, NEXT_PUBLIC_BASE_PATH: BASE, NODE_OPTIONS: '--no-deprecation --max-old-space-size=8000', PAYLOAD_SECRET: 'demo-sin-servidor', DATABASE_URI: 'postgres://demo@127.0.0.1:1/demo' },
 })
 
 fs.rmSync(SALIDA, { recursive: true, force: true })
