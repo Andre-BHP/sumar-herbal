@@ -397,3 +397,26 @@ html:not(.con3d) .giro img{display:block;width:100%;height:100%;object-fit:conta
 }
 @media (pointer:coarse) and (min-aspect-ratio:19/20){.modo{position:static;margin-bottom:1rem}}
 @media (prefers-reduced-motion:reduce){.modo[aria-busy=true] .i{animation:none}}
+
+/* Primera visita en celular: lo de abajo se pinta por pasos (POR_PASOS en app/(frontend)/page.tsx quita una clase cada vez). Al terminar
+   no queda ninguna y todo se ve como dicen las reglas de arriba. */
+html.p0 #microdosis{visibility:hidden!important}
+html.p1 .lamina>.guia{visibility:hidden!important}
+html.p2 .lamina>:is(h2,.texto){visibility:hidden!important}
+html.p3 .lamina>.compra{visibility:hidden!important}
+html.p4 .lamina>.nichos{visibility:hidden!important}
+html.p5 .lamina{box-shadow:none!important;filter:none!important;text-shadow:none!important}
+html.p6 .paso:not(.portada) .redondo{box-shadow:none!important;filter:none!important;text-shadow:none!important}
+html.p7 .paso:not(.portada) :is(.boton,.contador){box-shadow:none!important;filter:none!important;text-shadow:none!important}
+html.p8{--grano:linear-gradient(#0000,#0000)!important}
+html.p9 #tinturas{visibility:hidden!important}
+html.p10 #cuidado{visibility:hidden!important}
+html.p11 #cbd{visibility:hidden!important}
+html.p12 #aromaterapia{visibility:hidden!important}
+html.p13 #todos{visibility:hidden!important}
+html.p14 .estante{visibility:hidden!important}
+html.p15 .pieza{visibility:hidden!important}
+html.p16 :is(.busca input,.estante,.cab-linea){box-shadow:none!important;filter:none!important;text-shadow:none!important}
+html.p17 :is(.pieza,.frascos){box-shadow:none!important;filter:none!important;text-shadow:none!important}html.p17 .vitrina .sombra{visibility:hidden!important}
+html.p18 .azulejos :is(.boton,.redondo){box-shadow:none!important;filter:none!important;text-shadow:none!important}
+html.p19 .pie-pagina{visibility:hidden!important}
