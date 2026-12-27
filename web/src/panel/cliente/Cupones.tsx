@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import type { TipoCupon } from '@/comercio/tipos'
 import { pedir, type Fallo } from '../api'
-import { cifra, comoVa, enCampo, numero, pesos, queDa } from '../formato'
+import { cifra, comoVa, enCampo, queDa } from '../campos'
+import { numero, pesos } from '../formato'
 import { Icono } from '../Icono'
 import { Vacio } from '../piezas'
 import type { Cupon } from '../tipos'
@@ -177,3 +178,5 @@ function Editar({ c, alCerrar }: { c: Cupon | null; alCerrar: () => void }) {
     </Dialogo>
   )
 }
+
+export const Anuncia = () => null

@@ -406,3 +406,21 @@ test('cupones, envíos, equipo y bitácora: el día de quien administra', async 
   await sana(page)
   await expect(page.locator('.dia li').first()).toContainText(codigo)
 })
+
+test('las páginas se piden una vez, el panel nombra sus archivos desde el principio y sin cuenta no sale nada de adentro', async ({ page, request }) => {
+  for (const ruta of ['/', '/catalogo', '/panel/entrar']) {
+    const h = (await request.get(ruta)).headers()
+    expect(h['critical-ch'], ruta).toBeUndefined()
+    expect(h['content-security-policy'], ruta).toContain("frame-ancestors 'none'")
+  }
+  const cabeza = (h: string) => h.slice(0, h.indexOf('</head>'))
+  for (const ruta of ['/panel', '/panel/pedidos', '/panel/clientes']) {
+    const fuera = await (await request.get(ruta, { maxRedirects: 0 })).text()
+    expect(fuera, ruta).not.toContain('class="panel"')
+    expect(fuera, ruta).not.toContain('"principales"')
+  }
+  await entrar(page, datos.adminEmail)
+  await expect(page.locator('.panel')).toBeVisible()
+  for (const ruta of ['/panel', '/panel/pedidos', '/panel/productos', '/panel/clientes', '/panel/cupones', '/panel/envios', '/panel/equipo', '/panel/fotos'])
+    expect(cabeza(await (await page.request.get(ruta)).text()), ruta).toMatch(/<script[^>]+\/page-[^>]+>/)
+})

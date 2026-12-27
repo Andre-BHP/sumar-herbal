@@ -152,3 +152,5 @@ function Persona({ u, yo, alCerrar }: { u: Integrante | null; yo: number; alCerr
     </Dialogo>
   )
 }
+
+export const Anuncia = () => null

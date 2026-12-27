@@ -1,15 +1,8 @@
 'use client'
-import { Planta } from '@/panel/Planta'
+// Vive en Vivo.tsx, que todas las pantallas ya bajaron: así el dibujo no viaja dos veces.
+import { NoCargo } from '@/panel/cliente/Vivo'
 
-export default function Fallo({ reset }: { error: Error; reset: () => void }) {
-  return (
-    <div className="vacio" role="alert">
-      <Planta />
-      <h1>Esta pantalla no cargó</h1>
-      <p>Puede ser la conexión o que el servidor esté reiniciando. Tus pedidos están guardados.</p>
-      <button type="button" className="b principal" onClick={() => { reset(); location.reload() }}>
-        Volver a intentar
-      </button>
-    </div>
-  )
-}
+export default NoCargo
+
+/** Ver Anuncia en Vivo.tsx. */
+export const AnunciaFallo = () => null

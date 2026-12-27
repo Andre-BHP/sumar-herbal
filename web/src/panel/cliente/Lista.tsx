@@ -189,3 +189,5 @@ export function Lista({ d: servidor, ahora }: { d: PaginaPedidos; ahora: string 
     </div>
   )
 }
+
+export const Anuncia = () => null

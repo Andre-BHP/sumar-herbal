@@ -190,3 +190,5 @@ export function Fotos({ linea, filas, edita }: { linea: Linea; filas: FilaProduc
     </div>
   )
 }
+
+export const Anuncia = () => null

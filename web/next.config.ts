@@ -32,7 +32,8 @@ const nextConfig: NextConfig = {
     ].join('; ')
     return [
       {
-        source: '/((?!admin).*)',
+        // Las reglas son de la página; en cada archivo de JavaScript eran 1.6 kB que nadie lee (14 kB por pantalla del panel).
+        source: '/((?!admin|_next/static).*)',
         headers: [
           { key: 'Content-Security-Policy', value: csp },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
@@ -42,6 +43,7 @@ const nextConfig: NextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(self "https://js.stripe.com" "https://www.paypal.com")' },
         ],
       },
+      { source: '/_next/static/:archivo*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }] },
       { source: '/fuentes/:archivo*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
     ]
   },
@@ -61,4 +63,10 @@ const nextConfig: NextConfig = {
 
 if (DEMO) delete nextConfig.headers
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+// Payload pide a todas las páginas el tema del sistema con «Critical-CH», y el navegador vuelve a pedir la página entera en la primera visita.
+// Solo su propio panel lo usa: la tienda y /panel resuelven el tema en la página.
+const conPayload = withPayload(nextConfig, { devBundleServerPackages: false })
+const deTodo = conPayload.headers
+if (deTodo) conPayload.headers = async () => (await deTodo()).map((r) => (r.headers.some((h) => h.key === 'Critical-CH') ? { ...r, source: '/admin/:path*' } : r))
+
+export default conPayload

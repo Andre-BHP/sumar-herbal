@@ -1,6 +1,7 @@
 /** Textos y cuentas del panel: lo que lee una persona no debe salir raro en los bordes. */
 import { describe, expect, it } from 'vitest'
-import { compara, enlaceWhats, fecha, frase, hace, resumenArticulos, tarde, telefono, titular, cifra, comoVa, detalles, enCampo, PROMETE, queDa } from '@/panel/formato'
+import { cifra, comoVa, enCampo, PROMETE, queDa } from '@/panel/campos'
+import { compara, enlaceWhats, fecha, frase, hace, resumenArticulos, tarde, telefono, titular, detalles } from '@/panel/formato'
 import { barras, tope } from '@/panel/serie'
 
 const N = (s: string) => s.replaceAll('\u00a0', ' ')

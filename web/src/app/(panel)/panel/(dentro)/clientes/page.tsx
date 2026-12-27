@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
 import { paginaClientes } from '@/panel/catalogo'
-import { Clientes } from '@/panel/cliente/Clientes'
+import { Anuncia, Clientes } from '@/panel/cliente/Clientes'
 import { SinPermiso } from '@/panel/piezas'
 import { enPanel, permite } from '@/panel/sesion'
 
 export const metadata: Metadata = { title: 'Clientes' }
 
-export default async function PaginaDeClientes({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function Contenido({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const s = await searchParams
   const { payload, persona } = await enPanel('/panel/clientes')
   if (!permite(persona, 'clientes')) return <SinPermiso />
@@ -17,6 +17,15 @@ export default async function PaginaDeClientes({ searchParams }: { searchParams:
         <h1>Clientes</h1>
       </header>
       <Clientes d={d} ahora={new Date().toISOString()} />
+    </>
+  )
+}
+
+export default function PaginaDeClientes(props: Parameters<typeof Contenido>[0]) {
+  return (
+    <>
+      <Anuncia />
+      <Contenido {...props} />
     </>
   )
 }

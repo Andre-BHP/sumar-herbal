@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { cookies } from 'next/headers'
 import { LINEAS } from '@/comercio/tipos'
 import { paginaProductos } from '@/panel/catalogo'
-import { Productos } from '@/panel/cliente/Productos'
+import { Anuncia, Productos } from '@/panel/cliente/Productos'
 import { Icono } from '@/panel/Icono'
 import { SinPermiso } from '@/panel/piezas'
 import { enPanel, permite } from '@/panel/sesion'
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: 'Productos' }
 const FILTROS: string[] = ['todos', 'poco', 'incompletos', ...LINEAS]
 const uno = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)
 
-export default async function PaginaDeProductos({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function Contenido({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const s = await searchParams
   const ver = uno(s.ver) ?? ''
   const filtro = (FILTROS.includes(ver) ? ver : 'todos') as FiltroProductos
@@ -33,6 +33,15 @@ export default async function PaginaDeProductos({ searchParams }: { searchParams
         )}
       </header>
       <Productos d={d} forma={forma} edita={permite(persona, 'productos', 'editar')} />
+    </>
+  )
+}
+
+export default function PaginaDeProductos(props: Parameters<typeof Contenido>[0]) {
+  return (
+    <>
+      <Anuncia />
+      <Contenido {...props} />
     </>
   )
 }

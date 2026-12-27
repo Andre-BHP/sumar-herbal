@@ -106,3 +106,5 @@ export function Grafica({ dias }: { dias: Dia[] }) {
     </section>
   )
 }
+
+export const Anuncia = () => null

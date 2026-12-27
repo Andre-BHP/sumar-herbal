@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { cache } from 'react'
+import { Anuncia } from '@/panel/cliente/Pedido'
 import { detallePedido, paqueteriaHabitual } from '@/panel/datos'
 import { Pedido } from '@/panel/Pedido'
 import { SinPermiso, Vacio } from '@/panel/piezas'
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: p ? `Pedido ${p.folio}` : 'Pedido' }
 }
 
-export default async function PaginaPedido({ params }: Props) {
+async function Contenido({ params }: Props) {
   const { persona, p, habitual } = await leer((await params).id)
   if (p === undefined) return <SinPermiso />
   if (!p)
@@ -30,4 +31,13 @@ export default async function PaginaPedido({ params }: Props) {
       </Vacio>
     )
   return <Pedido key={p.id} p={p} rol={persona.rol} habitual={habitual} />
+}
+
+export default function PaginaPedido(props: Parameters<typeof Contenido>[0]) {
+  return (
+    <>
+      <Anuncia />
+      <Contenido {...props} />
+    </>
+  )
 }

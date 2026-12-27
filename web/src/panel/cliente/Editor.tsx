@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { LINEAS } from '@/comercio/tipos'
 import { pedir, type Fallo } from '../api'
-import { cifra, enCampo, pesos, PROMETE } from '../formato'
+import { cifra, enCampo, PROMETE } from '../campos'
+import { pesos } from '../formato'
 import { Icono } from '../Icono'
 import { pared } from '../piezas'
 import type { FichaProducto, Linea } from '../tipos'
@@ -345,3 +346,5 @@ function Vista({ v }: { v: Valores }) {
     </article>
   )
 }
+
+export const Anuncia = () => null

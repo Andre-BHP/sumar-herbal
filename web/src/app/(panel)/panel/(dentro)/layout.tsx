@@ -1,14 +1,25 @@
 import type { ReactNode } from 'react'
 import { Abre } from '@/panel/cliente/Abre'
 import { Navega } from '@/panel/cliente/Navega'
-import { Vivo } from '@/panel/cliente/Vivo'
+import { Anuncia, Vivo } from '@/panel/cliente/Vivo'
 import { porAtender } from '@/panel/datos'
 import { lugares } from '@/panel/lugares'
 import { Marco } from '@/panel/Marco'
 import { permite, sesion } from '@/panel/sesion'
 import { ETIQUETA_ROL } from '@/payload/permisos'
+import { AnunciaFallo } from './error'
 
-export default async function Dentro({ children }: { children: ReactNode }) {
+export default function Dentro({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Anuncia />
+      <AnunciaFallo />
+      <Adentro>{children}</Adentro>
+    </>
+  )
+}
+
+async function Adentro({ children }: { children: ReactNode }) {
   const { payload, persona: p } = await sesion()
   // Sin sesión no se pinta nada del panel: la pantalla de adentro manda a Entrar.
   if (!p) return children

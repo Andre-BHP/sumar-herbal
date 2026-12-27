@@ -9,6 +9,7 @@ import type { EstadoOrden } from '@/comercio/tipos'
 import { Fallo, pedir, renovar } from '../api'
 import { ESTADO } from '../formato'
 import { Icono } from '../Icono'
+import { Planta } from '../Planta'
 import type { FilaPedido } from '../tipos'
 
 const Acceso = lazy(() => import('./Acceso'))
@@ -258,5 +259,26 @@ export function Vivo({ children }: { children: ReactNode }) {
         </Suspense>
       )}
     </Contexto.Provider>
+  )
+}
+
+/**
+ * No pinta nada. Las pantallas esperan a revisar la sesión, y para entonces Next ya mandó la cabecera sin nombrar los archivos de esta
+ * parte: el navegador los pedía hasta que React arrancaba, 2 s después. Un componente del mismo archivo, puesto antes de la espera, los
+ * nombra desde el principio. No lleva datos: sin sesión sigue sin verse nada del panel. Cada pantalla tiene el suyo.
+ */
+export const Anuncia = () => null
+
+/** Lo que se ve si una pantalla falla (error.tsx). */
+export function NoCargo({ reset }: { error: Error; reset: () => void }) {
+  return (
+    <div className="vacio" role="alert">
+      <Planta />
+      <h1>Esta pantalla no cargó</h1>
+      <p>Puede ser la conexión o que el servidor esté reiniciando. Tus pedidos están guardados.</p>
+      <button type="button" className="b principal" onClick={() => { reset(); location.reload() }}>
+        Volver a intentar
+      </button>
+    </div>
   )
 }

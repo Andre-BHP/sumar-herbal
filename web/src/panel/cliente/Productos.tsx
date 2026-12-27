@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { LINEAS } from '@/comercio/tipos'
 import { pedir, type Fallo } from '../api'
-import { cifra, enCampo, numero, pesos, y } from '../formato'
+import { cifra, enCampo } from '../campos'
+import { numero, pesos, y } from '../formato'
 import { Icono } from '../Icono'
 import { Frasco, mini, pared, Vacio } from '../piezas'
 import type { FilaProducto, FiltroProductos, PaginaProductos } from '../tipos'
@@ -270,3 +271,5 @@ function Sin({ q, filtro, ir, borrar }: { q: string; filtro: FiltroProductos; ir
   if (filtro === 'incompletos') return <Vacio titulo="Todas las fichas están completas">Tienen foto, presentación e ingredientes.</Vacio>
   return <Vacio titulo="Todavía no hay productos aquí">Los que agregues a esta línea aparecen en esta vitrina.</Vacio>
 }
+
+export const Anuncia = () => null

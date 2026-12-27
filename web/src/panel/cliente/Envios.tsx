@@ -3,7 +3,8 @@
 import { useRouter } from 'next/navigation'
 import { useRef, useState } from 'react'
 import { pedir, type Fallo } from '../api'
-import { cifra, enCampo, pesos, y } from '../formato'
+import { cifra, enCampo } from '../campos'
+import { pesos, y } from '../formato'
 import { Icono } from '../Icono'
 import type { TarifaEnvio } from '../tipos'
 import { Dialogo } from './Dialogo'
@@ -167,3 +168,5 @@ export function Envios({ t, estados }: { t: TarifaEnvio; estados: readonly strin
     </form>
   )
 }
+
+export const Anuncia = () => null

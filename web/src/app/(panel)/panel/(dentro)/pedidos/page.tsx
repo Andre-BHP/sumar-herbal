@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Lista } from '@/panel/cliente/Lista'
+import { Anuncia, Lista } from '@/panel/cliente/Lista'
 import { paginaPedidos } from '@/panel/datos'
 import { SinPermiso } from '@/panel/piezas'
 import { enPanel, permite } from '@/panel/sesion'
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Pedidos' }
 
 const uno = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v)
 
-export default async function PaginaPedidos({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+async function Contenido({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const s = await searchParams
   const aqui = new URLSearchParams(['ver', 'pagina'].flatMap((k) => (uno(s[k]) ? [[k, uno(s[k])!]] : []))).toString()
   const { payload, persona } = await enPanel(`/panel/pedidos${aqui && '?' + aqui}`)
@@ -22,6 +22,15 @@ export default async function PaginaPedidos({ searchParams }: { searchParams: Pr
         <h1>Pedidos</h1>
       </header>
       <Lista d={d} ahora={new Date().toISOString()} />
+    </>
+  )
+}
+
+export default function PaginaPedidos(props: Parameters<typeof Contenido>[0]) {
+  return (
+    <>
+      <Anuncia />
+      <Contenido {...props} />
     </>
   )
 }

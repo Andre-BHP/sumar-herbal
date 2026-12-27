@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { fichaProducto, principales } from '@/panel/catalogo'
-import { Editor } from '@/panel/cliente/Editor'
+import { Anuncia, Editor } from '@/panel/cliente/Editor'
 import { Icono } from '@/panel/Icono'
 import { SinPermiso, Vacio } from '@/panel/piezas'
 import { enPanel, permite } from '@/panel/sesion'
 
 export const metadata: Metadata = { title: 'Producto' }
 
-export default async function PaginaDeProducto({ params }: { params: Promise<{ id: string }> }) {
+async function Contenido({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const nuevo = id === 'nuevo'
   const n = /^\d{1,9}$/.test(id) ? Number(id) : 0
@@ -30,6 +30,15 @@ export default async function PaginaDeProducto({ params }: { params: Promise<{ i
         <h1>{p?.nombre ?? 'Nuevo producto'}</h1>
       </header>
       <Editor key={p?.id ?? 'nuevo'} p={p} principales={l} edita={permite(persona, 'productos', nuevo ? 'crear' : 'editar')} />
+    </>
+  )
+}
+
+export default function PaginaDeProducto(props: Parameters<typeof Contenido>[0]) {
+  return (
+    <>
+      <Anuncia />
+      <Contenido {...props} />
     </>
   )
 }

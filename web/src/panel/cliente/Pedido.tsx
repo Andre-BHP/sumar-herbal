@@ -139,3 +139,5 @@ export function Deshacer({ p, rol }: { p: DetallePedido; rol: Rol }) {
 }
 
 export const Cuando = ({ iso }: { iso: string }) => <time dateTime={iso}>{fecha(iso)}</time>
+
+export const Anuncia = () => null

@@ -91,3 +91,5 @@ export function Clientes({ d: servidor, ahora }: { d: PaginaClientes; ahora: str
     </div>
   )
 }
+
+export const Anuncia = () => null
