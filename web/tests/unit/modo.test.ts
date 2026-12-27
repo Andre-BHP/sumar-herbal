@@ -53,7 +53,6 @@ describe('modo de la portada', () => {
     ['ahorro de datos', { saveData: true }, undefined, false],
     ['3G', { effectiveType: '3g', downlink: 1.6 }, 4, false],
     ['4G lenta', { effectiveType: '4g', downlink: 1.2 }, 4, false],
-    ['recién abierto, la suposición más baja', { effectiveType: '4g', downlink: 1.45 }, 4, true],
     ['poca memoria', { effectiveType: '4g', downlink: 10 }, 2, false],
     ['movimiento reducido', undefined, undefined, true],
   ])('con %s se queda en imágenes, aunque antes pasara, salvo que pidan el 3D', (_, red, memoria, quieto) => {
@@ -62,6 +61,10 @@ describe('modo de la portada', () => {
     expect(modo('a').abre).toBe(false)
     guardado.set('sumar-vista', '3d')
     expect(modo('a').abre).toBe(true)
+  })
+  it('la suposición más baja de un navegador recién abierto (1.45 Mb/s) no cuenta como conexión lenta', () => {
+    equipo(true, { effectiveType: '4g', downlink: 1.45 }, 4, false)
+    expect(modo('a').prueba).toBe(true)
   })
   it('un iPhone no dice red ni memoria: decide la prueba', () => {
     equipo(true, undefined)

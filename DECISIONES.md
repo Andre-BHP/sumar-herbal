@@ -93,4 +93,6 @@ Primera visita y `npm run tienda` (2026-12-26):
 | En celular, lo que está bajo la portada se pinta en 20 pasos al abrir | Pintarlo de golpe detenía el primer desplazamiento casi medio segundo | `POR_PASOS` en `web/src/app/(frontend)/page.tsx` y las reglas `html.pN` al final de `patio.css` |
 | `npm run tienda` usa la compilación de producción, no `next dev` | `next dev` compila cada pantalla al abrirla; `/admin` tardaba 17.8 s la primera vez | `web/scripts/tienda.mjs`; `npm run dev` sigue igual |
 | Con `npm run tienda` la base vive en su propia consola oculta y se apaga sola cuando la tienda desaparece | Al cerrar la ventana se apagaban las dos a la vez y un proceso se quedaba con el puerto | `PG_CON_TIENDA` en `web/scripts/pg-local.mjs` y `tienda.mjs` |
-| El panel navegable de muestra se queda fuera de `main` | Espera a que André lo revise | Rama `panel-pages` |
+| `/panel/` en Pages es el panel de verdad con datos inventados, en lugar de capturas (André, 2026-12-26) | Se puede probar sin cuenta; no guarda ni manda nada | `web/scripts/demo-pages.mjs` y `web/src/demo/panel` |
+| `Critical-CH`, que Payload pone en todas las páginas, solo sale en `/admin` | Hacía pedir dos veces cada página en la primera visita | Final de `web/next.config.ts` |
+| Conexión lenta es menos de 1.4 Mb/s, antes 1.5 | Un navegador recién abierto supone de 1.45 a 1.75; con 1.45 se quedaba sin 3D por azar (3 de 16 visitas; ahora 0 de 24) | `web/src/patio/modo.js` |

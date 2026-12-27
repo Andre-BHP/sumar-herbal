@@ -11,8 +11,10 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - [x] `npm run tienda` abre la tienda y el panel con un solo comando. Desde cero, 3 min; después, unos 10 s. 10 de 10 cierres sin dejar procesos ni puertos.
 - [x] Catálogo en celular: LCP de 3.2 a 4.1 s baja a 2.3 a 2.4 (meta 2.5) y Lighthouse de 93 a 98 o 99, en local (tabla abajo). En vivo, mediana de 5: catálogo 99 y 1.9 s, ficha 100 y 1.7 s, portada 99 y 1.9 s.
 - [x] Tocar «Agregar», filtrar o buscar apenas se ve la página ya no se pierde: se guarda y se hace una sola vez (tienda y panel). Antes se perdía 9 de 9 veces en celular lento simulado; ahora 0 de 9, también en vivo.
-- [ ] Panel navegable de muestra en Pages: compilado y probado en la rama local `panel-muestra`. Espera el visto bueno de André. Mientras, `/panel/` sigue con capturas.
-- [ ] Panel: JavaScript 153 kB (meta 150); en celular responde al toque entre 2.3 y 3.4 s (meta 2.5).
+- [x] Panel navegable de muestra en Pages (`/panel/`), con datos inventados: no pide cuenta, no guarda y no manda nada. 72 pantallas revisadas (320, 390 y 1440) sin errores y con axe en cero.
+- [x] Panel: JavaScript de Hoy y Pedidos en 149.6 kB (meta 150; una ficha de producto, 154).
+- [x] Cada página se pedía dos veces en la primera visita (tienda y panel, con servidor; en Pages no pasaba). Ya se pide una.
+- [ ] Panel en celular lento simulado: responde al toque entre 2.6 y 3.1 s (meta 2.5). Se ve a los 0.7 s, y lo que se toca antes se guarda y se hace.
 - El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
 - Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 

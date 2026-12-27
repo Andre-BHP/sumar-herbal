@@ -196,14 +196,16 @@ Producción local, base aparte con 5,000 pedidos, 500 productos y 2,000 clientes
 | Servidor, percentil 95 | 89 a 117 ms | 27 a 32 ms; Hoy, 349 | 200 ms | Ver nota |
 | Contenido en computadora | | 0.20 a 0.25 s | 1.5 s | Cumple |
 | Contenido en celular | 0.95 a 1.03 s | 0.84 a 1.73 s | 2.5 s | Cumple |
-| Ya responde al toque, celular | 5.92 a 6.15 s | 2.33 a 3.37 s | 2.5 s | Justo o fuera |
-| JavaScript | 602 a 607 kB | 153 kB | 150 kB | Por 3 kB no cumple |
+| Ya responde al toque, celular | 5.92 a 6.15 s | 2.62 a 3.13 s | 2.5 s | No cumple |
+| JavaScript | 602 a 607 kB | 149.6 kB en Hoy y Pedidos; 154 en una ficha de producto | 150 kB | Cumple en las cuatro principales |
 | Tocar «Pedidos»: responde, celular | | 55 ms | 100 ms | Cumple |
 | Tocar «Pedidos»: lista completa, celular | | 102 ms | 400 ms | Cumple |
 | Pausa más larga al escribir, celular | | 85 ms (antes 130) | 100 ms | Cumple |
 
 - **Hoy, 349 ms:** es la primera vista después de llenar la base. En 120 vistas seguidas, ninguna pasó de 36 ms.
-- **JavaScript:** los 159 a 160 kB de antes contaban también los encabezados de cada archivo. El código de Hoy son 153 kB, y 131 son React y Next.
+- **JavaScript:** kB de 1,000 bytes, comprimido, sin encabezados. 131 son React y Next.
+- **Responde al toque:** versión anterior y nueva alternadas, 11 vistas de cada una, con la computadora ocupada por otras sesiones. Hoy 3.38 → 3.05 s, Pedidos 3.22 → 3.13, Productos 3.36 → 3.06, Clientes 2.86 → 2.62. Se ve 0.12 a 0.21 s antes.
+- **Causas corregidas:** los archivos propios de cada pantalla se pedían hasta que React arrancaba (2.5 s) y ahora a los 0.3 s; Payload hacía que el navegador pidiera dos veces cada página en la primera visita, también en la tienda.
 - **Pausa al escribir:** cada letra volvía a armar toda la lista. Ahora la lista solo cambia cuando llegan los resultados. Es una corrida.
 - **Causa de la lentitud:** la base no era. Payload manda unos 600 kB de JavaScript y el celular tarda 6 s en procesarlo antes de responder. React y Next solos ya pesan 134 de los 150 kB de la meta.
 - **`npm run dev`:** compila cada pantalla al abrirla por primera vez. Con Turbopack, lo que usa ese comando, `/panel` abrió en 2.0 s y luego en 0.4 a 1.0 s; `/admin`, en 17.8 s. En 3 arranques y 18 vistas no se colgó. El cuelgue de casi 4 minutos solo salió con `next dev --webpack`, que no es ese comando; su causa interna no se rastreó.
