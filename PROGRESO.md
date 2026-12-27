@@ -4,7 +4,7 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Estado (2026-12-26)
 
-- Publicado en Pages: `0593587` (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
+- Publicado en Pages con el panel de muestra (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
 - [x] Celular: abre ligero y mide el equipo antes de encender el 3D.
 - [x] Primera visita en celular sin la pausa larga (tabla abajo). **Falta el teléfono de André.**
 - [x] Panel propio en `/panel`: todas las pantallas, por rol, con pruebas. Entrar 90, Hoy 90, Pedidos 89, Pedido 90, sin juez externo.

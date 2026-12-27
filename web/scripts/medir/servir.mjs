@@ -12,7 +12,8 @@ const TIPOS = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 http
   .createServer((q, r) => {
     const ruta = decodeURIComponent(new URL(q.url, 'http://x').pathname)
-    let f = path.join(raiz, ruta.startsWith(BASE) ? ruta.slice(BASE.length) : ruta)
+    // Fuera de la base, 404 como en Pages: así se nota una dirección que la olvidó.
+    let f = path.join(raiz, ruta.startsWith(BASE + '/') || ruta === BASE ? ruta.slice(BASE.length) : 'no-existe')
     if (!f.startsWith(raiz)) return r.writeHead(403).end()
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html')
     const hay = fs.existsSync(f)
