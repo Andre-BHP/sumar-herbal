@@ -4,12 +4,13 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Estado (2026-12-26)
 
-- Publicado en Pages: `c1ecaa4` (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
+- Publicado en Pages: `0593587` (2026-12-26), comprobado en vivo a 390 y 1440, claro y oscuro, sin errores y con axe en cero. Decisiones en [`DECISIONES.md`](DECISIONES.md), notas en [`CALIFICACION.md`](CALIFICACION.md).
 - [x] Celular: abre ligero y mide el equipo antes de encender el 3D.
 - [x] Primera visita en celular sin la pausa larga (tabla abajo). **Falta el teléfono de André.**
 - [x] Panel propio en `/panel`: todas las pantallas, por rol, con pruebas. Entrar 90, Hoy 90, Pedidos 89, Pedido 90, sin juez externo.
 - [x] `npm run tienda` abre la tienda y el panel con un solo comando. Desde cero, 3 min; después, unos 10 s. 10 de 10 cierres sin dejar procesos ni puertos.
-- [x] Catálogo en celular: LCP de 3.2 a 4.1 s baja a 2.3 a 2.4 (meta 2.5) y Lighthouse de 93 a 98 o 99, en local (tabla abajo).
+- [x] Catálogo en celular: LCP de 3.2 a 4.1 s baja a 2.3 a 2.4 (meta 2.5) y Lighthouse de 93 a 98 o 99, en local (tabla abajo). En vivo, mediana de 5: catálogo 99 y 1.9 s, ficha 100 y 1.7 s, portada 99 y 1.9 s.
+- [x] Tocar «Agregar», filtrar o buscar apenas se ve la página ya no se pierde: se guarda y se hace una sola vez (tienda y panel). Antes se perdía 9 de 9 veces en celular lento simulado; ahora 0 de 9, también en vivo.
 - [ ] Panel navegable de muestra en Pages: compilado y probado en la rama local `panel-muestra`. Espera el visto bueno de André. Mientras, `/panel/` sigue con capturas.
 - [ ] Panel: JavaScript 153 kB (meta 150); en celular responde al toque entre 2.3 y 3.4 s (meta 2.5).
 - El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
