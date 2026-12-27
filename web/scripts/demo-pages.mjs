@@ -3,13 +3,12 @@
 // y compila con `output: 'export'`. No toca web/ ni usa secretos: no hay .env, llaves ni pasarelas.
 //
 // Uso, desde web/:  node scripts/demo-pages.mjs [salida] [base]
-// DEMO_PANEL=1 cambia las capturas de /panel/ por el panel navegable con datos inventados (src/demo/panel).
+// /panel/ es el panel real con datos inventados (src/demo/panel): no pide cuenta, no guarda y no usa red.
 //   salida: carpeta del sitio (por omisión ../sitio)    base: ruta base (por omisión /sumar-herbal)
 import { execSync } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import sharp from 'sharp'
 import { adelanta } from '../src/patio/adelanta.js'
 import { calienta } from '../src/patio/calienta.js'
 import { apunta, modo } from '../src/patio/modo.js'
@@ -20,8 +19,6 @@ const SALIDA = path.resolve(WEB, process.argv[2] ?? '../sitio')
 const BASE = process.argv[3] ?? '/sumar-herbal'
 // DEMO_COPIA permite armar la copia fuera de carpetas sincronizadas (OneDrive) en local.
 const COPIA = path.resolve(WEB, process.env.DEMO_COPIA ?? '../.demo-web')
-
-const PANEL = process.env.DEMO_PANEL === '1'
 
 const fuera = new Set(['node_modules', '.next', 'out', 'test-results', 'playwright-report', '.env', '.env.local'])
 fs.rmSync(COPIA, { recursive: true, force: true })
@@ -36,7 +33,7 @@ const poner = (desde, ...a) => {
 }
 
 // Fuera lo que necesita servidor: administración de Payload, rutas /api, panel de impresión y pruebas.
-for (const d of ['(payload)', '(tienda)', PANEL ? '(panel)/panel' : '(panel)']) quitar('src', 'app', d)
+for (const d of ['(payload)', '(tienda)', '(panel)/panel']) quitar('src', 'app', d)
 quitar('src', 'app', '(frontend)', 'sitemap.ts')
 quitar('src', 'app', 'robots.ts')
 quitar('src', 'app', '(frontend)', 'pedido', '[folio]')
@@ -49,24 +46,20 @@ poner('src/demo/catalogo.ts', 'src', 'servicios', 'catalogo.ts')
 poner('src/demo/api.ts', 'src', 'tienda', 'api.ts')
 poner('src/demo/paginas/pedido.tsx', 'src', 'app', '(frontend)', 'pedido', 'page.tsx')
 poner('src/demo/paginas/checkout.tsx', 'src', 'app', '(frontend)', 'checkout', 'page.tsx')
-if (PANEL) {
-  poner('src/demo/panel/layout.tsx', 'src', 'app', '(panel)', 'panel', 'layout.tsx')
-  poner('src/demo/panel/page.tsx', 'src', 'app', '(panel)', 'panel', '[[...ruta]]', 'page.tsx')
-  poner('src/demo/panel/api.ts', 'src', 'panel', 'api.ts')
-  poner('src/demo/panel/foto.ts', 'src', 'panel', 'cliente', 'foto.ts')
-} else poner('src/demo/paginas/panel.tsx', 'src', 'app', '(frontend)', 'panel', 'page.tsx')
+poner('src/demo/panel/layout.tsx', 'src', 'app', '(panel)', 'panel', 'layout.tsx')
+poner('src/demo/panel/page.tsx', 'src', 'app', '(panel)', 'panel', '[[...ruta]]', 'page.tsx')
+poner('src/demo/panel/api.ts', 'src', 'panel', 'api.ts')
+poner('src/demo/panel/foto.ts', 'src', 'panel', 'cliente', 'foto.ts')
 // En la exportación estática solo existen las fichas que se generan al compilar.
 const ficha = en('src', 'app', '(frontend)', 'producto', '[slug]', 'page.tsx')
 fs.writeFileSync(ficha, fs.readFileSync(ficha, 'utf8').replace('export const dynamicParams = true', 'export const dynamicParams = false'))
 // Las url() del CSS no llevan la base de la ruta solas.
 for (const css of [en('src', 'patio', 'patio.css'), en('src', 'panel', 'panel.css'), en('src', 'panel', 'impresion', 'impresion.module.css')])
   fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replace(/url\((['"]?)\/fuentes\//g, `url($1${BASE}/fuentes/`))
-// Capturas del panel real, en WebP.
+// Las fotos del panel son las mismas que carga la base (4:5, con aire alrededor); las de la portada van recortadas al ras.
+const FOTOS = path.resolve(WEB, '../legado/frontend/public/img/productos')
 fs.mkdirSync(en('public', 'demo', 'panel'), { recursive: true })
-const capturas = path.resolve(WEB, '../capturas/backend')
-if (!PANEL) for (const f of fs.readdirSync(capturas).filter((f) => f.endsWith('-1440.png') && /panel|comprobante|etiqueta/.test(f))) {
-  await sharp(path.join(capturas, f)).resize({ width: 1440, withoutEnlargement: true }).webp({ quality: 78 }).toFile(en('public', 'demo', 'panel', f.replace('-1440.png', '.webp')))
-}
+for (const f of fs.readdirSync(FOTOS)) if (f.endsWith('-720.webp')) fs.copyFileSync(path.join(FOTOS, f), en('public', 'demo', 'panel', f.replace('-720', '')))
 
 execSync('npx next build --webpack', {
   cwd: COPIA,

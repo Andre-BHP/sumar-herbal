@@ -461,6 +461,8 @@ html.oscuro .siguiente{box-shadow:inset 0 0 0 1px var(--raya)}
  .eje{font-size:.8125rem}.barras.n7 span{font-size:.75rem;white-space:normal;width:2.5rem;text-align:center}
  .movimientos li{display:grid;gap:0}.movimientos time{font-size:.9375rem}
 }
+/* «Existencias» no cabe junto a su campo: va arriba. */
+@media (max-width:430px){.cifras .cifra{grid-template-columns:minmax(0,1fr);gap:.1rem}.cifras .caja{justify-self:stretch;width:auto}}
 @media (max-width:350px){.pedidos .vistas a{padding-inline:.4rem;font-size:.875rem}.tab{font-size:.75rem}.formas button{padding:0 .8rem}.renglon{gap:.25rem .75rem}.segmentos button{padding:0 .6rem}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (forced-colors:active){.barras b,.estado::before,.pasos li::before{forced-color-adjust:none}}

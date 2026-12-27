@@ -4,7 +4,9 @@ Tienda en línea de productos naturistas de Sumar Herbal (Zapopan, Jalisco): mic
 
 **Ver la tienda:** https://andre-bhp.github.io/sumar-herbal/
 
-La versión de GitHub Pages es la tienda real compilada como sitio estático: mismo diseño, mismo catálogo y mismos precios. Como Pages no tiene servidor, ahí los pedidos se cierran por WhatsApp (o con un pago de prueba que no cobra, para ver el final de la compra) y el panel de administración se muestra con capturas (`/panel/`). La tienda completa, con cuentas, pagos y panel, corre con el servidor de `web/`.
+**Ver el panel de administración:** https://andre-bhp.github.io/sumar-herbal/panel/ (demostración con datos inventados; no pide cuenta y no guarda nada)
+
+La versión de GitHub Pages es la tienda real compilada como sitio estático: mismo diseño, mismo catálogo y mismos precios. Como Pages no tiene servidor, ahí los pedidos se cierran por WhatsApp (o con un pago de prueba que no cobra, para ver el final de la compra) y el panel de administración se puede recorrer completo con clientes y pedidos inventados: los cambios se ven mientras la página está abierta y se borran al salir. La tienda completa, con cuentas, pagos y panel, corre con el servidor de `web/`.
 
 Avance, mediciones y pendientes: [`PROGRESO.md`](PROGRESO.md). Despliegue: [`DESPLIEGUE.md`](DESPLIEGUE.md). Sistema de diseño: [`DESIGN.md`](DESIGN.md).
 

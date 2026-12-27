@@ -36,7 +36,9 @@ await p.goto(base, { waitUntil: 'load' })
 await paso('portada', async () => {
   await p.waitForTimeout(500)
   movil ? await p.touchscreen.tap(w / 2, alto * 0.5) : await p.mouse.move(w / 2, 420)
-  await p.waitForFunction(() => document.documentElement.classList.contains('con3d'), null, { timeout: 40000 })
+  // En celular el 3D entra solo si pasa su prueba (src/patio/modo.js); si no, quedan las imágenes y también vale.
+  const v = await (await p.waitForFunction(() => (document.documentElement.classList.contains('con3d') ? '3d' : JSON.parse(localStorage.getItem('sumar-3d') || '{}').r === 'no' && 'imágenes'), null, { timeout: 40000 })).jsonValue()
+  if (v !== '3d') console.log('     portada en imágenes: la prueba de velocidad no pasó')
   await p.waitForTimeout(3200)
 })
 const patios = await p.evaluate(() => [...document.querySelectorAll('.paso')].slice(1).map((x) => x.id || x.querySelector('[id]')?.id))

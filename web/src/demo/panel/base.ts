@@ -42,7 +42,7 @@ type Producto = Omit<FichaProducto, 'falta' | 'version'> & { posicion: number; v
 const fotos = new Map<number, string>()
 const productos: Producto[] = catalogo.productos.map((p, k) => ({
   id: p.id, nombre: p.nombre, slug: p.slug, linea: p.linea as Linea, presentacion: p.presentacion ?? '', precio: p.precioCentavos / 100, stock: k === 3 ? 0 : k === 11 ? 2 : k === 19 ? 4 : 18 + ((p.id * 7) % 40), minimo: 5, activo: true, enLinea: p.ventaEnLinea,
-  foto: pub(`/img/patio/${p.slug}.webp`), fotoId: p.id, descripcion: p.descripcion ?? '', objetivo: p.objetivo ?? '', modoUso: p.modoUso ?? '', ingredientes: p.ingredientes ?? '', destacado: !!p.destacado, varianteDe: p.varianteDe ?? null, version: '1', posicion: k + 1,
+  foto: pub(`/demo/panel/${p.slug}.webp`), fotoId: p.id, descripcion: p.descripcion ?? '', objetivo: p.objetivo ?? '', modoUso: p.modoUso ?? '', ingredientes: p.ingredientes ?? '', destacado: !!p.destacado, varianteDe: p.varianteDe ?? null, version: '1', posicion: k + 1,
 }))
 /** Páginas que se dejan listas para lo que se agregue en la demostración. */
 export const HUECOS = [901, 902, 903, 904, 905]

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Suspense } from 'react'
 import { rutasDemo } from '@/demo/panel/base'
-import { ConDireccion, Pantalla } from '@/demo/panel/Pantalla'
+import { Pantalla } from '@/demo/panel/Pantalla'
 import { Marco } from '@/panel/Marco'
 import { Puerta } from '@/panel/Puerta'
 
@@ -30,9 +29,5 @@ export default async function PaginaDemo({ params }: Props) {
         </Puerta>
       </Marco>
     )
-  return (
-    <Suspense fallback={<Pantalla ruta={ruta} q="" />}>
-      <ConDireccion ruta={ruta} />
-    </Suspense>
-  )
+  return <Pantalla ruta={ruta} />
 }

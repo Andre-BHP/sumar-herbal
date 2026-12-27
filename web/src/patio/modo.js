@@ -5,6 +5,7 @@
  *   verdad (escena.js, probar) o si la persona lo pide con el botón «Ver en 3D», que manda sobre la prueba.
  * - Con conexión lenta, ahorro de datos, poca memoria o movimiento reducido ni se baja: solo con el botón. Se decide por lo que el
  *   navegador dice y la prueba demuestra, nunca por marca o modelo.
+ *   Un navegador recién abierto supone 1.6 Mb/s con 10 % de ruido (1.45 a 1.75): el corte de 1.4 queda fuera de ese azar.
  * El resultado se recuerda en el teléfono 7 días y se olvida si cambia la escena (version3d.mjs). Lo elegido con el botón no caduca.
  * Las dos funciones se meten tal cual en el HTML (scripts/demo-pages.mjs): no pueden usar nada de fuera.
  */
@@ -18,7 +19,7 @@ export function modo(version) {
     elegido = localStorage.getItem('sumar-vista')
     r = JSON.parse(localStorage.getItem('sumar-3d') || 'null')
   } catch {}
-  const red = navigator.connection || {}, corto = red.saveData || /[23]g/.test(red.effectiveType || '') || red.downlink < 1.5 || navigator.deviceMemory <= 2 || matchMedia('(prefers-reduced-motion:reduce)').matches
+  const red = navigator.connection || {}, corto = red.saveData || /[23]g/.test(red.effectiveType || '') || red.downlink < 1.4 || navigator.deviceMemory <= 2 || matchMedia('(prefers-reduced-motion:reduce)').matches
   const vale = r && r.v === version && Date.now() - r.t < 7 * 864e5
   if (vale && r.r === '1') m.nivel = 1
   if (elegido === '3d') m.forzado = true

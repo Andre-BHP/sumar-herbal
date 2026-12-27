@@ -2,7 +2,7 @@
 /** Las pantallas reales del panel con los datos inventados de `base.ts`. */
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useMemo, useSyncExternalStore } from 'react'
+import { Suspense, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { ESTADOS_MX, LINEAS } from '@/comercio/tipos'
 import { Bitacora, SECCIONES } from '@/panel/Bitacora'
 import { Cliente } from '@/panel/Cliente'
@@ -25,13 +25,30 @@ import { Vacio } from '@/panel/piezas'
 import { VISTAS, type FiltroProductos } from '@/panel/tipos'
 import * as b from './base'
 
-export const ConDireccion = ({ ruta }: { ruta: string[] }) => <Pantalla ruta={ruta} q={useSearchParams().toString()} />
+/**
+ * Lo que va después de «?» se lee en un componente aparte: useSearchParams obliga a React a tirar lo que ya estaba pintado y volverlo a
+ * hacer, y un toque que cayera en ese momento se perdía.
+ */
+function Direccion({ alCambiar }: { alCambiar: (q: string) => void }) {
+  const q = useSearchParams().toString()
+  useLayoutEffect(() => alCambiar(q), [q, alCambiar])
+  return null
+}
 
-export function Pantalla({ ruta, q }: { ruta: string[]; q: string }) {
+export function Pantalla({ ruta }: { ruta: string[] }) {
+  const [q, setQ] = useState('')
   const v = useSyncExternalStore(b.suscribe, b.cual, () => 0)
   const [donde, id] = ruta
   // Los datos se vuelven a leer solo cuando cambia algo: las listas los comparan por referencia.
-  return useMemo(() => pinta(donde, id, new URLSearchParams(q)), [donde, id, q, v])
+  const pantalla = useMemo(() => pinta(donde, id, new URLSearchParams(q)), [donde, id, q, v])
+  return (
+    <>
+      <Suspense>
+        <Direccion alCambiar={setQ} />
+      </Suspense>
+      {pantalla}
+    </>
+  )
 }
 
 const elige = <T extends string>(l: readonly T[], x: string | null, si: T): T => l.find((y) => y === x) ?? si

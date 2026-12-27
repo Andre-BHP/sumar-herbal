@@ -25,11 +25,6 @@
 html.oscuro .escena img.dia,html:not(.oscuro) .escena img.noche{display:none}
 
 /* Aviso de la demostración estática (GitHub Pages). */
-.panel-demo{display:grid;gap:1.4rem;max-width:72rem}
-.panel-demo>p{max-width:60ch}
-.panel-demo figure{margin:0;display:grid;gap:.6rem}
-.panel-demo img{width:100%;height:auto;border-radius:1.4rem;border:1px solid var(--orilla);background:var(--papel)}
-.panel-demo figcaption{font-weight:600}
 
 /* Rendimiento: lo que no se ve en la primera pantalla no se calcula hasta que se acerca. */
 .paso:not(.portada),.azulejos,.pie-pagina{content-visibility:auto}
