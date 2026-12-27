@@ -8,6 +8,19 @@ async function sinDesborde(page: Page) {
   expect(d, 'desborde horizontal').toBeLessThanOrEqual(0)
 }
 
+/** React tarda en llegar, como en un celular lento: lo que se toque antes se guarda y se hace una sola vez. */
+const conReactTarde = (page: Page) => page.route('**/_next/static/chunks/**', async (r) => { await new Promise((k) => setTimeout(k, 1500)); await r.continue() })
+
+test('lo que se toca o escribe antes de que arranque la página no se pierde', async ({ page }) => {
+  await conReactTarde(page)
+  await page.goto('/catalogo', { waitUntil: 'commit' })
+  await page.getByRole('button', { name: /Agregar Microdosis Relax/ }).click()
+  await page.getByRole('searchbox', { name: 'Buscar producto' }).pressSequentially('colitis')
+  expect(await page.evaluate(() => Object.keys(document.querySelector('#q')!).some((k) => k.startsWith('__reactProps'))), 'React llegó antes de tiempo: la prueba no prueba nada').toBe(false)
+  await expect(page.locator('.estante > *')).toHaveCount(1)
+  await expect(page.getByRole('button', { name: /Abrir bolsa, 1 producto\b/ })).toBeVisible()
+})
+
 test('comprar como invitado, pagar y rastrear', async ({ page }) => {
   const email = correo()
   await page.goto('/catalogo')

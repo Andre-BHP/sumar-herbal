@@ -139,6 +139,19 @@ test('atender un pedido de principio a fin desde el panel', async ({ page, reque
   await expect(page.getByRole('heading', { name: 'Comprobante de compra' })).toBeVisible()
 })
 
+test('un toque antes de que arranque el panel se hace una sola vez', async ({ page, request }) => {
+  await pedidoPagado(request, 'Toque Temprano')
+  await entrar(page, datos.adminEmail)
+  await page.route('**/_next/static/chunks/**', async (r) => { await new Promise((k) => setTimeout(k, 1500)); await r.continue() })
+  await page.goto('/panel', { waitUntil: 'commit' })
+  const quien = page.locator('.siguiente h2'), antes = await quien.innerText()
+  await page.getByRole('button', { name: 'Empezar a preparar' }).click()
+  expect(await quien.innerText()).toBe(antes)
+  await expect(page.getByRole('button', { name: 'Deshacer' })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Deshacer' }).click()
+  await expect(quien).toHaveText(antes)
+})
+
 test('si la sesión se cierra a media captura, se entra encima y no se pierde lo escrito', async ({ page, request }) => {
   const folio = await pedidoPagado(request, 'Sesión Cerrada')
   await entrar(page, datos.adminEmail)

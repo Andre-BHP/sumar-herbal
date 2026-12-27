@@ -9,6 +9,7 @@ import { TemaProvider } from '@/tienda/componentes/Tema'
 import { SITIO } from '@/tienda/datos'
 import '@/patio/patio.css'
 import './globales.css'
+import { PRONTO } from '@/tienda/pronto'
 import { pub } from '@/tienda/ruta'
 
 export const metadata: Metadata = {
@@ -29,6 +30,7 @@ export default function Raiz({ children }: { children: ReactNode }) {
     <html lang="es-MX" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: ANTES }} />
+        <script dangerouslySetInnerHTML={{ __html: PRONTO }} />
         {/* Las dos letras del titular (lo más grande de la primera vista); Archivo entra con swap. */}
         <link rel="preload" href={pub('/fuentes/sansita-swashed-var.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href={pub('/fuentes/young-serif-400.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
