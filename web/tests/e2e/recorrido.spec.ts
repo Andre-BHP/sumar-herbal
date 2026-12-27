@@ -21,6 +21,17 @@ test('lo que se toca o escribe antes de que arranque la página no se pierde', a
   await expect(page.getByRole('button', { name: /Abrir bolsa, 1 producto\b/ })).toBeVisible()
 })
 
+// Los botones de la portada no son de React: guardar los toques tempranos no puede dejarlos mudos.
+test('portada: la ficha de un patio abre y cierra', async ({ page }) => {
+  await page.goto('/')
+  await page.evaluate(() => scrollTo({ top: 1.18 * document.querySelector<HTMLElement>('.paso')!.offsetHeight, behavior: 'instant' }))
+  await page.locator('.paso.activo [data-ficha]').first().click()
+  const ficha = page.locator('#ficha')
+  await expect(ficha).toBeVisible()
+  await ficha.locator('[data-cierra]').first().click()
+  await expect(ficha).toBeHidden()
+})
+
 test('comprar como invitado, pagar y rastrear', async ({ page }) => {
   const email = correo()
   await page.goto('/catalogo')
