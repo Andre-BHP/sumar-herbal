@@ -1,0 +1,8 @@
+@font-face{font-family:Archivo;src:url(../_fuente/fuentes/archivo-var.woff2);font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:Sansita;src:url(../_fuente/fuentes/sansita-swashed-var.woff2);font-weight:300 900}
+@font-face{font-family:Alegreya Sans;src:url(../_fuente/fuentes/alegreya-sans-400.woff2);font-weight:400}
+@font-face{font-family:Alegreya Sans;src:url(../_fuente/fuentes/alegreya-sans-500.woff2);font-weight:500}
+@font-face{font-family:Alegreya Sans;src:url(../_fuente/fuentes/alegreya-sans-700.woff2);font-weight:700}
+@font-face{font-family:Gabarito;src:url(../_fuente/fuentes/gabarito-500_900.woff2);font-weight:500 900}
+@font-face{font-family:Figtree;src:url(../_fuente/fuentes/figtree-400_700.woff2);font-weight:400 700}
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{overflow:hidden;position:relative}.p{display:none;position:absolute;inset:0;overflow:hidden}.a{position:absolute}h1,h2{text-wrap:balance}

@@ -18,6 +18,15 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
 - Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
+## Tres caminos de diseño (2026-12-30)
+
+- [x] Camino 1, Cinco puertas: `capturas/mano_dic30_1.png`
+- [x] Camino 2, La casa abierta (recomendado): `capturas/mano_dic30_2.png`
+- [x] Camino 3, Libro de papel: `capturas/mano_dic30_3.png`
+- [x] Lo de hoy al lado: `capturas/mano_dic30_actual.png`
+- [x] Paneles en siluetas, uno por cada una de las cuatro cuentas que ya existen: `capturas/mano_dic30_paneles.png`
+- [ ] **André elige uno.** Son imágenes fijas: la tienda y el panel publicados no cambiaron y nada de esto se ha subido. Notas en `muestras/vuelta_dic30/NOTAS.md`.
+
 ## Primera visita en celular (2026-12-26)
 
 Pausa más larga al empezar a bajar, con navegador recién abierto y celular simulado en esta computadora. Cinco corridas de cada una, alternadas.

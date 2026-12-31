@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><body style="background:#fff3df;overflow:visible"><div id="o"></div><script>window.listo=false</script><script type="module">
+const R='#cf1420',T='#0b8386',K='#e2257a',Y='#ffc517',V='#7a3fb4',N='#34101c',C='#fff3df',P='#c98a5e',A='#fffaf0'
+const f=(x,y,h,c)=>`<g transform="translate(${x} ${y}) scale(${h/100})" fill="${c}"><path d="M-12-100H12V-76H-12Z"/><path d="M-10-73H10V-66C24-62 27-54 27-44V-6Q27 0 21 0H-21Q-27 0-27-6V-44C-27-54-24-62-10-66Z"/></g>`
+const g=(x,y,s,c=N,b=T)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 46C-30 14-18 4 0 4S30 14 30 46Z" fill="${b}"/><path d="M-19-18C-22-46 22-48 20-16C24 6-24 8-19-18Z" fill="${c}"/><ellipse cy="-14" rx="13" ry="16" fill="${P}"/></g>`
+const l=(x,y,w,c=N,h=12,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${o}"/>`
+const t=(x,y,s,z,c=N,w=800)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="${w}" fill="${c}">${s}</text>`
+const ok=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M-16 0L-5 12L18-14" fill="none" stroke="${T}" stroke-width="9"/>`
+const cab=(y,n,q)=>t(50,y,n,64)+t(50,y+44,q,31,N,500)
+let s=''
+// Administración: el mes como un terreno; abajo lo atorado, el equipo y la bitácora
+{const y=170,d=[70,104,88,150,122,196,236];s+=cab(80,'Administración','Decide. Ve el negocio completo en una sola vista.')
+s+=`<g transform="translate(50 ${y})"><path d="M0 0H1100V640H0Z" fill="${A}"/><path d="M0 0H1100V400H0Z" fill="${Y}"/>`
+s+=`<path d="M0 400V330C120 300 150 270 250 290S400 240 500 262S640 150 760 190S960 70 1100 84V400Z" fill="${T}"/><path d="M0 400V372C200 340 330 350 480 336S800 270 1100 230V400Z" fill="#075f64"/>`
+d.forEach((h,i)=>s+=f(120+i*148,392,h,i==6?R:C))
+s+=t(40,84,'Vendido hoy',34)+t(40,166,'$5,620',86)
+s+=`<path d="M0 400H430V640H0Z" fill="${R}"/>`+t(40,456,'Lo atorado',34,C)+f(80,610,120,C)+f(150,610,120,C)+f(220,610,120,C)+l(270,520,120,C)+l(270,548,84,C)+l(270,576,104,C)
+s+=t(470,456,'Equipo',34)+g(510,560,1.15,N,K)+g(596,560,1.15,'#6b2f16',V)+g(682,560,1.15,N,T)
+s+=t(790,456,'Bitácora',34)+`<path d="M800 484V622" stroke="${N}" stroke-width="5"/>`+[0,1,2,3].map(i=>`<circle cx="800" cy="${492+i*40}" r="11" fill="${[R,Y,T,V][i]}"/>`+l(826,486+i*40,[210,150,236,120][i])).join('')+'</g>'}
+// Ventas: personas a la izquierda, una persona abierta a la derecha
+{const y=1040;s+=cab(950,'Ventas','Atiende gente. Ve personas, no números.')
+s+=`<g transform="translate(50 ${y})"><path d="M0 0H1100V640H0Z" fill="${V}"/>`
+s+=`<path d="M330 0H1100V640H330C300 540 372 470 330 330S300 120 330 0Z" fill="${A}"/>`
+;[[90,96,.95,N,Y],[214,120,.95,'#6b2f16',K],[110,250,1.7,N,R],[240,330,.95,'#6b2f16',T],[86,424,.95,N,K],[210,480,.95,N,Y]].forEach(a=>s+=g(...a))
+s+=g(470,170,2.5,N,R)+t(590,96,'Sus pedidos',34)+l(590,120,330)+l(590,146,240)
+s+=`<path d="M590 236H1040" stroke="${N}" stroke-width="6"/>`+[590,740,890,1040].map((x,i)=>`<circle cx="${x}" cy="236" r="${i==3?24:14}" fill="${i==3?R:T}"/>`).join('')
+s+=`<path d="M390 330H1060V480H390Z" fill="${R}"/>`+t(424,382,'Sin pagar',38,C)+f(870,470,120,C)+f(944,470,120,C)+f(1018,470,120,C)+l(424,410,270,C)+l(424,438,190,C)
+s+=t(390,540,'Cupones',34)+[0,1,2].map(i=>`<path transform="translate(${552+i*174} 516)" d="M0 0H150V34A16 16 0 0 0 150 66V100H0V66A16 16 0 0 0 0 34Z" fill="${[Y,K,T][i]}"/>`).join('')+'</g>'}
+// Almacén: un pedido, tableta en la mesa
+{const y=1900;s+=cab(1820,'Almacén','Prepara. Un pedido a la vez, con las manos ocupadas.')
+s+=`<g transform="translate(50 ${y})"><path d="M0 0H1100V700H0Z" fill="${T}"/>`+[0,1,2,3,4,5,6].map(i=>`<path transform="translate(${40+i*92} 34)" d="M0 14H70V66H0Z" fill="${i?P:Y}" opacity="${i?.75:1}"/>`).join('')+t(878,84,'Faltan 7',44,C)
+s+=l(0,470,1100,'#075f64',26)+f(160,470,310,C)+f(400,470,310,C)+f(640,470,310,Y)+f(880,470,310,Y)+ok(160,400,2.4)+ok(400,400,2.4)
+s+=`<path d="M40 540H1060V660H40Z" fill="${Y}"/>`+t(550,618,'Marcar como preparado',50).replace('<text','<text text-anchor="middle"')+'</g>'}
+// Cliente: celular, el camino del paquete
+{const y=2830;s+=cab(2720,'Cliente','Espera su paquete. Quiere saber dónde viene.')
+s+=`<g transform="translate(50 ${y})"><path d="M0 0H470V900H0Z" fill="${K}"/><path d="M0 0H470V560C330 520 180 610 0 556Z" fill="${Y}"/><path d="M60 480C60 380 400 440 390 320S90 300 110 190S300 130 380 110" fill="none" stroke="${C}" stroke-width="34"/><path d="M60 480C60 380 400 440 390 320" fill="none" stroke="${R}" stroke-width="34"/>`
+s+=`<path d="M340 90L388 46L436 90V144H340Z" fill="${N}"/><path d="M350 270H432V342H350Z" fill="${P}"/><path d="M382 270H400V342H382Z" fill="${N}"/>`+f(60,484,120,R)+t(150,524,'Mis pedidos',38)
+s+=[0,1].map(i=>f(70,720+i*0,110,C)+f(136,720,110,C)).slice(0,1).join('')+l(200,640,210,C)+l(200,668,140,C)+t(40,790,'Mis direcciones',36,C)+l(40,816,330,C)+l(40,844,250,C)+'</g>'
+s+=`<g transform="translate(590 ${y})">`+t(0,60,'Cuatro cuentas,',54)+t(0,120,'cuatro trabajos',54)
+;['Administración entra a todo.','Ventas ve clientes, cupones','y todos los pedidos.','Almacén no ve pagos ni','clientes: solo qué meter','en la caja y qué hay.','Cliente solo ve lo suyo.'].forEach((x,i)=>s+=t(0,[200,264,306,370,412,454,518][i],x,34,N,500))
+s+=f(60,900,250,R)+f(190,900,300,T)+f(330,900,220,V)+f(460,900,270,K)+'</g>'}
+document.getElementById('o').innerHTML=`<svg width="1200" height="3780" viewBox="0 0 1200 3780" font-family="Gabarito">${s}</svg>`;await document.fonts.ready;window.listo=true
+</script></body>

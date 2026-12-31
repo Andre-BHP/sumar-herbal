@@ -1,0 +1,159 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Camino 2, La casa abierta</title><link rel="stylesheet" href="base.css">
+<style>
+body{font:500 19px/1.35 Alegreya Sans;color:#34101c}canvas{position:absolute;inset:0}
+h1,h2{font-family:Sansita;font-weight:800;line-height:.96;letter-spacing:-.01em}
+.pr{font-family:Sansita;font-weight:800;line-height:.9}
+nav{position:absolute;left:44px;right:44px;top:20px;height:50px;display:flex;align-items:center;gap:34px;font-weight:700;font-size:19px;z-index:3}
+nav img{width:48px;height:48px;background:#fff6e8;border-radius:50%;padding:3px}nav b{font:800 25px Sansita;margin:0 auto 0 -20px}
+nav .on{position:relative}nav .on::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-7px;height:7px;background:currentColor;clip-path:polygon(0 40%,30% 0,60% 35%,100% 5%,97% 80%,60% 100%,25% 70%,3% 100%)}
+/* lámina de rótulo: esquinas mordidas y filete pintado */
+.b{--f:#c9101b;--l:#ffd98a;display:inline-flex;align-items:center;justify-content:center;height:60px;padding:0 34px;font:800 23px Sansita;color:#fff6e8;position:relative;isolation:isolate}
+.b::before,.b::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 0 0,#0000 11px,var(--f) 11.5px) 0 0/51% 51%,radial-gradient(circle at 100% 0,#0000 11px,var(--f) 11.5px) 100% 0/51% 51%,radial-gradient(circle at 0 100%,#0000 11px,var(--f) 11.5px) 0 100%/51% 51%,radial-gradient(circle at 100% 100%,#0000 11px,var(--f) 11.5px) 100% 100%/51% 51%;background-repeat:no-repeat;filter:drop-shadow(0 5px 0 #6d0710)}
+.b::after{inset:5px;background:none;filter:none;border:2px solid var(--l);clip-path:polygon(14px 0,calc(100% - 14px) 0,calc(100% - 14px) 14px,100% 14px,100% calc(100% - 14px),calc(100% - 14px) calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,14px calc(100% - 14px),0 calc(100% - 14px),0 14px,14px 14px)}
+.b.az{--f:#0b6f73}.b.az::before{filter:drop-shadow(0 5px 0 #053a3d)}.b.am{--f:#ffc20c;--l:#a0360a;color:#34101c}.b.am::before{filter:drop-shadow(0 5px 0 #a86a00)}
+.a.b{position:absolute}.l{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.q{display:inline-flex;font:800 26px Sansita;align-items:center;border-bottom:4px solid currentColor}.q i,.q u{font-style:normal;text-decoration:none;width:46px;height:50px;display:grid;place-items:center}
+.m nav{left:16px;right:16px;top:12px;gap:12px}.m nav b{font-size:22px;margin-left:-4px}
+.r{position:absolute}
+</style>
+<body><canvas id="c"></canvas><template id="nv"><img src="img/logo-384.webp" alt=""><b>Sumar Herbal</b></template>
+<section class="p" id="portada"><nav data-n><span>Productos</span><span>Rastrear</span><span>Mi cuenta</span><span class="b am" style="height:46px;padding:0 22px;font-size:19px">Bolsa 0</span></nav>
+<h1 class="a" style="left:44px;top:112px;width:400px;font-size:72px">Herbolaria de Zapopan en cinco patios</h1><span class="a b" style="left:44px;top:424px">Ver los 28 productos</span></section>
+<section class="p m" id="portada_m"><nav data-n><span class="b am" style="height:44px;padding:0 18px;font-size:18px">Bolsa 0</span></nav>
+<h1 class="a" style="left:18px;top:76px;width:354px;font-size:46px">Herbolaria de Zapopan en cinco patios</h1><span class="a b" style="left:18px;right:18px;bottom:20px">Ver los 28 productos</span></section>
+<section class="p" id="patio" style="color:#fff6e8"><nav data-n><span class="on">Microdosis</span><span>Tinturas</span><span>Cuidado</span><span>CBD</span><span>Aromaterapia</span><span class="b am" style="height:46px;padding:0 22px;font-size:19px">Bolsa 0</span></nav>
+<div class="a" style="left:60px;top:616px;width:560px"><h2 style="font-size:60px">Microdosis Relax</h2><p style="font-size:21px;margin:10px 0 18px;width:470px">Fórmula herbal en microdosis para acompañar momentos de calma y una rutina de descanso.</p><div style="display:flex;gap:28px;align-items:center"><span class="pr" style="font-size:76px">$200</span><span class="b am">Agregar</span><span class="l" style="font-size:21px">Ver de cerca</span></div></div></section>
+<section class="p" id="producto" style="color:#fff6e8"><nav data-n><span>Productos</span><span>Rastrear</span><span>Mi cuenta</span><span class="b am" style="height:46px;padding:0 22px;font-size:19px">Bolsa 1</span></nav>
+<div class="a" style="left:60px;top:120px;width:470px"><h2 style="font-size:78px">Aromazen Lavanda & CBD</h2><p style="font-size:22px;margin:18px 0 20px;width:400px">Roll-on de aromaterapia con lavanda y CBD para la rutina de antes de dormir.</p><div style="display:flex;gap:34px;align-items:center"><span class="pr" style="font-size:100px">$180</span><span class="q"><i>−</i><u>1</u><i>+</i></span></div><div style="display:flex;gap:26px;align-items:center;margin-top:22px"><span class="b am" style="width:290px">Agregar a la bolsa</span><b style="font-weight:700">En existencia</b></div></div>
+<div class="a" style="left:1010px;top:96px;width:400px"><h2 style="font-size:40px">Cómo se usa</h2><p style="font-size:21px;margin-top:8px">Aplicar en sienes, muñecas y detrás de los oídos.</p></div>
+<div class="a" style="left:1010px;top:586px;width:390px;font-size:20px"><b>Envío</b> $150 a Jalisco. Gratis desde $1,500.<p style="font-size:16.5px;margin-top:12px;line-height:1.3">Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.</p></div></section>
+<section class="p" id="bolsa"><nav data-n style="right:640px;color:#fff6e8"></nav><h2 class="a" style="left:60px;top:160px;font-size:66px;color:#fff6e8">Tu bolsa</h2>
+<div class="a" style="left:892px;top:74px;width:440px;font-size:21px"><div style="display:flex;gap:24px;font-weight:700;font-size:18px;margin-bottom:14px"><span>Datos</span><span>Envío</span><span style="color:#c9101b;text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px">Pago</span></div><h2 style="font-size:44px;margin-bottom:20px">¿Cómo quieres pagar?</h2><div id="no" style="display:grid;grid-template-columns:auto 1fr auto auto;gap:12px 14px;align-items:baseline"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:18px 0 20px"><b style="font:800 34px Sansita">Total</b><span class="pr" style="font-size:96px">$820</span></div>
+<div style="display:grid;gap:18px"><span class="b" style="height:68px;font-size:26px">PayPal</span><span class="b az" style="height:68px;font-size:22px">Google Pay, Apple Pay o tarjeta</span></div><p style="margin-top:24px">¿Dudas? <span class="l">Escríbenos por WhatsApp</span></p></div>
+<div class="a" style="left:60px;top:830px;width:620px;color:#fff6e8;font-size:22px;font-weight:700">Te faltan $830 para el envío gratis</div></section>
+<section class="p" id="panel"><nav data-n><span class="on">Hoy</span><span>Pedidos</span><span>Productos</span><span>Clientes</span><span>Cupones</span><span>Envíos</span><span>Más</span></nav><div id="pa"></div></section>
+<script type="module">
+import {Dibujo,tono} from './dibujo.js';import {carga,azar,coco} from './plantas.js'
+window.listo=false
+const p=location.search.slice(1)||'portada',S=document.getElementById(p);S.style.display='block'
+document.querySelectorAll('nav[data-n]').forEach(n=>n.prepend(document.getElementById('nv').content.cloneNode(true)))
+const cv=document.getElementById('c'),W=cv.width=innerWidth,Hh=cv.height=innerHeight
+const R='#cf1420',T='#0d8587',K='#e0287a',Y='#ffbf14',V='#7a41b0',CI='#9bdcdc',N='#34101c',CR='#fff1dc'
+const I={};const im=async(...l)=>{await Promise.all(l.map(async s=>I[s]=await carga('img/'+s+'-hd.webp')))}
+const MIC=['depuracion-de-higado','vias-respiratorias','propoleo-natural','ciclo-menstrual','revitasex','varices-circulacion','calculos-biliares','microdosis-colitis','microdosis-gastritis','microdosis-artritis','microdosis-diabetes','microdosis-hipertension']
+const re='microdosis-relax',an='antioxidante-13-1',de='desodorante-de-coco-stick-40g',cb='cannabidiol-full-spectrum-1000mg',ar='aromazen-lavanda-cbd',un='unguento-analgesico-cbd',cr='crema-corporal-humectante-250g'
+await im(...MIC,re,an,de,cb,ar,un,cr,'revitalizador-13-1','aromazen-menta-cbd','aromazen-romero-cbd','aromazen-canela-cbd','cannabidiol-full-spectrum-100mg','lubrisex-natural','desodorante-de-coco-roll-on-60g')
+await document.fonts.load('800 30px Sansita');const D=new Dibujo(cv,11),x=D.x,r=azar(3)
+const cocos=[coco(3,false),coco(8,true)];const co=(a,b,s,h=0)=>{x.save();x.imageSmoothingQuality='high';x.drawImage(cocos[h],a-s/2,b-s,s,s);x.restore()}
+const caja=(a,b,w,h,c='#dba66b')=>{D.rec(a,b-h,w,h,c);D.rec(a,b-h,w,h*.12,tono(c,-.12),0,0);D.rec(a+w*.43,b-h,w*.14,h,tono(c,.25),0,0)}
+const nube=(a,b,s)=>D.d(`M${a} ${b}c${-.3*s} 0 ${-.34*s} ${-.3*s} ${-.05*s} ${-.32*s}c${.04*s} ${-.3*s} ${.42*s} ${-.34*s} ${.5*s} ${-.08*s}c${.22*s} ${-.2*s} ${.5*s} 0 ${.4*s} ${.18*s}c${.24*s} ${.02*s} ${.2*s} ${.22*s} ${.02*s} ${.22*s}z`,'#fffaf0',.3)
+function basilica(a,b,s){const c='#eec39a',o=tono(c,-.18);D.rec(a-s*.5,b-s*.6,s,s*.6,c);D.el(a,b-s*.62,s*.27,s*.3,'#e0a23a');D.rec(a-s*.03,b-s*1.06,s*.06,s*.18,o);for(const k of[-1,1]){const X=a+k*s*.5;D.rec(X-s*.14,b-s*1.05,s*.28,s*1.05,k<0?c:o);D.rec(X-s*.1,b-s*1.3,s*.2,s*.26,c);D.pol([[X-s*.13,b-s*1.3],[X,b-s*1.62],[X+s*.13,b-s*1.3]],'#d98a3a');D.rec(X-s*.05,b-s*.98,s*.1,s*.2,'#7a4a3a',0,0)}D.d(`M${a-s*.12} ${b}V${b-s*.28}A${s*.12} ${s*.14} 0 0 1 ${a+s*.12} ${b-s*.28}V${b}Z`,'#6b3a2c',0)}
+function cielo(h){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#74cbd3');g.addColorStop(1,'#d8f1e0');x.fillStyle=g;x.fillRect(0,0,W,Hh)}
+function cerros(b,a=1){D.d(`M-20 ${b}V${b-90*a}Q${W*.12} ${b-190*a} ${W*.3} ${b-110*a}T${W*.62} ${b-130*a}T${W+20} ${b-80*a}V${b}Z`,'#7fbf9a',.5);D.d(`M-20 ${b}V${b-40*a}Q${W*.2} ${b-110*a} ${W*.42} ${b-50*a}T${W+20} ${b-60*a}V${b}Z`,'#4f9f74',.5)}
+function tierra(y){D.rec(-5,y,W+10,Hh-y+5,'#5c2e22',.8,0);D.rec(-5,y,W+10,9,'#c98a5a',.4,0);for(let i=0;i<60;i++)D.el(r()*W,y+22+r()*(Hh-y),3+r()*11,2+r()*6,['#8a5238','#3f1c16','#a86c4a'][i%3],0,r())}
+const raiz=(a,b,s)=>{for(let i=0;i<9;i++){const k=(i-4)/4;D.l([[a,b],[a+k*s*.4,b+s*.24],[a+k*s*.9+(r()-.5)*20,b+s*(.36+r()*.4)]],3.4-Math.abs(k),'#d9a877',true)}}
+const riego=(d,t)=>{D.d(`M${t[0]-.1} ${t[1]-.1}h.9v.8h-.9z`,'#0d8a8e',0);D.l([[t[0]+.8,t[1]+.5],[t[0]+1.5,t[1]-.05]],.14,'#0d8a8e');for(let i=0;i<5;i++)D.l([[t[0]+1.55+i*.05,t[1]+.05+i*.04],[t[0]+1.9+i*.12,t[1]+.9+i*.15]],.05,'#e9fbff')}
+const gotero=(d,t)=>{D.l([[t[0]+.05,t[1]-.7],[t[0]+.05,t[1]+.55]],.12,'#fff');D.el(t[0]+.05,t[1]-.8,.2,.3,'#34101c',0);D.d(`M${t[0]+.05} ${t[1]+.7}q.16 .3 0 .42q-.16 -.12 0 -.42z`,'#ffc20c',0)}
+// casa: cinco patios en corte. ox, oy mueven; k = celular
+const rot=(t,a,b,s,c=CR)=>{x.font=`800 ${s}px Sansita`;x.textBaseline='top';x.fillStyle='rgba(40,5,30,.35)';x.fillText(t,a-2,b+3);x.fillStyle=c;x.fillText(t,a,b)}
+function casa(){
+  // atrás: jacaranda y tinaco
+  D.arbol(1000,350,150,74,{flor:['#9a6fdc','#b996ee','#7a4cc4'],hojas:['#7a4cc4','#9a6fdc','#4d9a4a'],n:90,ff:1.3})
+  D.rec(1290,212,60,60,'#2a2228');D.rec(1284,204,72,12,'#453a42');D.l([[1296,272],[1296,300]],5,'#6b4230');D.l([[1344,272],[1344,300]],5,'#6b4230')
+  // rojo, arriba izquierda
+  D.cuarto(452,262,348,238,R,{sol:[.02,.3]});D.repisa(500,390,250);['ciclo-menstrual','revitasex','propoleo-natural','vias-respiratorias','microdosis-colitis','depuracion-de-higado','microdosis-artritis'].forEach((s,i)=>D.img(I[s],520+i*35,390,66,{som:false}))
+  D.img(I[re],560,488,90);D.escalera(640,488,612,392,26)
+  D.persona(636,452,112,{p:[[-.3,0],[.45,.45]],m:[[-1.55,-3.55],[-.9,-3.0]],mira:-1,i:.16,blusa:'#fff1dc',delantal:'#ffc20c',pantalon:'#2b5b6b',peinado:'panuelo',trae:{f:gotero}})
+  D.mesa(676,470,92,20);D.olla(700,461,24);for(let i=0;i<3;i++)D.lavanda(742+i*8,461,34,3,['#3f8f52','#5fae5c','#2f7a45'])
+  rot('Microdosis',500,284,32)
+  // verde azul, al centro y a doble altura
+  D.cuarto(800,330,268,490,T,{sol:[.3,.62],piso:'#e6a06c'});D.img(I[an],922,800,408);D.escalera(1010,806,972,470,34)
+  D.persona(985,512,128,{p:[[-.2,0],[.3,.5]],m:[[-1.75,-3.1],[-1.25,-2.5]],mira:-1,i:.2,blusa:'#ffc20c',falda:'#d3121d',peinado:'trenza',piel:'#8f5233'})
+  D.persona(852,806,116,{p:[[-.4,0],[.35,0]],m:[[.95,-3.7],[.75,-2.9]],mira:1,blusa:'#fff1dc',pantalon:'#7a2f22',delantal:'#e0287a',peinado:'corto',trae:{f:(d,t)=>D.el(t[0]+.1,t[1]-.1,.4,.3,'#fff6e8',0)}})
+  D.repisa(836,462,74);D.olla(856,462,22,'#e8a06a');D.olla(890,462,28)
+  rot('Tinturas',842,360,34)
+  // rosa, abajo izquierda
+  D.cuarto(420,500,380,320,K,{sol:[.45,.72],piso:'#f0b98c'});D.img(I[de],694,802,236);D.img(I[cr],764,806,112)
+  ;[[470,804,46],[512,806,42],[492,772,44],[548,806,38]].forEach(([a,b,s],i)=>co(a,b,s,i===1?1:0))
+  D.persona(596,806,136,{p:[[-.75,0],[.7,-.05]],m:[[.6,-6.7],[-.5,-6.7]],mira:1,i:.06,blusa:'#0d8a8e',falda:'#ffc20c',peinado:'chongo',ojos:'abre',trae:{antes:(d,t,q)=>{x.drawImage(cocos[0],-.62,-7.75,1.35,1.35)}}})
+  rot('Cuidado',462,528,34);D.repisa(470,630,150);D.img(I[un],500,630,48,{som:false});D.img(I['desodorante-de-coco-roll-on-60g'],548,630,64,{som:false});D.img(I['lubrisex-natural'],584,630,70,{som:false});D.mata(780,540,34,{flor:['#fff1dc','#ffc20c'],n:36})
+  // morado, arriba derecha
+  D.cuarto(1068,300,330,242,V,{sol:[.4,.66]});D.img(I[ar],1140,528,150);D.d('M1196 424Q1282 512 1364 420L1364 428Q1282 536 1196 432Z','#ffc20c');D.l([[1196,426],[1182,392]],2.5,CR);D.l([[1364,422],[1376,388]],2.5,CR)
+  D.persona(1262,498,104,{p:[[1.9,-1.05],[2.2,-.75]],m:[[-.2,-2.2],[.6,-1.7]],cad:-.75,i:-.62,mira:1,blusa:'#fff1dc',pantalon:'#e0287a',peinado:'largo',trae:{f:(d,t)=>{for(let i=0;i<4;i++)D.hoja(t[0],t[1],-1.9+i*.25,.8,.12,'#c3a2ee')}}})
+  for(let i=0;i<5;i++)D.lavanda(1212+i*38,530,52,7);rot('Aromaterapia',1108,322,34);D.repisa(1240,412,110);['aromazen-menta-cbd','aromazen-romero-cbd','aromazen-canela-cbd'].forEach((s,i)=>D.img(I[s],1262+i*34,412,40,{som:false}))
+  // amarillo, abajo derecha
+  D.cuarto(1068,542,330,278,Y,{sol:[.1,.36],piso:'#c9683f',li:.25});D.img(I[cb],1130,804,214);D.mesa(1212,752,150,56);D.d('M1238 712Q1240 742 1254 742L1250 750H1260L1264 743H1276L1280 750H1290L1286 742Q1300 742 1302 712Z','#7b7176');D.el(1270,712,32,6,'#544b50',0);D.l([[1272,716],[1290,664]],8,'#8d8287');D.img(I['cannabidiol-full-spectrum-100mg'],1338,743,64,{som:false})
+  D.persona(1306,806,140,{p:[[-.3,0],[.4,0]],m:[[-.75,-5.05],[-1.0,-4.3]],mira:-1,i:.12,blusa:'#d3121d',falda:'#0d8587',delantal:'#fff1dc',peinado:'chongo',piel:'#c07a50'});D.mesa(1212,752,150,56);D.d('M1238 712Q1240 742 1254 742L1250 750H1260L1264 743H1276L1280 750H1290L1286 742Q1300 742 1302 712Z','#7b7176');D.el(1270,712,32,6,'#544b50',0)
+  D.hoja(1110,600,-.5,70,14,'#3f8f3e');D.hoja(1110,600,.1,60,13,'#4fa34a');D.hoja(1110,600,-1.1,60,13,'#2f7a35');D.hoja(1110,600,.7,50,11,'#3f8f3e')
+  rot('CBD',1190,574,46,N)
+  // losas, muros y azotea
+  const M='#fbe0c0';D.rec(436,250,370,14,M);D.rec(796,318,278,14,M);D.rec(1062,288,350,14,M);D.rec(414,494,394,13,M);D.rec(1062,536,350,13,M);for(const[a,b,h]of[[446,250,250],[414,500,322],[794,250,572],[1062,288,534],[1394,288,534]])D.rec(a,b,13,h,M)
+  D.rec(1062,226,12,64,M);D.mata(480,246,46,{flor:['#e8237f','#ff5aa5','#b80f5e'],n:90,ff:1.2});D.mata(446,300,34,{flor:['#e8237f','#ff5aa5'],n:60,ff:1.2});D.mata(432,360,20,{flor:['#e8237f','#ff5aa5'],n:30,ff:1.2})
+  D.l([[590,250],[590,196]],4,'#6b4230');D.l([[760,250],[760,196]],4,'#6b4230');D.l([[590,200],[675,212],[760,200]],1.6,N,true);[['#fff1dc',606],['#ffc20c',650],['#0d8a8e',692],['#e5207a',728]].forEach(([c,a],i)=>D.pol([[a,204+i%2*3],[a+30,206],[a+28,240+i*2],[a+4,238]],c,.4,3))
+  D.gato(1190,288,24);D.nopal(860,318,62);D.olla(1370,288,26);D.lavanda(1370,262,40,6)
+}
+const ruta=(a,b)=>{const c='#c9101b';for(const X of[a,a+104]){x.strokeStyle=N;x.lineWidth=5;x.beginPath();x.arc(X,b-34,32,0,7);x.stroke();x.lineWidth=1;for(let i=0;i<9;i++){x.beginPath();x.moveTo(X,b-34);x.lineTo(X+Math.cos(i*.7)*31,b-34+Math.sin(i*.7)*31);x.stroke()}}D.l([[a,b-34],[a+32,b-80],[a+84,b-80],[a+46,b-34],[a,b-34]],5,c);D.l([[a+46,b-34],[a+28,b-92]],5,c);D.l([[a+104,b-34],[a+82,b-98],[a+100,b-104]],5,c);D.l([[a+16,b-94],[a+42,b-94]],7,N)
+  caja(a-42,b-72,50,42);caja(a-34,b-114,36,30,'#ffc20c')
+  D.persona(a+34,b+8,150,{cad:-4.4,p:[[.75,-.62],[.3,-1.35]],m:[[2.75,-4.75],[2.7,-4.65]],i:.42,mira:1,blusa:'#0d8587',pantalon:'#34305c',peinado:'sombrero',ojos:'abre'})}
+const E={
+portada(){cielo(820);nube(560,120,110);nube(800,196,70);nube(1180,170,100);cerros(820,1.5);basilica(330,690,84);tierra(820);
+  D.d(`M-5 826V762Q120 742 260 764T430 772V826Z`,'#e9b27a',.6);D.arbol(66,800,250,86,{hojas:['#2f7a45','#4d9a4a','#1f5f3c'],flor:['#ffc20c','#ff9d1a'],n:80,ff:.5});D.penca(392,820,70);ruta(188,818)
+  casa();raiz(66,826,110);raiz(480,826,80);raiz(860,826,70);D.penca(1424,822,64,9)},
+portada_m(){x.save();cielo(844);x.translate(0,0);cerros(300,.9);basilica(88,290,54);
+  // la misma casa, vista de cerca y apilada: verde azul a doble altura, rojo y rosa
+  
+  const M='#fbe0c0';D.cuarto(196,270,184,470,T,{sol:[.2,.6],piso:'#e6a06c',pr:24});D.img(I[an],274,726,346);D.escalera(348,730,322,420,30)
+  D.persona(331,468,120,{p:[[-.2,0],[.3,.5]],m:[[-1.7,-3.2],[-1.25,-2.5]],mira:-1,i:.2,blusa:'#ffc20c',falda:'#d3121d',peinado:'trenza',piel:'#8f5233'})
+  D.cuarto(10,300,186,200,R,{sol:[.02,.35],pr:22});rot('Microdosis',36,316,23);rot('Tinturas',224,290,27);D.repisa(34,406,136);['ciclo-menstrual','revitasex','propoleo-natural','vias-respiratorias'].forEach((s,i)=>D.img(I[s],54+i*31,406,58,{som:false}));D.img(I[re],72,490,80)
+  D.persona(134,490,96,{m:[[-1.0,-3.9],[-.7,-3.2]],mira:-1,i:.12,blusa:'#fff1dc',delantal:'#ffc20c',pantalon:'#2b5b6b',peinado:'panuelo',trae:{f:gotero}})
+  D.cuarto(10,500,186,240,K,{sol:[.4,.75],piso:'#f0b98c',pr:24});rot('Cuidado',36,512,23);D.img(I[de],62,726,168);co(118,730,34);co(150,732,30,1);D.persona(150,728,0.1,{});D.persona(142,728,112,{p:[[-.6,0],[.55,0]],m:[[.6,-6.7],[-.5,-6.7]],mira:-1,blusa:'#0d8a8e',falda:'#ffc20c',ojos:'abre',trae:{antes:()=>x.drawImage(cocos[0],-.68,-7.75,1.35,1.35)}})
+  D.rec(2,292,200,11,M);D.rec(190,262,196,11,M);D.rec(2,494,196,11,M);for(const[a,b,h]of[[2,292,450],[190,262,480],[376,262,480]])D.rec(a,b,10,h,M)
+  D.mata(24,290,34,{flor:['#e8237f','#ff5aa5','#b80f5e'],n:70,ff:1.2});D.gato(230,262,20);D.nopal(350,262,44);x.restore();tierra(740);raiz(60,744,60);raiz(300,744,50)},
+patio(){D.rec(0,0,W,Hh,R,.9,0);D.pol([[90,0],[520,0],[900,900],[470,900]],tono(R,.1),.6);D.pol([[700,0],[820,0],[1200,900],[1080,900]],tono(R,.1),.6)
+  D.rec(0,800,W,100,'#d98a5e',.7,0);for(let i=0;i<20;i++)D.l([[i*80-60,900],[i*76-20,800]],2,'#a85c38');D.l([[0,845],[W,845]],2,'#a85c38')
+  D.repisa(40,330,1360);D.repisa(40,580,700);MIC.slice(0,8).forEach((s,i)=>{const X=104+i*168;D.x.fillStyle='rgba(60,0,12,.25)';D.x.fillRect(X+24,150,56,180);D.img(I[s],X,330,196,{som:false});if(i%2)D.lavanda(X+82,330,84,7,['#3f8f52','#6fbf5c','#2f7a45']);else if(i%3&&i<4)D.olla(X+84,330,44,i>3?'#e8a06a':'#b9502c')})
+  MIC.slice(8).forEach((s,i)=>{const X=104+i*150;D.x.fillStyle='rgba(60,0,12,.25)';D.x.fillRect(X+22,414,54,166);D.img(I[s],X,580,186,{som:false})});D.olla(664,580,70);D.penca(664,506,78,9,'#6fae8c')
+  D.escalera(812,838,872,280,56);D.persona(850,548,300,{p:[[-.1,0],[.35,.82]],m:[[-1.5,-3.2],[1.0,-3.9]],mira:-1,i:.05,cabe:.05,blusa:'#fff1dc',falda:'#0d8587',delantal:'#ffc20c',peinado:'chongo',ojos:'abre',trae:{f:(d,t)=>{const q=I['microdosis-hipertension'];x.drawImage(q,t[0]-.42,t[1]-1.55,.78,1.9);D.l([[t[0]-.1,t[1]+.05],[t[0]+.3,t[1]-.02]],.15,'#a8643f')}}})
+  D.mesa(960,770,440,90,'#b46a35');D.img(I[re],1160,762,466);D.persona(1326,762,176,{m:[[-1.0,-4.6],[-.8,-3.6]],mira:-1,i:.14,blusa:'#ffc20c',pantalon:'#34305c',delantal:'#fff1dc',peinado:'corto',piel:'#8f5233',ojos:'abre',trae:{f:(d,t)=>{D.d(`M${t[0]-.55} ${t[1]-.25}h.7v.5h-.7z`,'#fff6e8',0)}}});D.gato(1012,762,46)
+  D.picado(0,0,0.1,1);D.persona(1000,2000,1,{})},
+producto(){const g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,'#4d2387');g.addColorStop(1,'#a25fc4');x.fillStyle=g;x.fillRect(0,0,W,Hh);D.el(1180,250,0,0,V,0);D.d(`M-20 600Q200 470 480 560T940 540T1460 500V900H-20Z`,'#6b3aa6',.7);D.d(`M-20 660Q300 560 640 640T1460 600V900H-20Z`,'#54288c',.7)
+  basilica(560,566,54);for(let f=0;f<5;f++)for(let i=0;i<34-f*4;i++){const X=(i+.5+(f%2)*.4)*(W/(34-f*4))+(r()-.5)*12,yb=640+f*48+(r()-.5)*10;if(X<450&&f>0||X>930&&f>3||f<4&&X>450&&X<930)D.lavanda(X,yb+34,50+f*20,6,f%2?['#b58af0','#d3b3ff','#8f5fd6']:['#9b74dc','#c3a2ee','#7a4fc0'])}
+  D.persona(604,760,120,{m:[[-1.1,-2.3],[-.6,-1.9]],i:.5,mira:-1,blusa:'#fff1dc',falda:'#e0287a',peinado:'sombrero'});D.persona(940,772,132,{m:[[.9,-3.4],[.5,-3.2]],mira:1,blusa:'#ffc20c',falda:'#0d8587',peinado:'trenza',piel:'#8f5233',trae:{f:(d,t)=>{for(let i=0;i<7;i++)D.hoja(t[0],t[1]+.2,-2.3+i*.24,1.1,.14,i%2?'#c3a2ee':'#8f5fd6')}}})
+  D.img(I[ar],766,862,764);D.escalera(664,850,690,560,36);D.persona(682,590,150,{p:[[-.2,0],[.3,.5]],m:[[1.1,-3.9],[.9,-3.0]],mira:1,i:.1,blusa:'#d3121d',pantalon:'#2b5b6b',peinado:'corto',ojos:'abre'})
+  for(let i=0;i<16;i++)D.lavanda(450+i*46+(r()-.5)*20,905,96,7,['#b58af0','#d3b3ff','#8f5fd6']);retrato(1158,232)},
+bolsa(){D.rec(0,0,W,Hh,T,.9,0);D.pol([[120,0],[420,0],[760,900],[460,900]],tono(T,.09),.6);D.rec(0,790,W,110,'#7a3d22',.8,0);D.rec(0,790,W,10,'#c9824f',.4,0)
+  D.rec(0,0,W,84,'#a30d18',.6,0);for(let i=0;i<18;i++){const a=i*82-10;D.d(`M${a} 84h82v34q-41 40 -82 0z`,i%2?'#fff1dc':'#d3121d',.5)}
+  const bx=74,by=386,bw=560,bh=410;D.img(I[an],474,620,372);D.img(I[re],196,640,346);D.img(I[de],340,640,392);D.lavanda(560,560,250,12);D.hoja(120,520,-2.0,190,34,'#3f8f3e');D.hoja(130,520,-1.5,210,32,'#4fa34a')
+  // bolsa de mandado: malla tejida
+  const p=new Path2D(`M${bx} ${by+90}H${bx+bw}L${bx+bw-44} ${by+bh}Q${bx+bw-50} ${by+bh+14} ${bx+bw-72} ${by+bh+14}H${bx+72}Q${bx+50} ${by+bh+14} ${bx+44} ${by+bh}Z`);D.sombra(p,26,8);D.f(p,'#e5207a',.3);x.save();x.clip(p);const c=['#e5207a','#fff1dc','#ffc20c','#e5207a','#0b6f73','#e5207a','#fff1dc','#e5207a'],q=22;for(let i=0;i<27;i++)for(let j=0;j<16;j++){const a=c[i%8],b=c[(j+2)%8];x.fillStyle=(i+j)%2?a:b;x.fillRect(bx+i*q,by+90+j*q,q-1.5,q-1.5);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(bx+i*q,by+90+j*q,(i+j)%2?6:q-1.5,(i+j)%2?q-1.5:6)}x.fillStyle='rgba(60,0,40,.2)';x.fillRect(bx+bw*.68,by,bw,bh+20);x.restore()
+  D.rec(bx-6,by+80,bw+12,24,'#b80f5e',.3);for(const k of[0,1])D.l([[bx+150,by+92+k*4],[bx+170,by-60-k*26],[bx+bw/2,by-110-k*30],[bx+bw-170,by-60-k*26],[bx+bw-150,by+92+k*4]],13,k?'#ff5aa5':'#b80f5e',true)
+  // nota de remisión
+  const n=new Path2D('M850 26H1376V842L1354 860 1332 842 1310 860 1288 842 1266 860 1244 842 1222 860 1200 842 1178 860 1156 842 1134 860 1112 842 1090 860 1068 842 1046 860 1024 842 1002 860 980 842 958 860 936 842 914 860 892 842 870 860 850 842Z');D.sombra(n,-22,18);D.f(n,'#fff3dd',.25);D.el(1113,42,12,12,'#c9101b',0);D.el(1109,38,4,4,'#ff9a9a',0)},
+panel(){D.rec(0,0,W,Hh,'#ffe6c4',.7,0);D.rec(0,560,W,340,'#0d8587',.8,0);D.rec(0,556,W,8,'#0a5e62',.3,0);D.pol([[0,0],[0,0],[0,0]],R)
+  // ventana al patio
+  D.rec(1086,112,320,300,'#7a3d22');x.save();const v=new Path2D('M1100 126H1392V398H1100Z');x.clip(v);x.fillStyle='#8fd8da';x.fillRect(1090,120,320,300);nube(1150,190,80);D.d('M1090 400V330Q1180 290 1260 330T1400 320V400Z','#4f9f74');basilica(1206,372,44);D.arbol(1130,420,190,60,{flor:['#9a6fdc','#b996ee'],hojas:['#7a4cc4','#4d9a4a'],n:60,ff:1.3});x.restore();D.l([[1246,126],[1246,398]],7,'#7a3d22');D.rec(1076,398,340,16,'#a8602f');D.gato(1340,398,40,'#4a3a40',-1);D.olla(1126,398,40);D.penca(1126,352,54,9)
+  // cordel con las notas
+  D.l([[0,150],[260,176],[560,182],[840,172],[1086,146]],3,N,true)
+  notas();D.rec(0,744,W,156,'#a8602f',.9,0);D.rec(0,744,W,14,'#d18a50',.5,0);for(let i=0;i<4;i++)D.l([[0,782+i*32],[W,780+i*33]],1.6,'#7d431d')
+  // caja abierta y pedido
+  D.pol([[640,560],[890,560],[910,760],[620,760]],'#d9a066');D.pol([[640,560],[890,560],[930,520],[676,520]],'#8f5a30');D.pol([[640,560],[596,526],[640,498],[676,520]],'#e8b780');D.pol([[890,560],[944,540],[986,502],[930,520]],'#e8b780');D.rec(750,560,34,198,'#f3cf9c',.3)
+  x.save();x.beginPath();x.rect(560,300,420,262);x.clip();D.img(I['microdosis-colitis'],730,640,200,{som:false});D.img(I['vias-respiratorias'],826,640,196,{som:false});x.restore();D.pol([[640,560],[890,560],[892,574],[638,574]],'#c98d52')
+  D.img(I['lubrisex-natural'],1010,776,196);D.img(I['lubrisex-natural'],1060,782,196);D.el(560,770,46,46,'#c9a06a');D.el(560,770,18,18,'#a8602f');D.l([[606,772],[640,790],[700,784]],6,'#c9a06a',true)
+  D.persona(1190,900,470,{cad:-3.1,m:[[-1.55,-3.0],[-1.1,-3.5]],mira:-1,i:.12,blusa:'#e0287a',falda:'#34305c',delantal:'#ffc20c',peinado:'chongo',ojos:'baja',trae:{f:(d,t)=>{D.d(`M${t[0]-.75} ${t[1]-.15}l.7 -.25l.25 .5l-.7 .28z`,'#fff6e8',0);D.l([[t[0]-.55,t[1]],[t[0]-.15,t[1]-.13]],.04,N)}}});D.rec(1060,800,W,100,'#a8602f',.9,0);D.rec(1060,796,W,10,'#d18a50',.5,0)}}
+// cabeza de perfil con los puntos donde se aplica
+function retrato(X,Y){const s=.95;x.save();x.translate(X,Y);x.scale(s,s);const P='#b06c45';D.d('M-120 60C-170 -40 -60 -70 40 -40C110 -10 120 80 100 130C90 230 120 300 150 350H-150C-130 260 -100 180 -120 60Z','#1f0f18',.4)
+ D.d('M-64 350C-56 300 -58 270 -70 240L30 250C34 290 44 320 90 350Z',tono(P,-.14));D.d('M-96 60C-104 -20 -40 -44 20 -36C62 -28 78 6 74 40C-20 30 -50 80 -50 150C-60 200 -40 236 -10 246C-50 256 -84 232 -86 206C-90 194 -86 186 -92 178C-100 172 -96 164 -90 160C-100 154 -96 146 -92 140C-108 138 -124 132 -118 122C-108 104 -96 92 -96 60Z',P,0);D.d('M80 30C-20 20 -60 80 -60 150C-66 200 -44 236 -12 246C34 240 74 190 82 130Z',P,0);D.d('M82 130C74 190 34 240 -12 246C20 226 44 190 50 150Z',tono(P,-.12),0)
+D.d('M-100 34C-90 -60 60 -80 100 10C120 60 116 150 96 190C100 130 60 110 44 80C0 60 -60 62 -100 34Z','#26131a',.4);D.el(34,128,17,26,tono(P,-.2),0,.15);D.l([[30,116],[40,126],[34,142]],3,tono(P,-.4),true);D.el(34,164,7,7,'#ffc20c',0)
+ x.strokeStyle='#2a0f14';x.lineWidth=5;x.lineCap='round';x.beginPath();x.arc(-66,92,16,.3,2.7);x.stroke();for(const a of[.7,1.4,2.1])D.l([[-66+Math.cos(a)*16,92+Math.sin(a)*16],[-66+Math.cos(a)*24,92+Math.sin(a)*24]],3,'#2a0f14');D.l([[-92,62],[-70,52],[-46,58]],6,'#26131a',true);D.el(-44,150,20,13,'rgba(230,80,80,.4)',0);D.l([[-90,172],[-74,176],[-64,168]],5,'#9c2c34',true)
+ for(const[a,b]of[[-14,74],[62,142]]){x.strokeStyle='#ffc20c';x.lineWidth=5;x.beginPath();x.arc(a,b,17,0,7);x.stroke();D.el(a,b,6,6,'#ffc20c',0)}
+ // muñeca y frasco
+ D.d('M206 350C196 290 176 250 150 220C132 200 120 176 128 166C138 156 154 176 168 186C160 160 150 130 160 124C172 120 180 150 190 176C190 150 192 120 204 122C216 124 212 160 214 184C222 166 232 150 242 156C250 164 238 196 236 220C236 260 250 300 268 350Z',P,.4);x.strokeStyle='#ffc20c';x.lineWidth=5;x.beginPath();x.arc(222,262,17,0,7);x.stroke();D.el(222,262,6,6,'#ffc20c',0);x.restore()}
+const OR=[['Rosa Mendoza Ibarra','Tlaquepaque, Jalisco','Pagó $820 hace 20 horas',40,186,340,300,'#fff3dd'],['Patricia Hernández','Zapopan, hace 17 h','$500',416,196,170,196,'#ff9cc4'],['María Elena Ibarra','Ciudad de México, 13 h','$1,150',606,200,170,240,'#ffd45c'],['Teresa Plascencia','Guadalajara, 9 h','$300',798,192,150,170,'#8ed8d4'],['Lucía Robles','Tonalá, 6 h','$550',962,180,112,190,'#d3b3ff']]
+function notas(){OR.forEach(([n,c,t,a,b,w,h,co],i)=>{x.save();x.translate(a+w/2,b);x.rotate([-.012,.02,-.025,.018,.03][i]);const p=new Path2D(`M${-w/2} 0H${w/2}V${h-7}L${w/2-14} ${h}H${-w/2}Z`);D.sombra(p,-9,9,'rgba(90,30,10,.25)');D.f(p,co,.25);D.rec(-7,-18,14,34,'#a8602f',.4);D.rec(-7,-4,14,4,'#5c2e22',0,0);x.restore()})
+ const l=[[["revitasex",1],[ "calculos-biliares",2]]];D.img(I['depuracion-de-higado'],478,372,82,{som:false});D.img(I['depuracion-de-higado'],520,372,82,{som:false});D.img(I['revitasex'],654,422,104,{som:false});D.img(I['calculos-biliares'],692,422,104,{som:false});D.img(I['calculos-biliares'],730,422,104,{som:false});D.img(I[ar],852,344,66,{som:false});D.img(I[de],890,344,66,{som:false});D.img(I[an],1000,350,78,{som:false});D.img(I[re],1036,350,72,{som:false})}
+E[p]()
+document.getElementById('no').innerHTML=[['microdosis-relax','Microdosis Relax','$200'],['desodorante-de-coco-stick-40g','Desodorante de Coco','$120'],['antioxidante-13-1','Antioxidante 13+1','$350']].map(([s,n,c])=>`<b style="font-weight:700">1</b><span>${n}</span><span class="l" style="font-size:17px">Quitar</span><b style="text-align:right">${c}</b>`).join('')+'<i style="grid-column:1/-1;border-top:3px dashed #34101c"></i><span style="grid-column:1/4">Envío a Zapopan, Jalisco</span><b style="text-align:right">$150</b>'
+document.getElementById('pa').innerHTML=OR.map(([n,c,t,a,b,w,h],i)=>i?`<div class="r" style="left:${a+12}px;top:${b+14}px;width:${w-20}px;font-size:16px;line-height:1.15"><b style="font:800 ${w<120?18:20}px/1 Sansita;display:block;margin-bottom:4px">${n}</b>${c} <b>${t}</b></div>`:`<div class="r" style="left:62px;top:214px;width:304px;font-size:19px"><b style="font:800 34px/1 Sansita;display:block;margin-bottom:8px">${n}</b>${c}<br>${t}<div style="margin:12px 0 0;border-top:3px dashed #34101c;padding-top:10px;line-height:1.5"><b>2</b> Lubrisex Natural<br><b>1</b> Vías Respiratorias<br><b>1</b> Microdosis Colitis</div></div>`).join('')+'<h2 class="r" style="left:44px;top:84px;font-size:46px">7 pedidos por preparar</h2><div class="r" style="left:44px;top:598px;width:540px;display:flex;gap:30px;align-items:center;color:#fff6e8"><span class="b">Empezar a preparar</span><span class="l" style="font-size:21px">Ver pedido</span></div><div class="r" style="left:44px;top:796px;display:flex;gap:46px;color:#fff6e8;font-size:19px"><span><b class="pr" style="font-size:46px;display:block">4</b>por enviar</span><span><b class="pr" style="font-size:46px;display:block">$5,620</b>vendidos hoy</span><span><b class="pr" style="font-size:46px;display:block">3</b>se acaban</span></div>'
+window.listo=true
+</script></body></html>
