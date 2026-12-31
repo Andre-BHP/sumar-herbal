@@ -20,9 +20,11 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Tres caminos de diseño (2026-12-30)
 
-- [x] Camino 1, Cinco puertas: `capturas/mano_dic30_1.png`
-- [x] Camino 2, La casa abierta (recomendado): `capturas/mano_dic30_2.png`
-- [x] Camino 3, Libro de papel: `capturas/mano_dic30_3.png`
+Segunda ronda: la primera se tiró por caricaturesca y se empezó de cero.
+
+- [x] Camino 1, Capas de cal: `capturas/mano_dic30_1.png`
+- [x] Camino 2, Impresión de sol (recomendado): `capturas/mano_dic30_2.png`
+- [x] Camino 3, La mesa de trabajo: `capturas/mano_dic30_3.png`
 - [x] Lo de hoy al lado: `capturas/mano_dic30_actual.png`
 - [x] Paneles en siluetas, uno por cada una de las cuatro cuentas que ya existen: `capturas/mano_dic30_paneles.png`
 - [ ] **André elige uno.** Son imágenes fijas: la tienda y el panel publicados no cambiaron y nada de esto se ha subido. Notas en `muestras/vuelta_dic30/NOTAS.md`.

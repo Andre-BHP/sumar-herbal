@@ -23,23 +23,48 @@ Láminas fijas para que André escoja. Nada de esto toca la tienda ni el panel p
 | [Metro de México, Lance Wyman](https://www.hermanmiller.com/stories/why-magazine/talking-pictures/) | Un color y un dibujo por lugar: se llega sin leer |
 | [Pantallas de cocina, Toast](https://doc.toasttab.com/doc/platformguide/platformKDSOverview.html) | Cada puesto ve lo suyo: quien prepara no ve lo mismo que quien entrega |
 
+## Por qué se rehizo
+
+La primera ronda (cinco puertas, la casa abierta, libro de papel) tenía monitos, casa de caja, formas lisas y colores de fábrica. André pidió dibujo adulto y profesional, que no parezca hecho con IA. Se tiró y se empezó con tres bases nuevas. Orden seguido: fotos reales de producto, interfaz en blanco y negro con contenido real, y al final la imagen. La primera ronda queda en el commit `bf615b2`.
+
 ## Los tres caminos
 
-| | 1. Cinco puertas | 2. La casa abierta | 3. Libro de papel |
+| | 1. Capas de cal | 2. Impresión de sol | 3. La mesa de trabajo |
 |---|---|---|---|
-| Idea | Paras frente a cinco patios con la puerta abierta; en cada una espera un frasco de tu tamaño | La casa cortada a la mitad, con gente trabajando entre frascos gigantes | Cinco hojas de papel caladas, una detrás de otra, y las plantas crecen por los huecos |
-| Dibujo | 3D con luz calculada: muros que se pintan de color unos a otros | Ilustración con muchos detalles chicos | Papel recortado, hojas enormes |
-| Escala | Un cuarto, a la altura de los ojos | La casa entera | Una hoja |
-| Luz | Tarde; el sol entra de lado y cruza el muro | Mediodía | De frente; la única sombra es la del papel |
-| Letra | Archivo, muy ancha y muy angosta | Sansita Swashed y Alegreya Sans | Gabarito y Figtree |
-| Acomodo | Se entra hacia el fondo | Se recorre cuarto por cuarto | Se pasa de una hoja a la de atrás |
+| De dónde sale | El raspado que hace un restaurador para ver las pinturas viejas de un muro | El fotograma: una planta sobre papel con pigmento, puesta al sol | La mesa donde se prepara, vista desde arriba |
+| Material | Aplanado, cal, cantera | Papel de algodón y pigmento a brocha | Tablas despintadas, papel, hilo, hierba seca |
+| Producto | De pie en la repisa | Junto a la huella que dejó al sol | Acostado, con su etiqueta de precio |
+| Luz | Sol rasante de tarde, sombra de palma | Lo claro es donde la planta tapó la luz | Ventana nublada |
+| Letra | Archivo, condensada y normal | Alegreya y Alegreya Sans | Young Serif y Atkinson |
+| Botón | Una mano de pintura | Una pasada de pigmento | Etiqueta de estraza con ojillo |
+| Lo raro a propósito | El título parte palabras | El tono dice cuánto lleva esperando un pedido | Nada queda derecho |
 
-Siluetas: `siluetas.png`. Rojo, microdosis; verde azul, tinturas; rosa, cuidado; amarillo, CBD; morado, aromaterapia.
+Rojo, microdosis; verde azul, tinturas; rosa, cuidado; ocre, CBD; morado, aromaterapia. Son los mismos cinco, como pigmento y no como color de pantalla.
+
+## Paneles
+
+Cuatro cuentas que ya existen. Administración ve la semana; Ventas, personas; Almacén, un pedido; Cliente, su paquete. **Sería nuevo:** que Almacén toque cada frasco al meterlo; hoy solo se marca el pedido completo. Los nombres, ventas y pedidos son inventados.
 
 ## Cierre
 
-Hojas en `capturas/`: `mano_dic30_1.png`, `_2`, `_3`, `_actual` y `_paneles`. Se arman con `hojas.html` y `paneles.html`. Cada lámina lleva dos correcciones.
+Hojas en `capturas/`: `mano_dic30_1.png`, `_2`, `_3`, `_actual` y `_paneles`. Láminas en `v2/`: interfaz en `n1.html`, `n2.html`, `n3.html`; imagen en `c1.py`, `c2.py`, `c3.py`. Se arman con `python v2/cN_pinta.py`, `bash saca.sh N` y `hojas.html`.
 
-Recomiendo **2. La casa abierta**: es la que más dice de Zapopan, enseña los cinco patios de un vistazo y es la única con gente.
+Hecho con numpy, PIL y Edge, que ya estaban. Nada descargado ni generado con IA de imagen.
 
-Flojo: en el 2, en celular se ven tres de los cinco patios, y las manos y la cara grande piden otra vuelta. En el 1, la luz cálida baja los colores de las etiquetas y no hay personas. El 3 es el más plano y su patio parece catálogo. Sin nota: no la puede poner quien lo hizo. Contraste y toques no se midieron.
+**Recomiendo 2. Impresión de sol.** La técnica existe, es de plantas y sirve para todo: portada, ficha, botón y panel salen del mismo gesto. También es la más limpia para leer y comprar.
+
+**Flojo**
+
+- 1: la sombra cae sobre «CBD»; en celular los frascos quedan chicos.
+- 2: los renglones de brocha se repiten; en la portada las letras tocan dos orillas.
+- 3: es el más cargado; las hojas se ven dibujadas junto a la foto.
+- En los tres, las plantas son dibujo por código, no plantas de verdad.
+- Sin medir: contraste, tamaño de toques, axe y peso. Sin nota: no la pone quien lo hizo.
+
+**Material que lo subiría de nivel** (no se descargó nada)
+
+| Qué | Fuente | Licencia | Peso |
+|---|---|---|---|
+| Fotos propias desde arriba de lavanda, romero, menta y canela, con luz de ventana | El teléfono de André o de Susana | Propia | 3 a 5 MB cada una |
+| Textura de tabla pintada y de aplanado viejo | [Poly Haven](https://polyhaven.com/textures) o [ambientCG](https://ambientcg.com) | CC0 | Por confirmar al escoger |
+| Una impresión de sol real con un frasco y una rama | Papel de cianotipia, hecha en casa | Propia | Un escaneo |
