@@ -1,4 +1,20 @@
-# Impresión de sol, paso 1: la base (entregado, en revisión de Arthemis)
+# Impresión de sol
+
+## Paso 2: la tienda (2026-12-31, en revisión de Arthemis)
+
+Hoja: `capturas/mano_sol_2.png` (`node hoja2.mjs http://localhost:3105`, con la tienda local y pagos simulados).
+
+- **Correcciones a la hoja 1:** el agave de Microdosis va de perfil, con pencas dentadas y dos puntas cortadas (`magueyes` en `placas.py`); en celular los cinco patios dicen «desde $X»; la ficha lleva tres hermanos.
+- **Pigmento en la web:** `python web.py manchas plantas botones frascos`. Cada mancha es un WebP gris de doble alto: arriba, cuánto cubre; abajo, dónde se encima. El color lo pone el CSS (`--c`), así que la misma pieza sirve para las cinco líneas y para claro y oscuro.
+- **Dónde está:** `web/src/sol/` (piel, portada, lámina, hermanos). El patio 3D quedó entero en `web/src/patio/`, sin ruta: `Inicio.tsx` es la portada anterior.
+- **Hermanos:** en Microdosis y Tinturas se muestra uno de cada otra línea, no otras fórmulas de la misma, para que no suene a consejo de salud.
+- **Medir contra la publicada:** `scripts/demo-pages.mjs` de cada versión, `scripts/medir/servir.mjs` en dos puertos y `scripts/medir/contra.mjs URL_A URL_B`; el LCP con `lcp.mjs`.
+- **Aprendido:** una foto con prioridad alta en la ficha hace que el catálogo baje la foto grande de cada producto al preparar los enlaces (370 KB de más). Por eso `Lamina` va siempre con `loading="lazy"`.
+- **Pruebas de recorrido:** correr la app con `APP_ENTORNO=pruebas`; si no, el límite de intentos frena la suite a la mitad.
+
+Falta: panel completo, y la lámina del patio 3D como visita opcional (guardado hasta que André diga).
+
+# Paso 1: la base (aprobado)
 
 Encargo: `Ideas\ENCARGO_SUMAR_IMPRESION_DE_SOL.md`, solo el paso 1. Rama local `impresion-de-sol`, sin subir.
 

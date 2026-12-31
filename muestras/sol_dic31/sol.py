@@ -47,7 +47,8 @@ class Hoja:
         S=s.S                                       # bajo cada texto, una mano propia bien cargada
         for k,(a0,b0,a1,b1) in enumerate(s.grupos):
             if not(x0<(a0+a1)/2<x1 and y0<(b0+b1)/2<y1): continue
-            z=np.s_[int(max(0,(b0-22)*S)):int((b1+22)*S),int(max(0,(a0-26)*S)):int((a1+26)*S)];piso_=np.clip(s.calma[z]*2.4-1.4,0,1)*((.50 if col=='cbd' else .74)+.12*s.g[z])
+            z=np.s_[int(max(0,(b0-22)*S)):int((b1+22)*S),int(max(0,(a0-26)*S)):int((a1+26)*S)];xs=np.arange(z[1].start,min(z[1].stop,s.W))/S;ys=np.arange(z[0].start,min(z[0].stop,s.H))/S;jx=(f1(len(ys),5,sem*5+k,3)[:,None]*26,f1(len(ys),5,sem*5+k+50,3)[:,None]*30);jy=(f1(len(xs),5,sem*5+k+80,3)[None]*22,f1(len(xs),5,sem*5+k+90,3)[None]*22)
+            dentro=paso(0,2,xs[None]-x0-jx[0])*paso(0,2,x1-xs[None]-jx[1])*paso(0,2,ys[:,None]-y0-jy[0])*paso(0,2,y1-ys[:,None]-jy[1]);piso_=dentro*np.clip(s.calma[z]*2.4-1.4,0,1)*((.50 if col=='cbd' else .74)+.12*s.g[z])
             if n==1: D[z]=np.maximum(D[z],piso_);continue
             e0,e1=max(x0+4,a0-26-R.random()*16),min(x1-4,a1+30+R.random()*24);y=(b0+b1)/2;(b1-b0>40 and a1-a0>100) and s.trazo(D,e0,y+R.normal()*2,e1,y+R.normal()*2,b1-b0+20,(0,6,8)[k%3],sem*31+k,.10,.62 if col=='cbd' else .92);D[z]=np.maximum(D[z],piso_)
         X=np.ones_like(D)
