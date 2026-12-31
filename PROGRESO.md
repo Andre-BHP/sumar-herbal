@@ -28,6 +28,8 @@ Segunda ronda: la primera se tiró por caricaturesca y se empezó de cero.
 - [x] Lo de hoy al lado: `capturas/mano_dic30_actual.png`
 - [x] Paneles en siluetas, uno por cada una de las cuatro cuentas que ya existen: `capturas/mano_dic30_paneles.png`
 - [ ] **André elige uno.** Son imágenes fijas: la tienda y el panel publicados no cambiaron y nada de esto se ha subido. Notas en `muestras/vuelta_dic30/NOTAS.md`.
+- [ ] Al elegir: cambiar la letra Alegreya del camino 2 (ya salió en Manada) y mejorar las plantas, con Blender si gana.
+- [ ] André decide si el patio 3D se queda: hoy no aparece en ninguno de los tres caminos.
 
 ## Primera visita en celular (2026-12-26)
 
