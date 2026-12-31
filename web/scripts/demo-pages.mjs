@@ -54,7 +54,7 @@ poner('src/demo/panel/foto.ts', 'src', 'panel', 'cliente', 'foto.ts')
 const ficha = en('src', 'app', '(frontend)', 'producto', '[slug]', 'page.tsx')
 fs.writeFileSync(ficha, fs.readFileSync(ficha, 'utf8').replace('export const dynamicParams = true', 'export const dynamicParams = false'))
 // Las url() del CSS no llevan la base de la ruta solas.
-for (const css of [en('src', 'patio', 'patio.css'), en('src', 'panel', 'panel.css'), en('src', 'panel', 'impresion', 'impresion.module.css')])
+for (const css of [en('src', 'sol', 'sol.css'), en('src', 'patio', 'patio.css'), en('src', 'panel', 'panel.css'), en('src', 'panel', 'impresion', 'impresion.module.css')])
   fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replace(/url\((['"]?)\/fuentes\//g, `url($1${BASE}/fuentes/`))
 // Las fotos del panel son las mismas que carga la base (4:5, con aire alrededor); las de la portada van recortadas al ras.
 const FOTOS = path.resolve(WEB, '../legado/frontend/public/img/productos')
@@ -101,14 +101,17 @@ aplanar(SALIDA)
 const SCRIPT = /<script src="([^"]+)"(?: id="([^"]+)")? async=""><\/script>/g
 const VUELO = /<script>(?:\(self\.__next_f=self\.__next_f\|\|\[\]\)\.push\(\[0\]\)|self\.__next_f\.push\((?:[^<]|<(?!\/script>))*?\))<\/script>/g
 const inserta = 'function pon(l,f){l.forEach(function(a){var e=document.createElement("script");e.src=a[0];e.async=true;if(a[1])e.id=a[1];if(f)e.onload=e.onerror=f;document.head.appendChild(e)})}'
-const cargadorPagina = (lista, vuelo) =>
+// `alFinal`: la portada son enlaces y pigmento; su código espera a que lleguen las imágenes, que es lo que se ve.
+const cargadorPagina = (lista, vuelo, alFinal) =>
   `<script>(function(){var s=${JSON.stringify(lista)},v=${JSON.stringify(vuelo)},y=0,E=["pointerdown","touchstart","keydown","focusin"];${inserta}` +
   `function go(){if(y)return;y=1;E.forEach(function(t){removeEventListener(t,go,true)});s.forEach(function(a){var l=document.createElement("link");l.rel="preload";l.as="script";l.href=a[0];document.head.appendChild(l)});pon([[v]],function(e){e.type==="load"&&pon(s)})}` +
-  `E.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});try{new PerformanceObserver(function(l){l.getEntriesByName("first-contentful-paint").length&&setTimeout(go,0)}).observe({type:"paint",buffered:true})}catch(e){requestAnimationFrame(function(){setTimeout(go,0)})}setTimeout(go,3000)})()</script>`
+  `E.forEach(function(t){addEventListener(t,go,{capture:true,passive:true})});${alFinal ? 'addEventListener("load",function(){setTimeout(go,0)});' : `try{new PerformanceObserver(function(l){l.getEntriesByName("first-contentful-paint").length&&setTimeout(go,0)}).observe({type:"paint",buffered:true})}catch(e){requestAnimationFrame(function(){setTimeout(go,0)})}`}setTimeout(go,${alFinal ? 6000 : 3000})})()</script>`
 // El 3D empieza a bajar y a armarse en su propio hilo al terminar de cargar la página, sin React (src/patio/adelanta.js).
 const TROZOS = path.join(SALIDA, '_next', 'static', 'chunks')
 const obrero = fs.readdirSync(TROZOS, { recursive: true }).map((f) => String(f).replaceAll('\\', '/')).filter((f) => f.endsWith('.js') && fs.readFileSync(path.join(TROZOS, f), 'utf8').includes('patio:worker'))
-if (obrero.length !== 1) throw new Error('No se encontró el worker del patio: ' + obrero.join(', '))
+if (obrero.length > 1) throw new Error('Hay más de un worker del patio: ' + obrero.join(', '))
+// El patio 3D está guardado: si la portada no lo lleva, arranca igual que las demás páginas.
+const CON_PATIO = obrero.length === 1
 const abre3D = (html) => `${modo};${apunta};${adelanta};function abre3d(s){adelanta(${JSON.stringify(`${BASE}/_next/static/chunks/${obrero[0]}`)},location.origin+${JSON.stringify(BASE)},${JSON.stringify([...html.matchAll(/class="nicho" data-slug="([^"]+)"/g)].map((m) => m[1]))},s,${JSON.stringify(version3d(WEB))})}`
 // En la portada React arranca a medio desplazamiento: ejecutarlo todo junto la detenía 0.25 a 0.4 s con CPU 4x. Va por partes,
 // con un cuadro entre una y otra: primero bajan y se registran los archivos, luego react-dom (se pide a webpack por su
@@ -141,13 +144,13 @@ const posponer = (dir) => {
       let html = fs.readFileSync(p, 'utf8').replaceAll(BASE + BASE + '/', BASE + '/')
       const lista = [...html.matchAll(SCRIPT)].map((m) => [m[1], m[2] ?? ''])
       if (!lista.length) continue
-      const portada = p === path.join(SALIDA, 'index.html')
+      const portada = CON_PATIO && p === path.join(SALIDA, 'index.html')
       const trozos = [...html.matchAll(VUELO)].map((m) => m[0].slice(8, -9))
       const codigo = trozos.join(';\n')
       const nombre = `${portada ? 'portada' : 'pagina'}-${crypto.createHash('sha1').update(codigo).digest('hex').slice(0, 10)}.js`
       fs.writeFileSync(path.join(SALIDA, '_next', 'static', nombre), codigo)
       html = html.replace(VUELO, '')
-      let cargador = cargadorPagina(lista, `${BASE}/_next/static/${nombre}`)
+      let cargador = cargadorPagina(lista, `${BASE}/_next/static/${nombre}`, p === path.join(SALIDA, 'index.html'))
       if (portada) {
         // Retratos que React manda precargar pero no están en la primera pantalla (van dentro de <template> o con
         // loading=lazy): compiten con las letras y la foto del patio. Se quitan solo de la portada.

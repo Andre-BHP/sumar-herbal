@@ -32,6 +32,8 @@ async function entrar(page: Page, email: string, ruta = '/panel') {
 }
 
 async function sana(page: Page) {
+  // Al refrescar los datos, el título llega un instante después que la página: se exige antes de revisar.
+  await expect(page).toHaveTitle(/\S/)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).exclude('nextjs-portal').analyze()
   expect(r.violations.map((v) => `${v.id}: ${v.nodes[0].target}`)).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'desborde horizontal').toBeLessThanOrEqual(0)
