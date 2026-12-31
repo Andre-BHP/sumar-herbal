@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import '@/patio/patio.css'
-import './(frontend)/globales.css'
+import '@/sol/sol.css'
+import '@/sol/brochas.css'
 import { NoEncontrado } from '@/tienda/componentes/NoEncontrado'
 import { pub } from '@/tienda/ruta'
 

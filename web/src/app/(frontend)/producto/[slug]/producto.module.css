@@ -1,96 +1,41 @@
-/* Ficha de producto con la piel del patio: vitrina del color del producto y panel como la ficha de la portada. */
-.migas {
-  font-size: var(--t-sm);
-  color: var(--tinta2);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.migas a {
-  color: inherit;
-}
-.ficha {
-  display: grid;
-  gap: 2rem;
-  grid-template-columns: 1fr;
-  margin-top: 1.4rem;
-}
-@media (min-width: 900px) {
-  .ficha {
-    grid-template-columns: 1fr 1fr;
-    gap: 3rem;
-    align-items: stretch;
-  }
-}
-.info {
-  display: grid;
-  gap: 1.1rem;
-  align-content: start;
-  padding: clamp(1.4rem, 3vw, 2.4rem);
-  border-radius: 2.2rem;
-  background: color-mix(in srgb, var(--muro) 10%, var(--papel));
-  box-shadow: 0 1.4rem 2.6rem -1.4rem var(--sombra);
-}
-.info h1 {
-  font: 400 clamp(2.2rem, min(3.8vw, 7vh), 4rem) / 1.04 var(--serif) !important;
-  color: var(--nombre, var(--fondo)) !important;
-}
-.info :global(.precio) {
-  font: 400 2.4rem / 1 var(--serif);
-  color: var(--nombre, var(--fondo));
-  margin-right: 0.4rem;
-}
-/* Los datos van en una fila propia, a todo el ancho: ni hueco bajo la foto ni frasco cortado. */
-.ficha .datos {
-  margin: 0;
+/* Ficha: la lámina grande a sangre y, al lado, el texto en su columna. */
+.ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
+.foto :global(.lamina) { aspect-ratio: 390 / 416; --plz: 128%; --plx: 40%; }
+.foto :global(.lamina .frasco) { height: 92%; width: 60%; bottom: 0; translate: -38% 0; }
+.foto :global(.huella) { display: block; opacity: 0.55; translate: -62% -5%; }
+.info { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.8rem; align-content: start; padding-inline: var(--canal); container-type: inline-size; }
+.migas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.1rem 0.5rem; }
+.migas a { display: inline-flex; align-items: center; min-height: 3rem; }
+/* 0.6 em por letra es lo más ancho de Shippori: la palabra más larga cabe siempre y los nombres largos bajan de cuerpo. */
+.info h1 { font-size: min(7rem, calc(100cqi / (var(--largo) * 0.6)), calc(100cqi * 4.4 / (var(--letras) + 9))); line-height: 1; }
+.desc { font-size: 1.25rem; line-height: 1.38; max-width: 34em; }
+.presentaciones { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+.presentaciones a { display: inline-flex; align-items: center; min-height: 3rem; font-weight: 560; }
+.presentaciones a[aria-current] { font-weight: 720; text-decoration-thickness: 3px; }
+.datos { display: grid; gap: 0.45rem; margin-top: 0.4rem; }
+.datos dt { display: inline; font-weight: 700; }
+.datos dd { display: inline; }
+/* Queda abajo: sus láminas se piden al acercarse. */
+.hermanos { content-visibility: auto; contain-intrinsic-size: auto 22rem; margin-top: clamp(2rem, 5vw, 4rem); padding-bottom: clamp(2.4rem, 6vw, 5rem); }
+.hermanos { display: grid; grid-template-columns: 1fr 3fr; gap: 1rem clamp(0.75rem, 2vw, 2rem); }
+.hermanos h2 { font-size: var(--t-2xl); }
+.hermanos ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem clamp(0.75rem, 2vw, 2rem); }
+.hermanos a { display: grid; gap: 0.25rem; text-decoration: none; color: var(--tinta); line-height: 1.2; }
+.hermanos a:hover span { text-decoration: underline; }
+.hermanos :global(.precio) { font-size: 1.5rem; }
+@media (max-width: 760px) {
+  .hermanos { grid-template-columns: minmax(0, 1fr); }
+  .hermanos h2 { font-size: var(--t-xl); }
+  .hermanos span { font-size: 1rem; }
+  .hermanos :global(.precio) { font-size: 1.3125rem; }
 }
 @media (min-width: 900px) {
-  .ficha .datos {
-    grid-column: 1 / -1;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  }
-  .ficha .datos > div {
-    grid-column: auto;
-  }
+  .ficha { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); max-width: 110rem; margin-inline: auto; align-items: start; gap: 0; }
+  .foto { order: 2; }
+  .foto :global(.lamina) { aspect-ratio: auto; height: clamp(30rem, calc(100svh - var(--barra) - 1.5rem), 60rem); }
+  .foto :global(.lamina .frasco) { height: 90%; bottom: 4%; }
+  .info { padding-block: 1rem 2rem; padding-right: 2rem; gap: 1rem; }
 }
-@media (max-width: 899px) {
-  .ficha .datos > div:last-child:nth-child(even) {
-    grid-column: 1 / -1;
-  }
-}
-.desc {
-  font-size: 1.125rem;
-  max-width: 48ch;
-}
-.presentaciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-.presentaciones a {
-  display: grid;
-  gap: 0.1rem;
-  padding: 0.6rem 1rem;
-  border-radius: 1.1rem;
-  background: var(--tarjeta);
-  text-decoration: none;
-  border: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent);
-  font-weight: 600;
-}
-.presentaciones a.actual {
-  background: var(--fondo);
-  color: var(--texto);
-  border-color: var(--fondo);
-}
-.relacionados {
-  margin-top: clamp(3rem, 7vw, 6rem);
-}
-@media (min-width: 1100px) {
-  .relacionados :global(.estante) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.relacionados h2 {
-  font: 900 clamp(2.2rem, 5vw, 4rem) / 1 var(--pinta);
-  margin-bottom: 1.4rem;
+@media (max-width: 18rem) {
+  .hermanos ul { grid-template-columns: minmax(0, 1fr); }
 }

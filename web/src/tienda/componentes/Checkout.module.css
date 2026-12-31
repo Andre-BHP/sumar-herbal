@@ -1,7 +1,7 @@
 .cabeza {
-  padding: var(--s-10) 0 var(--s-6);
+  padding: var(--s-4) 0 var(--s-6);
   display: grid;
-  gap: var(--s-6);
+  gap: var(--s-3);
 }
 
 .cabeza h1 {
@@ -23,36 +23,26 @@
   gap: var(--s-2);
   color: var(--muted);
   font-size: var(--t-sm);
-  font-weight: 500;
+  font-weight: 520;
 }
 
 .num {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 1.5px solid var(--linea-fuerte);
-  font-family: var(--f-mono);
-  font-size: var(--t-xs);
+  font: 800 1.75rem / 1 var(--f-titulo);
 }
 
 .activo {
   color: var(--dark) !important;
 }
 
-.activo .num {
-  background: var(--dark);
-  color: var(--white);
-  border-color: var(--dark);
-}
-
-.hecho .num {
-  background: var(--lav-light);
-  border-color: var(--lav);
+.activo {
+  font-weight: 720 !important;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
 }
 
 .rejilla {
+  padding-bottom: var(--s-16);
   display: grid;
   gap: var(--s-8);
   grid-template-columns: minmax(0, 1fr);
@@ -65,7 +55,7 @@
   }
   .resumen {
     position: sticky;
-    top: 88px;
+    top: calc(var(--barra) + 1rem);
     align-self: start;
   }
 }
@@ -82,6 +72,10 @@
 
 .form h2 {
   font-size: var(--t-xl);
+}
+
+.metodo > :global(.boton) {
+  justify-self: start;
 }
 
 .metodo h3 {
@@ -116,8 +110,7 @@
 
 .metodo {
   padding: var(--s-5);
-  border: 1px solid var(--linea);
-  border-radius: var(--r-md);
+  border-left: 5px solid var(--aro);
   background: var(--white);
   display: grid;
   gap: var(--s-3);
@@ -171,7 +164,7 @@
   display: grid;
   gap: var(--s-2);
   padding-top: var(--s-4);
-  border-top: 1px solid var(--linea-fuerte);
+  border-top: 2px solid var(--tinta);
 }
 
 .resumen dd {
@@ -190,7 +183,9 @@
 }
 
 .ayudaWhats {
-  font-size: var(--t-sm);
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
   font-weight: 600;
 }
 
@@ -234,7 +229,7 @@
   display: flex;
   align-items: center;
   gap: var(--s-2);
-  min-height: 44px;
+  min-height: 48px;
   font-size: var(--t-sm);
 }
 

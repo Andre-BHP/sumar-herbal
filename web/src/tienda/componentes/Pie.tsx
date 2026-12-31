@@ -3,18 +3,14 @@ import { CORREO, INSTAGRAM, LEYENDA, WHATSAPP } from '../datos'
 import { Temas } from './Tema'
 import { DEMO, PAGOS } from '../ruta'
 
-/** Pie de la muestra D: franja de colores, follaje que se mece y los datos del negocio. */
+/** Pie: los datos del negocio, el tema y las leyendas. */
 export function Pie() {
   return (
     <footer className="pie-pagina" id="contacto">
-      <div className="follaje" aria-hidden="true" />
-      <p className="pie-nombre" aria-hidden="true">
-        Sumar Herbal
-      </p>
       <div className="datos">
         <div>
           <h2>Escríbenos</h2>
-          <a className="boton" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener">
+          <a className="boton wa" href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener">
             <svg className="i" aria-hidden="true">
               <use href="#i-wa" />
             </svg>
@@ -70,7 +66,7 @@ export function Pie() {
       </div>
       <Temas />
       <p className="leyenda">
-        {LEYENDA} Las plantas de los patios son escenografía; no son la lista de ingredientes.
+        {LEYENDA} Las plantas impresas son escenografía; no son la lista de ingredientes.
         Precios en pesos mexicanos con IVA incluido. {PAGOS}
       </p>
       <p className="leyenda pie-final">

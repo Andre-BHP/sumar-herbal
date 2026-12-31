@@ -1,7 +1,8 @@
 .caja {
   display: grid;
   gap: var(--s-5);
-  padding-block: var(--s-12);
+  padding-block: var(--s-4) var(--s-16);
+  margin-inline: max(0px, calc((100vw - var(--ancho)) / 2 - var(--canal)));
   max-width: 760px;
 }
 
@@ -31,17 +32,12 @@
 
 .pestanas {
   margin-bottom: var(--s-5);
-  display: inline-flex;
-  border: 1px solid var(--linea-fuerte);
-  border-radius: var(--r-pill);
-  padding: 3px;
-  width: fit-content;
+  display: flex;
+  gap: var(--s-6);
 }
 
 .pestana {
-  min-height: 40px;
-  padding: 0 var(--s-5);
-  border-radius: var(--r-pill);
+  min-height: 48px;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -50,8 +46,10 @@
 }
 
 .pestana[data-selected] {
-  background: var(--dark);
-  color: var(--white);
+  font-weight: 720;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
 }
 
 .pestana[data-focus-visible] {

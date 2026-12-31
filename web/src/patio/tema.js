@@ -16,11 +16,11 @@ async function pedirMancha() {
   return { mancha: URL.createObjectURL(m.mancha), orilla: URL.createObjectURL(m.orilla), solido: m.solido }
 }
 
-export function crearTema(alCambiar, durante = () => {}) {
+export function crearTema(alCambiar, durante = () => {}, colores = ['#fff5ea', '#0e141c']) {
   const raiz = document.documentElement, medio = matchMedia('(prefers-color-scheme: dark)'), reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
   let eleccion = leer(), lista = null, corriendo = false
   const modo = () => eleccion === 'sistema' ? (medio.matches ? 'oscuro' : 'claro') : eleccion
-  const aplicar = () => { const o = modo() === 'oscuro'; raiz.classList.toggle('oscuro', o); document.querySelector('meta[name=theme-color]')?.setAttribute('content', o ? '#0e141c' : '#fff5ea'); alCambiar(o, eleccion) }
+  const aplicar = () => { const o = modo() === 'oscuro'; raiz.classList.toggle('oscuro', o); document.querySelector('meta[name=theme-color]')?.setAttribute('content', colores[o ? 1 : 0]); alCambiar(o, eleccion) }
   // La mancha se dibuja cuando alguien se acerca al botón, no al abrir la página: ahí detenía el primer recorrido hasta 0.9 s.
   const prepara = e => { if (!reduce() && e.target.closest?.('[data-tema],.menu-tema')) lista ??= pedirMancha() }
   for (const n of ['pointerover', 'pointerdown', 'focusin']) document.addEventListener(n, prepara, { passive: true })

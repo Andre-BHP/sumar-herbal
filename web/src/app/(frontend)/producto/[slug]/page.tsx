@@ -7,9 +7,10 @@ import {
   presentaciones,
   productoPorSlug,
 } from '@/servicios/catalogo'
-import { paletaDe, vars, netoDe } from '@/patio/vestir'
+import { hermanosDe } from '@/sol/hermanos'
+import { Lamina } from '@/sol/Lamina'
+import { netoDe, tinte, variables } from '@/sol/vestir'
 import { CompraProducto } from '@/tienda/componentes/CompraProducto'
-import { TarjetaProducto } from '@/tienda/componentes/TarjetaProducto'
 import { LEYENDA, pesos, SITIO } from '@/tienda/datos'
 import s from './producto.module.css'
 
@@ -45,10 +46,8 @@ export default async function PaginaProducto({ params }: Props) {
   const { slug } = await params
   const p = await productoPorSlug(slug)
   if (!p) notFound()
-  const todos = await listarPrincipales()
+  const { titulo, lista } = hermanosDe(p, await listarPrincipales())
   const otras = await presentaciones(p)
-  // Uno de cada otra línea: sugerir otra fórmula de la misma línea sonaría a consejo de salud.
-  const relacionados = todos.filter((o) => o.disponible && o.linea !== p.linea && todos.find((x) => x.disponible && x.linea === o.linea) === o)
   const imagen = p.foto ? new URL(p.foto.grande || p.foto.url, SITIO).toString() : undefined
   const jsonld = {
     '@context': 'https://schema.org',
@@ -70,14 +69,15 @@ export default async function PaginaProducto({ params }: Props) {
     },
   }
 
-  const pal = paletaDe(p.slug, p.linea)
+  // La palabra más larga manda en el tamaño del título: ninguna se corta.
+  const largo = Math.max(...p.nombre.split(/\s+/).map((x) => x.length))
   // Solo se enseña lo que se sabe: un dato sin capturar en el panel no deja renglón vacío ni aviso.
   const hechos = [
-    ['Cómo se usa', p.modoUso, 'gota'],
-    ['Contenido', p.presentacion || netoDe(p.slug), 'frasco'],
-    ['Qué lleva', p.ingredientes, 'hoja'],
-    ['Para qué', p.objetivo, 'corazon'],
-    ['Envío', 'Se calcula al pagar, según tu estado', 'envio'],
+    ['Cómo se usa', p.modoUso],
+    ['Contenido', p.presentacion || netoDe(p.slug)],
+    ['Qué lleva', p.ingredientes],
+    ['Para qué', p.objetivo],
+    ['Envío', 'Se calcula al pagar, según tu estado'],
   ].filter(([, dato]) => dato)
 
   return (
@@ -86,67 +86,53 @@ export default async function PaginaProducto({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }}
       />
-      <div className="contenedor">
-        <nav className={s.migas} aria-label="Ruta">
-          <Link href="/catalogo">Productos</Link> <span aria-hidden="true">/</span>
-          <Link href={`/catalogo?linea=${encodeURIComponent(p.linea)}`}>{p.linea}</Link>{' '}
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{p.nombre}</span>
-        </nav>
-        <article
-          className={s.ficha}
-          style={{
-            ...vars(pal),
-            ['--nombre' as string]: pal === 'sol' ? '#5b2f00' : 'var(--fondo)',
-          }}
-        >
-          <CompraProducto p={p} soloFoto />
-          <div className={s.info}>
-            <h1>{p.nombre}</h1>
-            {p.descripcion && <p className={s.desc}>{p.descripcion}</p>}
-            {otras.length > 0 && (
-              <nav className={s.presentaciones} aria-label="Presentaciones">
-                {otras.map((o) => (
-                  <Link
-                    key={o.id}
-                    href={`/producto/${o.slug}`}
-                    aria-current={o.id === p.id ? 'page' : undefined}
-                    className={o.id === p.id ? s.actual : undefined}
-                  >
-                    <span>{o.presentacion || o.nombre}</span>
-                    <span>{pesos(o.precioCentavos)}</span>
-                  </Link>
-                ))}
-              </nav>
-            )}
-            <CompraProducto p={p} />
-            <p className="leyenda">
-              {LEYENDA} Consulta a tu médico si estás embarazada, en lactancia o tomas medicamentos.
-            </p>
-          </div>
-          <dl className={`hechos ${s.datos}`}>
-            {hechos.map(([a, b, i]) => (
+      <article className={`${s.ficha} ${tinte(p.linea)}`} style={variables({ '--largo': largo, '--letras': p.nombre.length })}>
+        <div className={s.foto} id={`foto-${p.slug}`}>
+          <Lamina p={p} mancha="ficha" manchaM="ficha-m" alt={p.nombre + (p.presentacion ? `, ${p.presentacion}` : '')} sizes="(max-width: 899px) 44vw, 24vw" />
+        </div>
+        <div className={s.info}>
+          <nav className={s.migas} aria-label="Ruta">
+            <Link href="/catalogo">Productos</Link> <span aria-hidden="true">/</span>
+            <Link href={`/catalogo?linea=${encodeURIComponent(p.linea)}`}>{p.linea}</Link>
+          </nav>
+          <h1>{p.nombre}</h1>
+          {p.descripcion && <p className={s.desc}>{p.descripcion}</p>}
+          {otras.length > 0 && (
+            <nav className={s.presentaciones} aria-label="Presentaciones">
+              {otras.map((o) => (
+                <Link key={o.id} href={`/producto/${o.slug}`} aria-current={o.id === p.id ? 'page' : undefined}>
+                  {o.presentacion || o.nombre}, {pesos(o.precioCentavos)}
+                </Link>
+              ))}
+            </nav>
+          )}
+          <CompraProducto p={p} />
+          <dl className={s.datos}>
+            {hechos.map(([a, b]) => (
               <div key={a}>
-                <dt>
-                  <svg className="i" aria-hidden="true">
-                    <use href={`#i-${i}`} />
-                  </svg>
-                  {a}
-                </dt>
-                <dd>{b}</dd>
+                <dt>{a}.</dt> <dd>{b}</dd>
               </div>
             ))}
           </dl>
-        </article>
-      </div>
-      {relacionados.length > 0 && (
-        <section className={`contenedor ${s.relacionados}`} aria-labelledby="t-rel">
-          <h2 id="t-rel">De los otros <em>patios</em></h2>
-          <div className="estante" style={vars(pal)}>
-            {relacionados.map((r) => (
-              <TarjetaProducto key={r.id} p={r} />
+          <p className="leyenda">
+            {LEYENDA} Consulta a tu médico si estás embarazada, en lactancia o tomas medicamentos.
+          </p>
+        </div>
+      </article>
+      {lista.length > 0 && (
+        <section className={`contenedor ${s.hermanos}`} aria-labelledby="t-rel">
+          <h2 id="t-rel">{titulo}</h2>
+          <ul>
+            {lista.map((r, i) => (
+              <li key={r.id}>
+                <Link href={`/producto/${r.slug}`} className={tinte(r.linea)}>
+                  <Lamina p={r} mancha={`tarjeta-${(i + 1) % 6}`} lugar={i + 1} sizes="(max-width: 640px) 12vw, 7rem" />
+                  <span>{r.nombre}</span>
+                  <b className="precio">{pesos(r.precioCentavos)}</b>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
     </>

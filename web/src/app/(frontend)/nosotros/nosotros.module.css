@@ -2,7 +2,7 @@
   display: grid;
   gap: var(--s-10);
   grid-template-columns: 1fr;
-  padding-block: var(--s-12);
+  padding-block: var(--s-4) var(--s-12);
   align-items: center;
 }
 
@@ -28,13 +28,8 @@
   font-size: var(--t-3xl);
 }
 
-.escena {
-  height: clamp(20rem, 56vh, 34rem);
-  border-radius: 2.2rem;
-}
-
 .donde {
-  padding-top: var(--s-seccion);
+  padding-block: var(--s-8) var(--s-seccion);
 }
 
 .donde h2 {
@@ -55,9 +50,8 @@
 }
 
 .tarjetas div {
-  padding: var(--s-6);
-  border-radius: var(--r-md);
-  background: var(--lav-light);
+  padding-top: var(--s-4);
+  border-top: 3px solid var(--tinta);
   display: grid;
   gap: var(--s-2);
   align-content: start;

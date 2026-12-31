@@ -10,6 +10,14 @@ export const metadata: Metadata = {
   alternates: { canonical: '/catalogo' },
 }
 
+// Al entrar directo a una línea, su franja aparta el lugar antes de que arranque React: nada brinca.
+const APARTA = `try{var l=new URLSearchParams(location.search).get("linea");if(l)document.documentElement.dataset.linea=l}catch(e){}`
+
 export default async function PaginaCatalogo() {
-  return <Catalogo productos={await listarPrincipales()} />
+  return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: APARTA }} />
+      <Catalogo productos={await listarPrincipales()} />
+    </>
+  )
 }

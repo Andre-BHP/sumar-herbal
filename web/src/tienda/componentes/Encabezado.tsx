@@ -1,8 +1,7 @@
 'use client'
-/** Barra de la muestra D: tres piezas de vidrio (marca, patios y bolsa) más el gotero del tema. */
+/** Barra de la tienda: marca, enlaces, tema y bolsa. En celular los enlaces van en el menú. */
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LINEAS_PATIO, vars } from '@/patio/vestir'
 import { useCarrito } from '../carrito'
 import { BotonTema, useTema } from './Tema'
 import { pub } from '../ruta'
@@ -25,18 +24,8 @@ export function Encabezado() {
         <img src={pub('/img/patio/logo-96.webp')} alt="" width={40} height={40} fetchPriority="low" />
         <span>Sumar Herbal</span>
       </Link>
-      <nav className="ruta" aria-label="Patios">
-        {LINEAS_PATIO.map((l) => (
-          <Link key={l.id} href={`/#${l.id}`} prefetch={false} style={vars(l.paleta)} data-patio={l.id}>
-            <span>{l.corto ?? l.nombre}</span>
-          </Link>
-        ))}
-      </nav>
       <div className="enlaces">
         <Link href="/catalogo" aria-current={ruta.startsWith('/catalogo') ? 'page' : undefined}>
-          <svg className="i" aria-hidden="true">
-            <use href="#i-busca" />
-          </svg>
           Productos
         </Link>
         <Link href="/rastrear" aria-current={ruta.startsWith('/rastrear') ? 'page' : undefined}>
@@ -48,13 +37,10 @@ export function Encabezado() {
       </div>
       <button
         type="button"
-        className="tema-boton menu-boton"
+        className="menu-boton"
         popoverTarget="menu-tienda"
-        aria-label="Más: productos, rastrear y mi cuenta"
       >
-        <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 7h16M4 12h16M4 17h10" />
-        </svg>
+        Menú
       </button>
       <nav id="menu-tienda" className="menu-tienda" popover="auto" aria-label="Tienda">
         {MENU.map(([href, texto]) => (
@@ -77,15 +63,12 @@ export function Encabezado() {
       <BotonTema />
       <button
         type="button"
-        className="boton abre"
+        className="abre"
         data-bolsa
         onClick={() => carrito.abrir(true)}
         aria-label={`Abrir bolsa, ${n} ${n === 1 ? 'producto' : 'productos'}`}
       >
-        <svg className="i" aria-hidden="true">
-          <use href="#i-bolsa" />
-        </svg>
-        <span>Bolsa</span> <b>{n}</b>
+        Bolsa <span>{n}</span>
       </button>
     </header>
   )

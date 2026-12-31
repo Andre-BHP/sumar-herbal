@@ -1,7 +1,7 @@
 'use client'
 /**
- * Tema claro, oscuro o como el equipo, con la gota de tintura de la muestra D (src/patio/tema.js).
- * Un solo controlador para toda la tienda; la escena 3D escucha el evento «tema» del documento.
+ * Tema claro, oscuro o como el equipo, con la gota de tintura (src/patio/tema.js).
+ * Un solo controlador para toda la tienda; avisa con el evento «tema» del documento.
  */
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { crearTema } from '@/patio/tema.js'
@@ -30,7 +30,7 @@ export function TemaProvider({ children }: { children: ReactNode }) {
     t.current = crearTema((oscuro: boolean, eleccion: Eleccion) => {
       setEstado({ oscuro, eleccion })
       document.dispatchEvent(new Event('tema'))
-    })
+    }, undefined, ['#eceee8', '#191722'])
   }, [])
   const valor: Ctx = {
     ...estado,
@@ -92,7 +92,6 @@ export function Temas() {
       data-v={t.eleccion}
       onKeyDown={mover}
     >
-      <span className="pulgar" aria-hidden="true" />
       {opciones.map(([v, texto]) => (
         <button
           key={v}

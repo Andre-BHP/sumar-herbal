@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: 'es-MX',
     start_url: '/',
     display: 'standalone',
-    background_color: '#faf7ff',
-    theme_color: '#faf7ff',
+    background_color: '#eceee8',
+    theme_color: '#eceee8',
     icons: [
       { src: pub('/img/marca/icono-192.png'), sizes: '192x192', type: 'image/png' },
       { src: pub('/img/marca/icono-512.png'), sizes: '512x512', type: 'image/png', purpose: 'maskable' },

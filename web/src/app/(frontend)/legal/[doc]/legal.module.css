@@ -1,6 +1,7 @@
 .texto {
   max-width: 760px;
-  padding-block: var(--s-12);
+  padding-block: var(--s-4) var(--s-16);
+  margin-inline: max(0px, calc((100vw - var(--ancho)) / 2 - var(--canal)));
   display: grid;
   gap: var(--s-6);
 }
@@ -29,4 +30,11 @@
   padding-top: var(--s-6);
   border-top: 1px solid var(--linea);
   font-size: var(--t-sm);
+}
+
+/* Los enlaces de abajo se tocan con el dedo. */
+.otros a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
 }

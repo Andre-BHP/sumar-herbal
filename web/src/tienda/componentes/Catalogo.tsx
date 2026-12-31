@@ -1,23 +1,23 @@
 'use client'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useEffect, useMemo, useState } from 'react'
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
 import { coincide } from '../busqueda'
 import { LINEAS, pesos, whatsapp } from '../datos'
 import { TarjetaProducto } from './TarjetaProducto'
-import { LINEAS_PATIO, lineaPatio, vars } from '@/patio/vestir'
+import { LINEAS_SOL, lineaSol, planta, sol, tinte, variables } from '@/sol/vestir'
 import { DEMO } from '../ruta'
 
 type Orden = 'destacados' | 'precio-asc' | 'precio-desc' | 'nombre'
 
-// Las líneas van en el orden de los patios, igual que en la portada y en la barra.
-const lugarPatio = (n: string) => LINEAS_PATIO.findIndex((l) => l.id === lineaPatio(n)?.id)
-const POR_PATIO = [...LINEAS].sort((a, b) => lugarPatio(a.nombre) - lugarPatio(b.nombre))
+// Las líneas van siempre en el mismo orden.
+const lugarLinea = (n: string) => LINEAS_SOL.findIndex((l) => l.id === lineaSol(n)?.id)
+const POR_LINEA = [...LINEAS].sort((a, b) => lugarLinea(a.nombre) - lugarLinea(b.nombre))
 
-// Abre el catálogo el producto que recibe en cada patio; después, el resto en su orden.
+// Abre el catálogo un producto de cada línea; después, el resto en su orden.
 const lugarInicial = (slug: string) => {
-  const i = LINEAS_PATIO.findIndex((l) => l.inicial === slug)
-  return i < 0 ? LINEAS_PATIO.length : i
+  const i = LINEAS_SOL.findIndex((l) => l.inicial === slug)
+  return i < 0 ? LINEAS_SOL.length : i
 }
 
 /**
@@ -38,7 +38,11 @@ export function Catalogo({ productos }: { productos: ProductoVista[] }) {
 
 function LeeLinea({ alLeer }: { alLeer: (linea: string | null) => void }) {
   const linea = useSearchParams().get('linea')
-  useEffect(() => alLeer(linea), [alLeer, linea])
+  // Antes de pintar: al llegar desde la portada, la franja ya sale con su línea.
+  useLayoutEffect(() => {
+    alLeer(linea)
+    delete document.documentElement.dataset.linea
+  }, [alLeer, linea])
   return null
 }
 
@@ -100,7 +104,16 @@ function CatalogoVista({ productos, linea }: { productos: ProductoVista[]; linea
 
   const ponerLinea = (l: string | null) =>
     router.replace(l ? `${ruta}?linea=${encodeURIComponent(l)}` : ruta, { scroll: false })
-  const activos = [linea, objetivo, precioMax].filter((v) => v != null).length
+  // En celular los filtros se recorren de lado: el elegido queda a la vista.
+  const filtros = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const f = filtros.current, b = linea && f?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (f && b) f.scrollLeft = b.offsetLeft - (f.clientWidth - b.offsetWidth) / 2
+  }, [linea])
+  // Cada producto conserva su mancha aunque cambien los filtros.
+  const lugares = useMemo(() => new Map(productos.map((p, i) => [p.id, i])), [productos])
+  const l = linea ? lineaSol(linea) : undefined
+  const activos = [objetivo, precioMax].filter((v) => v != null).length
   const limpiar = () => {
     setQ('')
     setObjetivo(null)
@@ -109,14 +122,39 @@ function CatalogoVista({ productos, linea }: { productos: ProductoVista[]; linea
   }
 
   return (
-    <div className="contenedor catalogo">
-      <div className="cab">
+    <div className={`contenedor catalogo ${tinte(l?.nombre)}`}>
+      <header key={l?.id ?? 'todos'} className={`franja ${l ? 'sol' : ''}`} data-linea={l?.id} style={l && variables({ '--id': sol('linea'), '--im': sol('linea-m'), '--pl': planta(l.nombre)! })}>
+        {l && <i className="mancha" />}
+        {l && <i className="planta" />}
         <div>
-          <h1>Todos al sol</h1>
-          <p className="sub">
-            Elige una línea o busca lo que necesitas.
-          </p>
+          <h1>{l?.nombre ?? 'Productos'}</h1>
+          <p>{l?.lema ?? 'Elige una línea o busca lo que necesitas.'}</p>
         </div>
+      </header>
+
+      <div className="filtros" ref={filtros} role="group" aria-label="Filtrar por línea">
+        <button
+          type="button"
+          className="ficha-pieza"
+          aria-pressed={!linea}
+          onClick={() => ponerLinea(null)}
+        >
+          Todos <b>{productos.length}</b>
+        </button>
+        {POR_LINEA.map((l) => (
+          <button
+            key={l.nombre}
+            type="button"
+            className={`ficha-pieza ${tinte(l.nombre)}`}
+            aria-pressed={linea === l.nombre}
+            onClick={() => ponerLinea(l.nombre)}
+          >
+            {l.nombre} <b>{conteo[l.nombre] ?? 0}</b>
+          </button>
+        ))}
+      </div>
+
+      <div className="herramientas">
         <label className="busca">
           <span className="oculto">Buscar producto</span>
           <svg className="i" aria-hidden="true">
@@ -131,32 +169,6 @@ function CatalogoVista({ productos, linea }: { productos: ProductoVista[]; linea
             autoComplete="off"
           />
         </label>
-      </div>
-
-      <div className="filtros" role="group" aria-label="Filtrar por línea">
-        <button
-          type="button"
-          className="ficha-pieza"
-          aria-pressed={!linea}
-          onClick={() => ponerLinea(null)}
-          style={{ ['--fondo' as string]: 'var(--tinta)', ['--texto' as string]: 'var(--papel)' }}
-        >
-          Todos <b>{productos.length}</b>
-        </button>
-        {POR_PATIO.map((l) => (
-          <button
-            key={l.nombre}
-            type="button"
-            className="ficha-pieza"
-            aria-pressed={linea === l.nombre}
-            onClick={() => ponerLinea(l.nombre)}
-            style={vars(lineaPatio(l.nombre)?.paleta ?? 'rojo')}
-          >
-            {l.nombre} <b>{conteo[l.nombre] ?? 0}</b>
-          </button>
-        ))}
-      </div>
-
       <button
         type="button"
         className="ficha-pieza mas-filtros"
@@ -204,6 +216,7 @@ function CatalogoVista({ productos, linea }: { productos: ProductoVista[]; linea
           </select>
         </label>
       </div>
+      </div>
 
       <section aria-labelledby="resultado">
         <h2 className="oculto">Productos</h2>
@@ -212,12 +225,9 @@ function CatalogoVista({ productos, linea }: { productos: ProductoVista[]; linea
           {activos ? ' con filtros' : ''}
         </p>
         {filtrados.length ? (
-          <div
-            className="estante"
-            style={vars(linea ? (lineaPatio(linea)?.paleta ?? 'rojo') : 'rojo')}
-          >
-            {filtrados.map((p, i) => (
-              <TarjetaProducto key={p.id} p={p} prioridad={i < 2} />
+          <div className="estante">
+            {filtrados.map((p) => (
+              <TarjetaProducto key={p.id} p={p} lugar={lugares.get(p.id)} />
             ))}
           </div>
         ) : (

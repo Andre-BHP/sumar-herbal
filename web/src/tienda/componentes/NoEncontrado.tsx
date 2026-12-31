@@ -1,6 +1,5 @@
 import Link from 'next/link'
-import { vars } from '@/patio/vestir'
-import { pub } from '@/tienda/ruta'
+import { Lamina } from '@/sol/Lamina'
 
 /** Cuerpo del 404: lo usan la tienda (con barra y pie) y las direcciones que no son de ninguna sección. */
 export function NoEncontrado() {
@@ -21,9 +20,7 @@ export function NoEncontrado() {
           </Link>
         </p>
       </div>
-      <span className="arco flor-404" style={vars('lila')}>
-        <img src={pub('/img/patio/aromazen-lavanda-cbd.webp')} alt="" loading="lazy" />
-      </span>
+      <Lamina p={{ slug: 'aromazen-lavanda-cbd', nombre: '', linea: 'Aromaterapia', foto: null }} mancha="tarjeta-3" lugar={3} sizes="12rem" />
     </section>
   )
 }

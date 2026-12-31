@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { retrato, vars } from '@/patio/vestir'
+import { Lamina } from '@/sol/Lamina'
 import { INSTAGRAM, NEGOCIO, whatsapp } from '@/tienda/datos'
 import { PAGOS } from '@/tienda/ruta'
 import s from './nosotros.module.css'
@@ -13,11 +13,10 @@ export const metadata: Metadata = {
 }
 
 export default async function Nosotros() {
-  const r = retrato('revitalizador-13-1')
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(NEGOCIO).replace(/</g, '\\u003c') }} />
-      <section className={`contenedor ${s.historia}`}>
+      <section className={`contenedor ${s.historia} l-tinturas`}>
         <div className={s.texto}>
           <p className="antetitulo">Nosotros</p>
           <h1>
@@ -32,14 +31,7 @@ export default async function Nosotros() {
             Ver catálogo
           </Link>
         </div>
-        <div className={`vitrina ${s.escena}`} style={vars('naranja')}>
-          {r && (
-            <>
-              <img className="sombra" src={r.src} alt="" width={r.w} height={r.h} />
-              <img src={r.src} alt="Frasco de Revitalizador 13+1" width={r.w} height={r.h} />
-            </>
-          )}
-        </div>
+        <Lamina p={{ slug: 'revitalizador-13-1', nombre: '', linea: 'Tinturas', foto: null }} mancha="tarjeta-5" alt="Frasco de Revitalizador 13+1" lugar={5} sizes="(max-width: 899px) 40vw, 18rem" />
       </section>
       <section className={`contenedor ${s.donde}`} id="donde" aria-labelledby="t-donde">
         <h2 id="t-donde">

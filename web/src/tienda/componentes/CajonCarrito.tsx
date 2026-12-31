@@ -1,9 +1,10 @@
 'use client'
-/** La bolsa de la muestra D: panel que entra por la derecha, con lo nuevo que cae y rebota. */
+/** La bolsa: panel que entra por la derecha. Cada producto va sobre el pigmento de su línea, con su huella. */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useRef } from 'react'
-import { LINEAS_PATIO, paletaDe, retrato, vars } from '@/patio/vestir'
+import { Lamina } from '@/sol/Lamina'
+import { LINEAS_SOL, lineaDeSlug } from '@/sol/vestir'
 import { useCarrito } from '../carrito'
 import { pesos, whatsapp } from '../datos'
 
@@ -11,7 +12,6 @@ export function CajonCarrito() {
   const c = useCarrito()
   const router = useRouter()
   const d = useRef<HTMLDialogElement>(null)
-  const vistos = useRef<Set<number> | null>(null)
 
   useEffect(() => {
     const el = d.current
@@ -19,14 +19,6 @@ export function CajonCarrito() {
     if (c.abierto && !el.open) el.showModal()
     if (!c.abierto && el.open) el.close()
   }, [c.abierto])
-
-  // Lo que entra mientras la bolsa está abierta cae y rebota (dis-059).
-  const nuevos = new Set<number>()
-  if (vistos.current)
-    for (const l of c.lineas) if (!vistos.current.has(l.productoId)) nuevos.add(l.productoId)
-  useEffect(() => {
-    vistos.current = new Set(c.lineas.map((l) => l.productoId))
-  }, [c.lineas])
 
   const cerrar = () => c.abrir(false)
   const texto =
@@ -48,7 +40,7 @@ export function CajonCarrito() {
     >
       <div className="panel">
         <div className="arriba">
-          <h2 id="b-t" style={{ margin: 0 }}>
+          <h2 id="b-t">
             Tu bolsa
           </h2>
           <button type="button" className="redondo" onClick={cerrar} aria-label="Cerrar bolsa">
@@ -57,27 +49,24 @@ export function CajonCarrito() {
             </svg>
           </button>
         </div>
-        <div style={{ height: '1.4rem', flex: 'none' }} />
         {c.lineas.length ? (
           <>
             <ul className="cosas">
-              {c.lineas.map((l) => {
-                const r = retrato(l.slug, l.foto)
-                const foto = r?.src ?? l.foto
+              {c.lineas.map((l, i) => {
+                const linea = lineaDeSlug(l.slug)
+                const foto = l.foto ? { url: l.foto, chica: l.foto, media: l.foto, grande: l.foto, alt: '' } : null
                 return (
                   <li
                     key={l.productoId}
-                    className={nuevos.has(l.productoId) ? 'cae' : undefined}
-                    style={vars(paletaDe(l.slug, ''))}
+                    className={`l-${linea?.id ?? 'aromaterapia'}`}
                   >
                     <Link
-                      className="arco"
                       href={`/producto/${l.slug}`}
                       onClick={cerrar}
                       tabIndex={-1}
                       aria-hidden="true"
                     >
-                      {foto ? <img src={foto} alt="" loading="lazy" /> : null}
+                      <Lamina p={{ slug: l.slug, nombre: l.nombre, linea: linea?.nombre ?? '', foto } as never} mancha={`tarjeta-${i % 6}`} lugar={i} sizes="4rem" />
                     </Link>
                     <div>
                       <h3>
@@ -150,25 +139,13 @@ export function CajonCarrito() {
           </>
         ) : (
           <div className="vacia">
-            <p>Todavía no hay nada. Entra a un patio y elige.</p>
+            <p>Todavía no hay nada. Entra a una línea y elige.</p>
             <div className="puertas">
-              {LINEAS_PATIO.map((l) => {
-                const r = retrato(l.inicial)
-                return (
-                  <Link
-                    key={l.id}
-                    className="puerta"
-                    href={`/#${l.id}`}
-                    style={vars(l.paleta)}
-                    onClick={cerrar}
-                  >
-                    <span className="arco">
-                      {r ? <img src={r.src} alt="" width={r.w} height={r.h} loading="lazy" /> : null}
-                    </span>
-                    <span>{l.corto ?? l.nombre}</span>
-                  </Link>
-                )
-              })}
+              {LINEAS_SOL.map((l) => (
+                <Link key={l.id} className={`puerta l-${l.id}`} href={`/catalogo?linea=${encodeURIComponent(l.nombre)}`} onClick={cerrar}>
+                  {l.nombre}
+                </Link>
+              ))}
             </div>
           </div>
         )}
