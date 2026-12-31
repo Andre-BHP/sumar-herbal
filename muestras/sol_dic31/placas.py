@@ -86,7 +86,7 @@ def p_cuidado(): buganvilia(14.6,9.8,3.75,9.4,-.55,.05,.05,1.45);buganvilia(-.4,
 def p_micro(): agave(3.0,4.0,4.1,32);agave(9.2,9.4,3.3,28,.2)
 def p_tint(): platano(9.9,-.4,2.05,9.4,.05,.05,.25,'platano1');helecho(-.3,1.2,.95,8.6,.2,.12,-.35);helecho(10.2,8.8,3.5,5.2,.9,.05,.4)
 def p_romero(): romero(1.1,-.5,1.38,10.4,.04,.03,.14);romero(8.3,-.6,1.72,12.6,.05,.04,-.10);romero(9.6,-.4,1.60,9.2,.55,.10,.32);romero(4.6,-.6,1.20,7.0,.9,.10,-.2)
-PL=dict(aroma=(10,10,110,p_aroma,5),cbd=(10,10,90,p_cbd,8),cuidado=(14,10,100,p_cuidado,4),micro=(12,10,105,p_micro,2),tint=(10,10,100,p_tint,6),romero=(10,12,130,p_romero,9))
+PL=dict(aroma=(10,10,150,p_aroma,5),cbd=(10,10,120,p_cbd,8),cuidado=(14,10,130,p_cuidado,4),micro=(12,10,130,p_micro,2),tint=(10,10,140,p_tint,6),romero=(10,12,150,p_romero,9))
 sc.render.engine='CYCLES';sc.cycles.samples=32 if PRUEBA else 160;sc.cycles.use_denoising=True;sc.cycles.transparent_max_bounces=96;sc.cycles.max_bounces=1;sc.cycles.diffuse_bounces=0
 sc.view_settings.view_transform='Raw';sc.render.image_settings.color_mode='BW';sc.render.image_settings.color_depth='16'
 w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(1,1,1,1);w.node_tree.nodes['Background'].inputs[1].default_value=.20

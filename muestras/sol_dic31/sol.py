@@ -10,10 +10,10 @@ TIPOS=[( .010,1.05,.18, 14, 40,2.2,.75),( .035, .92,.55, 26,150,3.0,.30),(-.020,
 class Hoja:
     def __init__(s,W,H,S=1,sem=1):
         s.W,s.H,s.S=int(W*S),int(H*S),S;H,W=s.H,s.W
-        g=fbm(H,W,3.2*S,sem+2,3,ex=1.5);s.g=nor(g*.6+fbm(H,W,9*S,sem+4,3)*.4)
+        g=fbm(H,W,2.3*S,sem+2,3,ex=1.5);s.g=nor(g*.75+fbm(H,W,6*S,sem+4,3)*.25)
         h=fbm(H,W,7*S,sem,3)*1.3*S+fbm(H,W,60*S,sem+1,4)*1.6*S+g*1.0*S;n=normal(h,.55);l=(n*np.array([-.5,-.6,.62])).sum(-1)/.62
-        a=hexc('#eceee8')*(.95+.06*fbm(H,W,420*S,sem+3,3))[...,None];s.pa=a*(.70+.30*l)[...,None];s.T=np.zeros((H,W,3),np.float32);s.E=np.ones((H,W),np.float32);s.cosas=[];s.calma=np.zeros((H,W),np.float32)
-    def trazo(s,D,x0,y0,x1,y1,an,tipo,sem):
+        a=hexc('#eceee8')*(.95+.06*fbm(H,W,420*S,sem+3,3))[...,None];s.pa=a*(.70+.30*l)[...,None];s.T=np.zeros((H,W,3),np.float32);s.E=np.ones((H,W),np.float32);s.cosas=[];s.grupos=[];s.calma=np.zeros((H,W),np.float32)
+    def trazo(s,D,x0,y0,x1,y1,an,tipo,sem,suma=.34,den=1.):
         S=s.S;cu,carga,gasto,ini,fin,ce,moj=TIPOS[tipo%12];x0,y0,x1,y1,an=[q*S for q in(x0,y0,x1,y1,an)];L=math.hypot(x1-x0,y1-y0);c,q=(x1-x0)/L,(y1-y0)/L;pad=an*.65+abs(cu)*L+12*S
         X0,X1=int(max(0,min(x0,x1)-pad)),int(min(s.W,max(x0,x1)+pad));Y0,Y1=int(max(0,min(y0,y1)-pad)),int(min(s.H,max(y0,y1)+pad))
         if X1<=X0 or Y1<=Y0: return
@@ -28,7 +28,7 @@ class Hoja:
         m=paso(0,2.2*S,e)*paso(0,(2+7*(1-moj))*S,a)*paso(0,(3+16*(1-moj))*S,b);g=s.g[Y0:Y1,X0:X1]
         cob=paso(-.05,.16,ld-(.28+.62*g)*(1-.62*moj));orilla=np.minimum(np.minimum(e,a),b)
         d=m*cob*(.34+.72*ld)*(.93+.14*g)+m*.26*moj*np.exp(-np.clip(orilla,0,None)/(3.4*S))*(orilla>0)
-        z=D[Y0:Y1,X0:X1];D[Y0:Y1,X0:X1]=np.maximum(z,d)+.34*np.minimum(z,d)
+        z=D[Y0:Y1,X0:X1];D[Y0:Y1,X0:X1]=np.maximum(z,d*den)+suma*np.minimum(z,d)
     def escurre(s,D,x,y,l,w,sem):
         S=s.S;l,w=l*S,w*S;y0,y1=int(y*S),int(min(s.H,y*S+l+w*2));x0,x1=int(max(0,x*S-w*4)),int(min(s.W,x*S+w*4))
         if y1<=y0 or x1<=x0: return
@@ -42,16 +42,20 @@ class Hoja:
             o=(i+.5)*paso_-A/2+R.normal()*paso_*.05;l=L*(1+R.uniform(-.055,.035));k=R.normal()*L*.012;a=ang+R.normal()*.012;u=(math.cos(a),math.sin(a)) if not vert else (math.sin(a),math.cos(a));v=(-u[1],u[0]) if not vert else (u[1],-u[0]);v=(abs(v[0]),v[1]) if vert else (v[0],abs(v[1]))
             p=(cx+v[0]*o+u[0]*(k-l/2),cy+v[1]*o+u[1]*(k-l/2));q=(cx+v[0]*o+u[0]*(k+l/2),cy+v[1]*o+u[1]*(k+l/2))
             if R.random()<.45: p,q=q,p
-            s.trazo(D,*p,*q,paso_*R.uniform(1.12,1.34),tipos[i%len(tipos)],sem*97+i*13)
+            s.trazo(D,*p,*q,paso_*(R.uniform(1.12,1.34) if n>1 else 1.),tipos[i%len(tipos)],sem*97+i*13)
         for j,(x,y,l,w) in enumerate(gota): s.escurre(D,x,y,l,w,sem*7+j)
-        en=np.zeros_like(D);S=s.S;en[int(max(0,y0*S)):int(y1*S),int(max(0,x0*S)):int(x1*S)]=1
-        c=s.calma*en;D=D*(1-c)+c*np.maximum(D*.35+.66,.92)*(.96+.08*s.g)                     # bajo el texto la mano va bien cargada
+        S=s.S                                       # bajo cada texto, una mano propia bien cargada
+        for k,(a0,b0,a1,b1) in enumerate(s.grupos):
+            if not(x0<(a0+a1)/2<x1 and y0<(b0+b1)/2<y1): continue
+            z=np.s_[int(max(0,(b0-22)*S)):int((b1+22)*S),int(max(0,(a0-26)*S)):int((a1+26)*S)];piso_=np.clip(s.calma[z]*2.4-1.4,0,1)*((.50 if col=='cbd' else .74)+.12*s.g[z])
+            if n==1: D[z]=np.maximum(D[z],piso_);continue
+            e0,e1=max(x0+4,a0-26-R.random()*16),min(x1-4,a1+30+R.random()*24);y=(b0+b1)/2;(b1-b0>40 and a1-a0>100) and s.trazo(D,e0,y+R.normal()*2,e1,y+R.normal()*2,b1-b0+20,(0,6,8)[k%3],sem*31+k,.10,.62 if col=='cbd' else .92);D[z]=np.maximum(D[z],piso_)
         X=np.ones_like(D)
         if placa:
-            f,px,py,pw=placa;b=Image.open(f'placas/{f}.png');a=np.asarray(b).astype(np.float32);a=a/np.percentile(a,99.5);w=int(pw*S);h=int(w*a.shape[0]/a.shape[1]);a=np.asarray(img(a).resize((w,h),Image.LANCZOS if w<a.shape[1] else Image.BICUBIC))
-            q=capa(s.H,s.W,1-np.clip(a,0,1),px*S,py*S);X=np.clip((1-q-.20)/.78,0,1)**1.25
-        X=1-(1-X)*(1-.93*s.calma)
-        s.T+=ABS[col]*(D*den*(.05+.95*X*s.E))[...,None]
+            f,px,py,pw=placa;piso=dict(micro=.03).get(f,.20);b=Image.open(f'placas/{f}.png');a=np.asarray(b).astype(np.float32);a=a/np.percentile(a,99.5);w=int(pw*S);h=int(w*a.shape[0]/a.shape[1]);a=np.asarray(img(a).resize((w,h),Image.LANCZOS if w<a.shape[1] else Image.BICUBIC))
+            q=capa(s.H,s.W,1-np.clip(a,0,1),px*S,py*S);X=np.clip((1-q-piso)/(.98-piso),0,1)**(1.25 if piso>.1 else 1.05)
+        X=1-(1-X)*(1-.95*s.calma)
+        s.T+=ABS[col]*(D*den*(.05+.95*X*(1-(1-s.E)*(1-.95*s.calma))))[...,None]
     def frasco(s,slug,x,y,alto,huella=None,k=.86):
         S=s.S;c,m=prod(slug,round(alto*S));h,w=m.shape;v=c.max(-1);sat=(v-c.min(-1))/np.maximum(v,1e-3);vid=paso(.45,.62,sat)*paso(.42,.30,v)*paso(.012,.03,v)*(c[...,0]>c[...,1]*1.6);vid=des(vid.astype(np.float32),1.5*S)*m
         X,Y=x*S-w/2,y*S-h
@@ -61,7 +65,12 @@ class Hoja:
     def quieta(s,rs,mx=9,my=5,f=9):
         S=s.S;q=np.zeros((s.H,s.W),np.float32)
         for x0,y0,x1,y1 in rs: q[int(max(0,(y0-my)*S)):int((y1+my)*S),int(max(0,(x0-mx)*S)):int((x1+mx)*S)]=1
-        s.calma=np.clip(des(q,f*S)*1.7,0,1)
+        s.calma=np.clip(des(q,f*S)*1.7,0,1);g=[]
+        for a in sorted(map(list,rs),key=lambda a:a[1]):                         # renglones vecinos forman un solo bloque
+            for b in g:
+                if a[1]-b[3]<14 and a[0]<b[2]+10 and a[2]>b[0]-10: b[0]=min(a[0],b[0]);b[1]=min(a[1],b[1]);b[2]=max(a[2],b[2]);b[3]=max(a[3],b[3]);break
+            else: g.append(a)
+        s.grupos=g
     def fin(s,out):
         o=s.pa*np.exp(-s.T);H,W=s.H,s.W
         for c,m,vid,X,Y,h,w in s.cosas:

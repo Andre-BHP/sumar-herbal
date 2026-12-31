@@ -138,7 +138,7 @@ def plantas(w,h,l,sem=1,S=2):
 def lugares():
     s=subprocess.run(['node','-e',"import('./lugares.js').then(m=>console.log(JSON.stringify(m.L)))"],capture_output=True,text=True).stdout;return json.loads(s)
 def prod(slug,h,g=0):
-    i=Image.open(f'../img/{slug}-hd.webp').convert('RGBA');i=i.resize((round(i.width*h/i.height),h),Image.LANCZOS)
+    i=Image.open(f'../vuelta_dic30/img/{slug}-hd.webp').convert('RGBA');i=i.resize((round(i.width*h/i.height),h),Image.LANCZOS)
     a=np.asarray(i,np.float32)/255;q=np.concatenate([a[...,:3]*a[...,3:],a[...,3:]],-1);j=Image.fromarray((q*255).astype(np.uint8),'RGBA')
     if g: j=j.rotate(-g,Image.BICUBIC,expand=True)
     a=np.asarray(j,np.float32)/255;al=a[...,3:];return ((a[...,:3]/np.maximum(al,1e-3)).clip(0,1)**2.2),a[...,3]
