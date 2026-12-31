@@ -1,0 +1,7 @@
+esp/
+f/
+__pycache__/
+esp_hoja.png
+prueba.png
+*.html
+!f_formas.html
