@@ -18,6 +18,19 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
 - Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
+## Impresión de sol, paso 2: la tienda (2026-12-31)
+
+Rama local `impresion-de-sol`, sin subir ni publicar. Hoja: `capturas/mano_sol_2.png`.
+
+- [x] Portada, línea, producto, búsqueda, bolsa, datos, envío, pago simulado, gracias, rastreo, cuenta, Nosotros, legales, 404, vacíos y sin internet.
+- [x] Claro y oscuro, de 320 a 1920 px sin texto cortado, y al 200 % en celular.
+- [x] 74 pruebas unitarias, 37 de integración y 68 recorridos en verde. La del 3D en la portada se cambió por una de la portada nueva y se agregó la de sin internet.
+- [x] axe sin violaciones; contraste sobre pigmento de 4.6 o más; zonas de toque de 48 px.
+- [x] Contra la publicada, celular lento simulado: portada recorrida de 1603 a 715 KB y de 47 a 58 cuadros por segundo; la línea ya no brinca (0.238 a 0.001).
+- Peor que la publicada: portada al abrir 394 contra 363 KB y LCP 1.16 contra 0.94 s; producto al abrir 446 contra 419 KB y LCP 1.33 contra 1.27 s; toque en producto 192 contra 152 ms. Todo dentro de la meta (2.5 s y 200 ms).
+- [ ] Arthemis revisa la hoja 2. Después: panel completo.
+- [ ] Sin probar en un teléfono real ni con pagos reales.
+
 ## Impresión de sol, paso 1 (2026-12-31)
 
 Rama local `impresion-de-sol`, sin subir. Hoja: `capturas/mano_sol_1.png`. Notas: `muestras/sol_dic31/NOTAS.md`.
@@ -26,7 +39,7 @@ Rama local `impresion-de-sol`, sin subir. Hoja: `capturas/mano_sol_1.png`. Notas
 - [x] Seis plantas con sombra calculada en Blender y doce manos de brocha.
 - [x] Portada, Producto y Panel de hoy, a 390 y 1440, en imágenes fijas.
 - [x] Contraste contra el pigmento que cada renglón tiene detrás: el más bajo, 4.7 (meta 4.5).
-- [ ] Arthemis revisa la hoja. Después: tienda completa, panel completo, oscuro, revelado y medidas.
+- [x] Arthemis revisó la hoja.
 - [ ] André decide si el patio 3D se queda. Su código sigue intacto.
 
 ## Tres caminos de diseño (2026-12-30)
