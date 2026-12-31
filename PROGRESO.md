@@ -18,6 +18,17 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
 - Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
+## Impresión de sol, paso 1 (2026-12-31)
+
+Rama local `impresion-de-sol`, sin subir. Hoja: `capturas/mano_sol_1.png`. Notas: `muestras/sol_dic31/NOTAS.md`.
+
+- [x] Letra: Shippori Mincho y Sofia Sans, las dos con licencia OFL.
+- [x] Seis plantas con sombra calculada en Blender y doce manos de brocha.
+- [x] Portada, Producto y Panel de hoy, a 390 y 1440, en imágenes fijas.
+- [x] Contraste contra el pigmento que cada renglón tiene detrás: el más bajo, 4.7 (meta 4.5).
+- [ ] Arthemis revisa la hoja. Después: tienda completa, panel completo, oscuro, revelado y medidas.
+- [ ] André decide si el patio 3D se queda. Su código sigue intacto.
+
 ## Tres caminos de diseño (2026-12-30)
 
 Segunda ronda: la primera se tiró por caricaturesca y se empezó de cero.
@@ -27,8 +38,8 @@ Segunda ronda: la primera se tiró por caricaturesca y se empezó de cero.
 - [x] Camino 3, La mesa de trabajo: `capturas/mano_dic30_3.png`
 - [x] Lo de hoy al lado: `capturas/mano_dic30_actual.png`
 - [x] Paneles en siluetas, uno por cada una de las cuatro cuentas que ya existen: `capturas/mano_dic30_paneles.png`
-- [ ] **André elige uno.** Son imágenes fijas: la tienda y el panel publicados no cambiaron y nada de esto se ha subido. Notas en `muestras/vuelta_dic30/NOTAS.md`.
-- [ ] Al elegir: cambiar la letra Alegreya del camino 2 (ya salió en Manada) y mejorar las plantas, con Blender si gana.
+- [x] **André eligió Impresión de sol** (2026-12-31). Son imágenes fijas: la tienda y el panel publicados no cambiaron y nada de esto se ha subido. Notas en `muestras/vuelta_dic30/NOTAS.md`.
+- [x] Letra nueva y plantas en Blender: ver la sección de arriba.
 - [ ] André decide si el patio 3D se queda: hoy no aparece en ninguno de los tres caminos.
 
 ## Primera visita en celular (2026-12-26)
