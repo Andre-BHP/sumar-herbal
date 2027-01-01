@@ -55,7 +55,7 @@ const ficha = en('src', 'app', '(frontend)', 'producto', '[slug]', 'page.tsx')
 fs.writeFileSync(ficha, fs.readFileSync(ficha, 'utf8').replace('export const dynamicParams = true', 'export const dynamicParams = false'))
 // Las url() del CSS no llevan la base de la ruta solas.
 for (const css of [en('src', 'sol', 'sol.css'), en('src', 'patio', 'patio.css'), en('src', 'panel', 'panel.css'), en('src', 'panel', 'impresion', 'impresion.module.css')])
-  fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replace(/url\((['"]?)\/fuentes\//g, `url($1${BASE}/fuentes/`))
+  fs.writeFileSync(css, fs.readFileSync(css, 'utf8').replace(/url\((['"]?)\/(fuentes|img)\//g, `url($1${BASE}/$2/`))
 // Las fotos del panel son las mismas que carga la base (4:5, con aire alrededor); las de la portada van recortadas al ras.
 const FOTOS = path.resolve(WEB, '../legado/frontend/public/img/productos')
 fs.mkdirSync(en('public', 'demo', 'panel'), { recursive: true })

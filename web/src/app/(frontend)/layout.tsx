@@ -10,6 +10,7 @@ import { TemaProvider } from '@/tienda/componentes/Tema'
 import { SITIO } from '@/tienda/datos'
 import '@/sol/sol.css'
 import '@/sol/brochas.css'
+import '@/sol/escena.css'
 import { PRONTO } from '@/tienda/pronto'
 import { pub } from '@/tienda/ruta'
 
@@ -21,10 +22,11 @@ export const metadata: Metadata = {
   icons: { icon: pub('/img/patio/logo-96.webp'), apple: pub('/img/marca/icono-192.png') },
 }
 
-export const viewport: Viewport = { themeColor: '#eceee8', width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' }
+export const viewport: Viewport = { themeColor: '#eef0ed', width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' }
 
 // Antes de pintar: tema guardado o el del equipo, sin parpadeo.
-const ANTES = `try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}`
+// También: data-baja mientras la página no está hasta arriba (la barra deja de ser transparente).
+const ANTES = `(function(){var h=document.documentElement,f=function(){h.toggleAttribute("data-baja",scrollY>8)};addEventListener("scroll",f,{passive:true});f()})();try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}`
 
 export default function Raiz({ children }: { children: ReactNode }) {
   return (

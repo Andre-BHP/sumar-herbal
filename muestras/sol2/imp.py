@@ -27,7 +27,9 @@ def borroso(m,z,b0,b1):                        # nítido donde toca, borroso don
     for k in range(4): o+=L[k]*np.clip(1-np.abs(t-k),0,1)
     return o
 class Lam:
-    def __init__(s,W,H,S=1,sem=1,papel='#eef0ed',oscuro=False):
+    brillo=.155
+    def __init__(s,W,H,S=1,sem=1,papel=None,oscuro=False):
+        papel=papel or ('#191722' if oscuro else '#eef0ed')
         s.S=S;s.W,s.H=int(W*S),int(H*S);s.sem=sem;W,H=s.W,s.H;s.yy,s.xx=np.mgrid[0:H,0:W].astype(np.float32);s.yy/=S;s.xx/=S
         g=fbm(H,W,2.4*S,sem+2,3);s.g=nor(g*.7+fbm(H,W,6*S,sem+4,3)*.3);s.nube=fbm(H,W,340*S,sem+3,5);s.gr=fbm(H,W,46*S,sem+5,4)
         F=Image.new('L',(W,H),128);d=ImageDraw.Draw(F);r=rg(sem+9)          # fibras sueltas del papel
@@ -128,8 +130,9 @@ class Lam:
     def retazo(s,otra,x,y,rot=0,poli=None,alza=5): s.cosas.append(('r',otra,x,y,rot,poli,alza))
     def pinta(s):
         S=s.S;H,W=s.H,s.W
-        if s.oscuro:                           # papel sin revelar: el pigmento todavía cubre todo y la luz es de cuarto oscuro
-            o=s.pa*np.exp(-s.T)
+        if s.oscuro:                           # cuarto oscuro: el papel casi no devuelve luz y el pigmento es lo que brilla, en su mismo tono
+            Y=np.array([.2126,.7152,.0722],np.float32);l=(np.exp(-s.T)*Y).sum(-1,keepdims=True);k=1-np.clip(l,0,1)**.62;n_=s.T/np.maximum(s.T.mean(-1,keepdims=True),.02);am=np.clip((n_[...,2:]-1.7)/.45,0,1);c=np.exp(-n_*(2.7-.85*am));c=c/np.maximum((c*Y).sum(-1,keepdims=True),.02)
+            b_=s.brillo*(1+1.5*am)*(.80+.42*np.clip(l/.30,0,1));o=s.pa*(1-k)+np.clip(c*b_,0,1)*k
         else: o=s.pa*np.exp(-s.T)
         def sombra(m,X,Y,h,pares,tinte=(.30,.27,.33)):
             nonlocal o
@@ -149,14 +152,14 @@ class Lam:
                 L=h*S;cerca=o[int(np.clip(Y+hh*.5,0,H-1)),int(np.clip(X-L*.04,0,W-1))]             # color que le rebota del papel de al lado
                 sombra(m,X,Y,L,((.010,.008,.55),(.042,.030,.46),(.10,.075,.26)))
                 V=np.pad(vid,30);
-                for k,b,d in((.055,.05,1.),): M=des(V,L*b);x_,y_=int(X+L*k*1.5-30),int(Y+L*k*1.3-30);a,e,l,f=max(0,y_),min(H,y_+M.shape[0]),max(0,x_),min(W,x_+M.shape[1]);a<e and l<f and o[a:e,l:f].__iadd__(M[a-y_:e-y_,l-x_:f-x_][...,None]*np.array([.10,.034,.008]))
+                for k,b,d in((.055,.05,1.),): M=des(V,L*b);x_,y_=int(X+L*k*1.5-30),int(Y+L*k*1.3-30);a,e,l,f=max(0,y_),min(H,y_+M.shape[0]),max(0,x_),min(W,x_+M.shape[1]);a<e and l<f and o[a:e,l:f].__iadd__(M[a-y_:e-y_,l-x_:f-x_][...,None]*np.array([.10,.034,.008])*(.16 if s.oscuro else 1))
                 or_=np.clip(m-des(m,L*.022),0,1)*2*m;c=c*(1-or_[...,None]*.45)+or_[...,None]*.45*np.clip(cerca*1.1,0,1)*(.35+.65*c.max(-1,keepdims=True));pon(c,m,X,Y);frente(m,X,Y)
             elif q[0]=='p':
                 _,n,x,y,h,rot,al,col,es,rc,anc,k,b=q;m,z=coloca(n,h*S,rot,es,rc);hh,ww=m.shape;X,Y=s.ancla(n,h,rot,x,y,ww,hh,anc,rc);sh=borroso(m,z,al*.10*S,al*.75*S)*k;p=int(al*2*S)+4
                 M=np.pad(sh,p);
                 for f_,d in((.45,.52),(1.,.30)): x_,y_=int(X+al*f_*1.05*S-p),int(Y+al*f_*S-p);a,e,l,f=max(0,y_),min(H,y_+M.shape[0]),max(0,x_),min(W,x_+M.shape[1]);a<e and l<f and o[a:e,l:f].__imul__(1-M[a-y_:e-y_,l-x_:f-x_][...,None]*d)
                 if b[1] or b[0]: m=borroso(m,z,b[0]*S,b[1]*S)
-                frente(m*k,X,Y);c=hexc(col);T=np.clip(1-m*k,0,1)[...,None]**(1.25-1.0*c/ max(c.max(),1e-3)*.5);X,Y=int(X),int(Y);a,e,l,f=max(0,Y),min(H,Y+hh),max(0,X),min(W,X+ww)
+                frente(m*k,X,Y);c=hexc(col)+(np.array([.035,.05,.05]) if s.oscuro else 0);T=np.clip(1-m*k,0,1)[...,None]**(1.25-1.0*c/ max(c.max(),1e-3)*.5);X,Y=int(X),int(Y);a,e,l,f=max(0,Y),min(H,Y+hh),max(0,X),min(W,X+ww)
                 if a<e and l<f: t=T[a-Y:e-Y,l-X:f-X];g=m[a-Y:e-Y,l-X:f-X][...,None]*k;o[a:e,l:f]=o[a:e,l:f]*t+c*(g**.8)*(.55+.45*t)*(1-t*.5)
             else:
                 _,otra,x,y,rot,poli,al=q;c=otra if isinstance(otra,np.ndarray) else otra.pinta();hh,ww=c.shape[:2];M=Image.new('L',(ww*2,hh*2),0);ImageDraw.Draw(M).polygon([(a*S*2,b*S*2) for a,b in (poli or [(1,1),(ww/S-1,1),(ww/S-1,hh/S-1),(1,hh/S-1)])],fill=255);m=np.asarray(M.resize((ww,hh),Image.LANCZOS),np.float32)/255

@@ -11,7 +11,7 @@ export default async function Inicio() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }} />
-      <Portada productos={productos} envioGratis={envio.gratisDesdeCentavos} />
+      <Portada productos={productos} envio={envio} />
     </>
   )
 }

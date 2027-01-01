@@ -10,7 +10,7 @@
 @font-face { font-family: 'Sofia espera'; src: local('Arial'), local('Roboto'); size-adjust: 95.5%; ascent-override: 94.2%; descent-override: 31.4%; line-gap-override: 0%; }
 
 :root {
-  --papel: #eceee8; --hoja: #f6f7f3; --tinta: #1f1b29; --tinta2: #4b4656; --letra: #fbf7ee;
+  --papel: #eef0ed; --hoja: #f6f7f3; --tinta: #1f1b29; --tinta2: #4b4656; --letra: #fbf7ee;
   --aro: #4a3568; --cbd: #d6a223; --cui: #a83a5e; --mic: #93291f; --tin: #17595c;
   --error: #a01c2b;
   --linea: color-mix(in srgb, var(--tinta) 20%, transparent); --linea-fuerte: color-mix(in srgb, var(--tinta) 62%, transparent);
@@ -273,14 +273,20 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; wi
 .no-encontrado .salidas { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin-top: 0.8rem; }
 .no-encontrado .lamina { max-width: 26rem; justify-self: end; }
 @media (max-width: 760px) { .no-encontrado { grid-template-columns: minmax(0, 1fr); } .no-encontrado .lamina { justify-self: start; max-width: 18rem; } }
-.pie-pagina { margin-inline: var(--canal); padding: 2.4rem 0 2rem; border-top: 3px solid var(--tinta); }
-.pie-pagina .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.8rem 3rem; }
-.pie-pagina h2 { font-size: 1.625rem; margin-bottom: 0.3rem; }
-.pie-pagina li, .pie-pagina .datos > div > a { min-height: 3rem; display: flex; align-items: center; }
+/* El pie es una hoja de pigmento completa: la orilla y las plantas salen de una sola imagen (arriba cuánto cubre, abajo qué tan cargado). */
+.pie-pagina { --p: var(--pie, #4a3568); position: relative; isolation: isolate; margin-top: clamp(2.5rem, 7vw, 6rem); padding: clamp(5.5rem, 9vw, 8rem) var(--canal) 2.4rem; color: #fbf7ee; }
+.pie-pagina::before, .pie-pagina::after { content: ''; position: absolute; z-index: -1; inset: 0; --hoja-pie: url('/img/sol2/pie-m.webp'); }
+.pie-pagina::before { background: var(--hoja-pie) 0 100% / 100% 200% no-repeat, var(--p); background-blend-mode: multiply; mask: var(--hoja-pie) 0 0 / 100% 200% no-repeat; mask-mode: luminance; }
+.pie-pagina::after { z-index: -2; top: 12%; background: color-mix(in srgb, var(--p) 52%, #0d0a12); }
+.pie-pagina .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr)); gap: 1.8rem 1.4rem; }
+.pie-pagina h2 { font-size: 1.75rem; letter-spacing: -0.04em; margin-bottom: 0.3rem; }
+.pie-pagina li, .pie-pagina .datos > div > a { min-height: 3rem; display: flex; align-items: center; line-height: 1.2; }
 .pie-pagina li a { display: inline-flex; align-items: center; min-height: 3rem; }
-.pie-pagina .datos .boton { justify-content: flex-start; padding: 0; }
-.pie-pagina .leyenda { margin-top: 1rem; }
+.pie-pagina .datos .boton { justify-content: flex-start; padding: 0; color: inherit; }
+.pie-pagina .leyenda { margin-top: 1rem; max-width: 46rem; color: inherit; }
 .pie-final a { display: inline-flex; align-items: center; min-height: 3rem; margin-left: 0.8rem; }
+@media (max-width: 34rem) { .pie-pagina .datos > :first-child { grid-column: 1 / -1; } }
+@media (min-width: 56.25rem) { .pie-pagina::before, .pie-pagina::after { --hoja-pie: url('/img/sol2/pie-e.webp'); } .pie-pagina .datos { max-width: 74rem; gap: 1.8rem 3rem; grid-template-columns: 1.3fr 1fr 1fr; } }
 .temas { display: flex; gap: 0.4rem; margin: 1.4rem 0 0 -0.8rem; }
 .temas button { min-height: 3rem; padding: 0 0.8rem; font-weight: 560; }
 .temas button[aria-checked='true'] { font-weight: 740; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.35em; }
