@@ -20,7 +20,7 @@ Ronda 1: se corrigió brocha pixelada, semillas rotas, contraprueba con grano de
 ## Frasco que se gira (`giro/`)
 - `giro.js` (1.3 KB) llega con la página; `visor.js` (123 KB) solo al tocar. Parte de `web/src/patio/frascos.js`, sin modificarlo. `arma.mjs` lo empaqueta en `giro/listo/` (no se guarda), `poster.py` saca la imagen, `prueba.mjs` lo prueba y `video.mjs` lo graba.
 - Gira hasta 65 grados a cada lado: no hay foto trasera. La etiqueta del 3D está redibujada a partir de las fotos; no es la foto.
-- Medido en celular simulado (CPU 4x, 1.6 Mb/s): baja 234 KB y tarda de 3.9 a 4.3 s en aparecer la primera vez; mientras, la imagen se inclina con el dedo. En computadora, de 0.4 a 3 s. Al girar en celular, de 51 a 60 cuadros por segundo según la corrida.
+- Medido en celular simulado (CPU 4x, 1.6 Mb/s): baja 234 KB y tarda de 3.4 a 4.3 s en aparecer la primera vez; mientras, la imagen se inclina con el dedo. En computadora, de 0.4 a 3 s. Al girar en celular, de 51 a 60 cuadros por segundo según la corrida.
 - Se cierra con Escape o «Cerrar» y no queda ningún lienzo. Con ahorro de datos o sin WebGL: imagen con acercamiento, sin bajar el 3D (probado con `?sin3d`).
 
 ## Peso en celular simulado (CPU 4x, 1.6 Mb/s, 150 ms)
