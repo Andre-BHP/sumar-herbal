@@ -18,22 +18,24 @@ def pie(p,y,c='papel'):
     else: t(20,y,26,'Zapopan, Jalisco','n',c=c);t(20,y+36,17,'<u>WhatsApp 33 1616 0675</u>','f',c=c);t(20,y+68,16,'<u>Envíos</u> &nbsp; <u>Privacidad</u> &nbsp; <u>Términos</u>',c=c);t(20,y+110,16,LEY,c=c,w=350)
 # ------------------------------------------------------------------ Línea
 FIL=[('Todas',13),('Digestión',4),('Circulación',2),('Defensas',2),('Descanso y calma',1),('Equilibrio metabólico',1),('Articulaciones',1),('Bienestar femenino',1),('Vitalidad',1)]
-ME=[('microdosis-relax',60,800,560,620,0,66,.96),('microdosis-hipertension',690,780,330,430,-1.4,38,1),('microdosis-diabetes',1076,846,300,300,1.8,38,1),('microdosis-colitis',1060,1270,330,390,-1.2,38,1),('microdosis-gastritis',700,1330,290,270,1.4,38,1),('propoleo-natural',60,1590,580,270,.8,50,1.5),('calculos-biliares',700,1730,270,420,-1,38,1),('varices-circulacion',1040,1790,350,340,1.2,38,1),('vias-respiratorias',60,2020,270,420,-1.6,38,1),('depuracion-de-higado',390,2010,260,330,1.5,38,1),('revitasex',720,2290,780,470,0,66,1),('microdosis-artritis',60,2580,300,390,1,38,1),('ciclo-menstrual',420,2490,260,330,-1.2,38,1)]
-MM=[('microdosis-relax',0,640,390,420,0,46,.96),('microdosis-hipertension',20,1166,165,230,-1.4,25,1),('microdosis-diabetes',206,1186,164,170,1.8,25,1),('microdosis-colitis',20,1490,222,240,-1.2,28,1),('microdosis-gastritis',158,1766,212,200,1.2,28,1),('propoleo-natural',0,2000,390,180,0,40,1.6),('calculos-biliares',20,2280,165,256,-1,25,1),('varices-circulacion',206,2300,164,170,1.4,25,1),('revitasex',0,2640,390,270,0,46,1),('depuracion-de-higado',20,3020,206,250,1.4,28,1),('vias-respiratorias',190,3296,180,266,-1.4,28,1),('microdosis-artritis',20,3596,165,220,1,25,1),('ciclo-menstrual',206,3616,164,186,-1.4,25,1)]
-LADO={'microdosis-colitis':(256,1570),'microdosis-gastritis':(20,1830),'depuracion-de-higado':(240,3100),'vias-respiratorias':(20,3390)}
+# slug, x, y, ancho, alto, giro, tamaño del nombre, escala de la planta
+ME=[('microdosis-relax',60,800,560,620,0,72,.96),('microdosis-hipertension',680,760,400,540,-1.4,56,1),('microdosis-diabetes',1140,860,250,290,1.8,50,1),('microdosis-colitis',1120,1290,270,350,-1.2,56,1),('microdosis-gastritis',700,1440,340,350,1.4,56,1),('propoleo-natural',0,1590,620,330,0,64,1.5),('calculos-biliares',710,1950,330,520,-1,50,1),('varices-circulacion',1060,1800,380,420,0,50,1),('vias-respiratorias',60,2080,330,480,-1.6,50,1),('depuracion-de-higado',424,2100,210,270,1.5,46,1),('revitasex',720,2640,720,520,0,72,1),('microdosis-artritis',60,2740,300,440,1,56,1),('ciclo-menstrual',430,2580,230,320,-1.2,46,1)]
+MM=[('microdosis-relax',0,640,390,440,0,50,.96),('microdosis-hipertension',20,1220,206,300,-1.4,34,1),('microdosis-diabetes',242,1310,130,166,1.8,30,1),('microdosis-gastritis',20,1680,150,190,-1.2,34,1),('microdosis-colitis',186,1630,204,290,0,34,1),('propoleo-natural',0,2040,390,230,0,42,1.6),('calculos-biliares',20,2370,178,330,-1,32,1),('varices-circulacion',210,2460,180,220,0,32,1),('revitasex',0,2840,390,330,0,50,1),('vias-respiratorias',20,3280,212,310,-1.4,32,1),('microdosis-artritis',248,3370,124,176,1,32,1),('ciclo-menstrual',20,3754,146,190,1.2,32,1),('depuracion-de-higado',184,3714,206,280,0,32,1)]
 def li_e():
-    p=Pag('li_e',1440,3560,1,31);t=p.t;p.cab()
+    p=Pag('li_e',1440,3940,1,31);t=p.t;p.cab()
     t(44,104,262,'Microdosis','n',et='h1',c='papel',st='letter-spacing:-.05em;');t(60,372,22,'Trece fórmulas en gotero de 30 ml. De $190 a $230.','f',c='papel')
     x=60
     for n,k in FIL:
         w=ANC[n];c='papel' if k>1 else 'tinta';t(x+14,520,19,n,'f',c=c,w=w-20,st='line-height:1.12;');t(x+14,576,44,str(k),'n',c=c);x+=w
     p.crudo('<label class="campo" style="left:60px;top:676px;width:420px"><span>Buscar en Microdosis</span><i></i></label>');t(1000,690,19,'<u>Objetivo, precio y orden</u>','f')
-    for sl,x,y,w,a,g,z,e in ME: t(x+4,y+a+16,z,corto(sl).replace('Hígado','Hígado'),'n',et='h3',w=min(w+30,1420-x),st='line-height:.95;');l=1 if len(corto(sl))*z*.44<w+30 else 2;t(x+6,y+a+18+z*.95*l,21,f'{pes(prec(sl))} &nbsp; <span style="font-weight:500">{CAT[sl]["objetivo"]}</span>','f')
-    t(720,2960,54,'¿No sabes cuál?','n',et='h2');t(722,3022,21,'Cuéntanos por WhatsApp y te ayudamos a escoger.',w=400);p.boton(1140,2976,'Escribir por WhatsApp','var(--mic)')
-    t(60,3190,30,'Otras líneas','n');[t(xx,3180,z,n,'n',c=c) for xx,z,n,c in((300,44,'Tinturas','tin'),(520,44,'CBD','tinta'),(660,44,'Aromaterapia','aro'),(960,44,'Cuidado personal','cui'))]
-    pie(p,3330);return p
+    for sl,x,y,w,a,g,z,e in ME:
+        n=corto(sl).replace('Cálculos ','Cálculos<br>').replace('Varices / ','Varices /<br>').replace('Vías ','Vías<br>').replace('Depuración ','Depuración<br>').replace('Ciclo ','Ciclo<br>');X=max(x+4,60);l=n.count('<br>')+1
+        t(X,y+a+16,z,n,'n',et='h3',st='line-height:.95;');t(X+2,y+a+25+z*.95*l,21,f'{pes(prec(sl))} &nbsp; <span style="font-weight:500">{CAT[sl]["objetivo"]}</span>','f')
+    t(720,3340,54,'¿No sabes cuál?','n',et='h2');t(722,3402,21,'Cuéntanos por WhatsApp y te ayudamos a escoger.',w=400);p.boton(1140,3356,'Escribir por WhatsApp','var(--mic)')
+    t(60,3570,30,'Otras líneas','n');[t(xx,3560,z,n,'n',c=c) for xx,z,n,c in((300,44,'Tinturas','tin'),(520,44,'CBD','tinta'),(660,44,'Aromaterapia','aro'),(960,44,'Cuidado personal','cui'))]
+    pie(p,3710);return p
 ANC={'Todas':190,'Digestión':172,'Circulación':150,'Defensas':138,'Descanso y calma':142,'Equilibrio metabólico':142,'Articulaciones':142,'Bienestar femenino':132,'Vitalidad':112}
-def tira(h,x,y,a,col,rot=92,W=None,pl='hiju'):
+def tira(h,x,y,a,col,rot=92,W=None,pl='magu'):
     h.L[:]=1;h.tapa('rom1',x+30,y+a*.86,(W or 1360)*1.0,90.4,(0,3),.9)
     for i,(n,k) in enumerate(FIL):
         w=ANC[n] if h.W/h.S>700 else ANM[i];h.pig(tono(col,.0),h.rec(x,y+(i%2)*4,x+w+.8,y+a+(i%3)*3),{13:1.75,4:1.2,2:.84,1:.24}[k],'corte',60+i,g=90,charco=0,cerda=.1);x+=w
@@ -43,31 +45,29 @@ def pli_e(h):
     tira(h,60,508,126,'mic')
     for i,(sl,x,y,w,a,g,z,e) in enumerate(ME):
         if i in(0,): h.L[:]=1;r=J.loads(J.dumps(R[sl]));r['frasco']=[.5,.60,.72,4];imprime(h,r,w,a,x,y,3,sl)
-        else: rt(h,sl,x,y,w,a,g,i,5,e,[.36,.62,.72,-7] if sl=='revitasex' else None)
-    h.prensada('hiju',1030,1640,200,18,7,'#3a1410');h.delante()
-    h.nuevo();h.tapa('magu',1000,3620,360,0,(0,9));h.pig('mic',h.pol([(-120,3282),(700,3270),(1600,3290),(1600,3700),(-120,3700)]),1.25,'mojado',9,g=2,charco=.7,amp=.6);h.nuevo()
+        else: rt(h,sl,x,y,w,a,g,i,5,e,[.66,.58,.74,0] if sl=='calculos-biliares' else None)
+    h.prensada('flor',1250,2600,230,8,7,'#3a1410');h.delante()
+    h.nuevo();h.tapa('magu',1000,4000,360,0,(0,9));h.pig('mic',h.pol([(-120,3662),(700,3650),(1600,3670),(1600,4080),(-120,4080)]),1.25,'mojado',9,g=2,charco=.7,amp=.6);h.nuevo()
 ANM=[96,92,92,86,112,112,118,110,92]
 def li_m():
-    p=Pag('li_m',390,4440,2,32);t=p.t;p.cab()
+    p=Pag('li_m',390,4630,2,32);t=p.t;p.cab()
     t(13,76,73,'Microdosis','n',et='h1',c='papel',st='letter-spacing:-.05em;');t(18,318,18,'Trece fórmulas en gotero de 30 ml. De $190 a $230.','f',c='papel',w=250)
     x=20
     for (n,k),w in zip(FIL,ANM):
         if x<320: c='papel' if k>1 else 'tinta';t(x+10,418,16,n,'f',c=c,st='line-height:1.1;');t(x+10,446,38,str(k),'n',c=c);x+=w
     p.crudo('<label class="campo" style="left:20px;top:524px;width:350px"><span>Buscar en Microdosis</span><i></i></label>');t(20,614,17,'<u>Objetivo, precio y orden</u>','f')
     for sl,x,y,w,a,g,z,e in MM:
-        X,Y=LADO.get(sl,(x+(20 if x==0 else 2),y+a+(8 if x==0 else 12)));n=corto(sl).replace(' / ',' /<br>').replace(' de ','<br>de ') if sl in LADO or w<200 else corto(sl)
-        if sl in LADO: n=n.replace('Vías ','Vías<br>')
-        elif w<200: n=n.replace('Ciclo ','Ciclo<br>').replace('Cálculos ','Cálculos<br>')
-        l=n.count('<br>')+1;t(X,Y,(25 if sl in LADO and len(n)>12 else z),n,'n',et='h3',st='line-height:.96;');o=CAT[sl]['objetivo'];t(X+1,Y+z*.96*l+5,17,f'{pes(prec(sl))}<br><span style="font-weight:500;font-size:16px">{o.replace(" ","<br>",1) if sl in LADO or len(o)>17 else o}</span>','f',st='line-height:1.25;')
-    t(20,3960,34,'¿No sabes cuál?','n',et='h2');t(20,3998,17,'Cuéntanos por WhatsApp y te ayudamos a escoger.',w=340);p.boton(20,4056,'Escribir por WhatsApp','var(--mic)',z=18,w=350);pie(p,4200);return p
+        n=corto(sl).replace('Cálculos ','Cálculos<br>').replace('Varices / ','Varices /<br>').replace('Vías ','Vías<br>').replace('Depuración ','Depuración<br>').replace('Ciclo ','Ciclo<br>');X=x+(20 if x==0 else 2);l=n.count('<br>')+1;o=CAT[sl]['objetivo']
+        t(X,y+a+12,z,n,'n',et='h3',st='line-height:.96;');t(X+1,y+a+19+z*.96*l,18,f'{pes(prec(sl))}<br><span style="font-weight:500;font-size:16px">{o.replace(" ","<br>",1) if len(o)>17 and w<300 else o}</span>','f',st='line-height:1.25;')
+    t(20,4140,34,'¿No sabes cuál?','n',et='h2');t(20,4180,17,'Cuéntanos por WhatsApp y te ayudamos a escoger.',w=340);p.boton(20,4246,'Escribir por WhatsApp','var(--mic)',z=18,w=350);pie(p,4390);return p
 def pli_m(h):
     h.tapa('magu',300,410,290,-10,(0,6));h.tapa('pen1',60,400,360,38,(0,6))
     h.pig('mic',h.pol([(-60,-60),(450,-60),(450,374),(-60,388)]),1.18,'mojado',1,g=4,charco=.9,amp=.4);h.nuevo();h.prensada('pen3',226,300,280,24,7,'#3a1410');h.delante()
     tira(h,20,408,84,'mic',W=520)
     for i,(sl,x,y,w,a,g,z,e) in enumerate(MM):
         if i==0: h.L[:]=1;r=J.loads(J.dumps(R[sl]));r['frasco']=[.5,.60,.72,4];imprime(h,r,w,a,x,y,3,sl)
-        else: rt(h,sl,x,y,w,a,g,i,3,e,[.3,.62,.74,-7] if sl=='revitasex' else None)
-    h.nuevo();h.tapa('magu',300,4480,230,0,(0,6));h.pig('mic',h.pol([(-60,4160),(450,4150),(450,4500),(-60,4500)]),1.25,'mojado',9,g=2,charco=.7,amp=.4);h.nuevo()
+        else: rt(h,sl,x,y,w,a,g,i,3,e,[.64,.58,.72,0] if sl=='calculos-biliares' else None)
+    h.nuevo();h.tapa('magu',300,4670,230,0,(0,6));h.pig('mic',h.pol([(-60,4350),(450,4340),(450,4690),(-60,4690)]),1.25,'mojado',9,g=2,charco=.7,amp=.4);h.nuevo()
 # ------------------------------------------------------------------ Producto
 def giro(p,x,y,w,caja,lab,man):
     p.t(lab[0]+(0 if p.W<700 else 46),lab[1]+(26 if p.W<700 else 12),19,'Gíralo','f',c='papel',st='opacity:0',et='span')
@@ -87,9 +87,9 @@ def pr_e():
     t(1000,2270,54,'Qué cuidar','n',et='h2');t(1002,2336,21,LEY,w=380);t(1002,2470,21,MED,w=380)
     t(60,2860,54,'Envío','n',et='h2');t(62,2924,22,'$150 a todo México. Gratis desde $1,500: con este frasco llevas $200.',w=340);t(62,3026,19,'Te avisamos por correo cuando se prepara y cuando sale, con tu guía.',w=330)
     t(520,2860,54,'Otras Microdosis','n',et='h2')
-    for i,sl in enumerate(OTR): x,y=OX[i];t(x,y+264,23,corto(sl).replace('Ciclo ','Ciclo<br>').replace('Vías ','Vías<br>').replace('Propóleo ','Propóleo<br>'),'n',st='line-height:.95;');t(x,y+(316 if ' ' in corto(sl) else 292),19,pes(prec(sl)),'f')
+    for i,sl in enumerate(OTR[:5]): x,y=OX[i];t(x,y+OA[i]+12,28,corto(sl).replace('Ciclo ','Ciclo<br>').replace('Vías ','Vías<br>').replace('Propóleo ','Propóleo<br>'),'n',st='line-height:.95;');t(x,y+OA[i]+(72 if ' ' in corto(sl) else 46),19,pes(prec(sl)),'f')
     pie(p,3450);return p
-OX=[(520,2950),(700,3010),(900,2940),(1080,3000),(1240,2930),(1180,3000)];OX=[(520,2946),(672,2976),(826,2940),(980,2972),(1130,2944),(1284,2970)]
+OX=[(520,2950),(704,3010),(868,2940),(1060,2990),(1262,2956)];OW=[176,150,184,194,150];OA=[290,210,270,290,220]
 def nota_(h,C): return h
 def gotas10(h,P,r,col='papel'):
     for i,(x,y) in enumerate(P): h.tapa_gota(x,y,r)
@@ -100,10 +100,10 @@ def ppr_e(h):
     q=Lam(860,560,h.S,77);q.pig(tono('mic',.35,'cui'),q.rec(-99,-99,999,700),.42,'mojado',1,g=8,charco=.7);q.frasco('microdosis-relax',430,58,1190,0);h.retazo(q,990,1270,-1.6,[(8,0),(858,10),(850,558),(0,546)],9);h.prensada('flor',560,1660,520,-20,10,'#4a1420')
     # de día a noche, diez gotas que se revelan
     for i,(x,y) in enumerate(G10(1)): h.gotas_L(x,y,30)
-    h.pig(tono('aro',.35,'neg'),h.pol([(-120,1590),(1600,1570),(1600,2190),(-120,2200)]),1.,'mojado',5,g=3,charco=.5,deg=(0,0,1200,0,.55,1.45));h.nuevo()
+    h.pig(tono('aro',.16,'cui'),h.pol([(-120,1590),(1600,1570),(1600,2190),(-120,2200)]),1.,'mojado',5,g=3,charco=.5,deg=(0,0,1200,0,.55,1.45));h.nuevo()
     # dos cucharadas
-    h.tapa('cuch',600,2790,540,-8,(0,2));h.tapa('cuch',736,2800,540,8,(0,2));h.pig(tono('mic',.2,'cbd'),h.eli(676,2510,280,290,8),.95,'mojado',7,g=20,charco=.9,amp=.8);h.nuevo();h.frasco('microdosis-relax',430,2580,300,-9)
-    for i,sl in enumerate(OTR): x,y=OX[i];rt(h,sl,x-4,y,176,250,(-3,2,-1.5,3,-2,1.6)[i],i,6)
+    h.tapa('cuch',600,2790,540,-8,(0,2));h.tapa('cuch',736,2800,540,8,(0,2));h.pig(tono('mic',.2,'cui'),h.eli(676,2510,280,290,8),.95,'mojado',7,g=20,charco=.9,amp=.8);h.nuevo();h.frasco('microdosis-relax',430,2580,300,-9)
+    for i,sl in enumerate(OTR[:5]): x,y=OX[i];rt(h,sl,x-4,y,OW[i],OA[i],(-1.6,1.4,-1.2,0,1.5)[i],i,6)
     h.tapa('flor',1000,3740,460,0,(0,7));h.pig(tono('mic',.35,'cui'),h.pol([(-120,3400),(700,3385),(1600,3410),(1600,3820),(-120,3820)]),1.3,'mojado',9,g=2,charco=.7,amp=.6);h.nuevo()
 def G10(e): return [(104+i*66,1772+290*math.sin(i/9*1.5)) for i in range(10)] if e else [(40+i*34.5,1952+120*math.sin(i/9*1.5)) for i in range(10)]
 def pr_m():
@@ -126,8 +126,8 @@ def ppr_m(h):
     h.pig(tono('mic',.35,'cui'),h.rec(-90,-90,480,852),1.16,'mojado',1,g=66,charco=.9,amp=.4,deg=(0,0,390,840,1.1,.94));h.nuevo()
     q=Lam(372,290,h.S,77);q.pig(tono('mic',.35,'cui'),q.rec(-99,-99,500,500),.42,'mojado',1,g=8,charco=.7);q.frasco('microdosis-relax',186,30,620,0);h.retazo(q,195,1300,-1.8,[(5,0),(371,6),(367,289),(0,283)],6)
     for x,y in G10(0): h.gotas_L(x,y,15)
-    h.pig(tono('aro',.35,'neg'),h.pol([(-60,1600),(450,1590),(450,2160),(-60,2170)]),1.,'mojado',5,g=3,charco=.5,amp=.4,deg=(0,1600,0,2150,.9,1.5));h.nuevo()
-    h.tapa('cuch',232,2690,318,-8,(0,1));h.tapa('cuch',300,2696,318,8,(0,1));h.pig(tono('mic',.2,'cbd'),h.eli(266,2540,122,172,4),.95,'mojado',7,g=20,charco=.9,amp=.35);h.nuevo();h.frasco('microdosis-relax',84,2560,210,-8)
+    h.pig(tono('aro',.16,'cui'),h.pol([(-60,1600),(450,1590),(450,2160),(-60,2170)]),1.,'mojado',5,g=3,charco=.5,amp=.4,deg=(0,1600,0,2150,.9,1.5));h.nuevo()
+    h.tapa('cuch',232,2690,318,-8,(0,1));h.tapa('cuch',300,2696,318,8,(0,1));h.pig(tono('mic',.2,'cui'),h.eli(266,2540,122,172,4),.95,'mojado',7,g=20,charco=.9,amp=.35);h.nuevo();h.frasco('microdosis-relax',84,2560,210,-8)
     for i,sl in enumerate(OTR[:4]): x,y=OM4[i];rt(h,sl,x-4,y,166,220,(-2.4,1.8,1.6,-2)[i],i,4)
     h.tapa('flor',300,4460,330,0,(0,5));h.pig(tono('mic',.35,'cui'),h.pol([(-60,4110),(450,4100),(450,4460),(-60,4460)]),1.3,'mojado',9,g=2,charco=.7,amp=.4);h.nuevo()
 # ------------------------------------------------------------------ Bolsa: cada producto deja su sombra en la misma hoja
@@ -178,13 +178,13 @@ def bo_0():
 def pbo_0(h):
     h.L[:]=1
     for i,(s,x,y,a,g) in enumerate((('microdosis-relax',96,270,200,-7),('aromazen-lavanda-cbd',210,262,180,6),('cannabidiol-full-spectrum-100mg',312,276,206,-4))): h.huella(s,x,y,a,g,1.4,.9)
-    h.pig(tono('cbd',.12,'tin'),h.rec(-60,146,450,392),.24,'mojado',1,g=3,charco=.5,amp=.4);h.nuevo()
+    h.pig(tono('cbd',.0),h.rec(-60,146,450,392),.24,'mojado',1,g=3,charco=.5,amp=.4);h.nuevo()
 # ------------------------------------------------------------------ Datos y pago: la misma hoja, más revelada en cada paso
 def pasos(p,x,y,w,act,ch=0):
     for i,n in enumerate(('Datos','Envío','Pago')): p.t(x+i*w/3+(12 if ch else 18),y+(11 if ch else 14),18 if ch else 24,n,'f',c='papel' if i<=act else 'tinta',et='li')
 def ppasos(h,x,y,w,a,act):
     h.L[:]=1;h.tapa('hel1',x-6,y+a/2,w*1.04,91,(0,1.5))
-    for i in range(3): h.pig(tono('tin',.1,'aro'),h.rec(x+i*w/3,y+(i%2)*3,x+(i+1)*w/3+.8,y+a+(i%3)*2),(1.35 if i==act else .95) if i<=act else .2,'corte',90+i,g=90,charco=0,cerda=.1)
+    for i in range(3): h.pig(tono('tin',.0),h.rec(x+i*w/3,y+(i%2)*3,x+(i+1)*w/3+.8,y+a+(i%3)*2),(1.35 if i==act else .95) if i<=act else .2,'corte',90+i,g=90,charco=0,cerda=.1)
     h.nuevo()
 def campo(p,x,y,w,et,val='',ay='',est=''): p.crudo(f'<label class="campo {est}" style="left:{x}px;top:{y}px;width:{w}px"><span>{et}</span><i>{val}</i>{f"<small>{ay}</small>" if ay else ""}</label>')
 def resumen(p,x,y,w,ch=0):

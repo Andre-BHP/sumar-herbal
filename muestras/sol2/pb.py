@@ -47,7 +47,7 @@ def pinta_b(h):
     h.frasco('desodorante-de-coco-roll-on-60g',492,238,170,-9);h.frasco('cannabidiol-full-spectrum-100mg',888,190,230,6);h.frasco('antioxidante-13-1',1330,215,290,-8);h.frasco('aromazen-lavanda-cbd',130,745,330,-6);h.delante();h.frasco('microdosis-relax',1330,770,640,5)
     tallo_(h,[(1290,1010),(1400,1180),(1408,1650),(900,1760),(60,1830),(40,2380),(760,2400),(985,2620),(960,3380),(1380,3470),(1412,4240),(1424,4700),(1418,5480),(1390,5690),(1200,5712),(20,5712)],['mic','mic','aro','aro','cbd','cbd','cui','tin','tin','tin','mic','mic'])
     M=[('microdosis-hipertension',150,1330,220,300,-5),('microdosis-diabetes',345,1290,200,230,3),('microdosis-colitis',545,1340,240,280,-2),('microdosis-gastritis',770,1290,230,240,2),('calculos-biliares',965,1345,190,290,-4),('depuracion-de-higado',1175,1300,260,250,3),('propoleo-natural',1330,1420,200,230,-3),('microdosis-artritis',240,1590,210,270,4),('microdosis-relax',440,1570,230,220,-3),('varices-circulacion',655,1590,210,250,5),('vias-respiratorias',850,1590,190,280,-2),('ciclo-menstrual',1035,1580,220,240,3),('revitasex',1230,1620,230,210,-4)]
-    for i,m in enumerate(M): rt(h,*m,i)
+    for i,m in reversed(list(enumerate(M))): rt(h,*m,i)
     c('aro','lav2',160,2170,1240,86,1.15,(0,0),frente=1);c('aro','lav3',1420,2250,760,-80,.55,(3,9))
     for i,(sl,x,y,a,g) in enumerate((('aromazen-canela-cbd',370,2150,300,74),('aromazen-lavanda-cbd',645,2130,290,-82),('aromazen-menta-cbd',905,2160,300,80),('aromazen-romero-cbd',1180,2140,300,-72))): h.frasco(sl,x,y,a,g)
     h.tapa('can2',1230,3300,820,-6,(0,6));h.pig('cbd',h.pol([(1040,2420),(1420,2410),(1400,3380),(1060,3360)]),.95,'mojado',7,g=88,charco=.8,amp=.8);h.nuevo();h.frasco('cannabidiol-full-spectrum-1000mg',1160,2620,470,-5);h.frasco('cannabidiol-full-spectrum-100mg',1310,3080,430,7)
@@ -84,7 +84,7 @@ def pinta_bm(h):
     h.frasco('desodorante-de-coco-roll-on-60g',104,222,96,-9);h.frasco('cannabidiol-full-spectrum-100mg',266,170,140,6);h.frasco('antioxidante-13-1',350,170,130,-8);h.frasco('aromazen-lavanda-cbd',62,520,200,-6);h.delante();h.frasco('microdosis-relax',300,612,270,5)
     tallo_(h,[(376,820),(380,1000),(10,1780),(376,1830),(378,2480),(385,3060),(384,3400),(380,3520),(378,4180),(376,4900),(384,5500),(300,5588),(80,5590),(36,5680),(36,5880)],['mic','mic','aro','aro','cbd','cui','tin','tin','mic','mic'],2.6)
     M=[('microdosis-hipertension',90,1106,150,200,-5),('microdosis-diabetes',208,1080,126,150,3),('microdosis-colitis',318,1120,150,180,-3),('microdosis-gastritis',68,1270,130,150,3),('calculos-biliares',196,1250,120,190,-4),('depuracion-de-higado',314,1280,156,160,3),('propoleo-natural',80,1410,140,140,-3),('microdosis-artritis',206,1420,118,170,4),('microdosis-relax',318,1430,140,150,-4),('varices-circulacion',84,1560,146,160,3),('vias-respiratorias',208,1580,112,170,-2),('ciclo-menstrual',320,1580,140,150,3),('revitasex',290,1720,180,130,-3)]
-    for i,m in enumerate(M): rt(h,*m,i,3)
+    for i,m in reversed(list(enumerate(M))): rt(h,*m,i,3)
     c('aro','lav2',120,2480,566,2,1.15,frente=1)
     for i,(sl,a,g) in enumerate((('aromazen-canela-cbd',190,78),('aromazen-lavanda-cbd',186,-84),('aromazen-menta-cbd',190,82),('aromazen-romero-cbd',186,-76))): h.frasco(sl,118,2022+i*122,a,g)
     h.tapa('can2',290,3010,430,-6,(0,4));h.pig('cbd',h.pol([(196,2650),(450,2640),(450,3080),(204,3090)]),.95,'mojado',7,g=88,charco=.8,amp=.4);h.nuevo();h.frasco('cannabidiol-full-spectrum-1000mg',256,2800,270,-5);h.frasco('cannabidiol-full-spectrum-100mg',336,2930,240,7)

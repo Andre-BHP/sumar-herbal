@@ -43,9 +43,9 @@ def pinta_e(h):
     h.tapa('lav1',300,2080,1050,-5,(0,3));h.tapa('lav3',150,2060,900,7,(2,9));h.tapa('lav1',420,1500,420,16,(8,18))
     h.pig('aro',h.uni(h.pol([(-120,-120),(655,-120),(640,500),(520,1060),(-120,1060)]),h.pol([(-120,700),(520,900),(440,2060),(-120,2110)])),1.12,'mojado',1,g=86,charco=.9)
     h.pig('cui',h.pol([(612,-140),(1600,-140),(1600,470),(560,470)]),1.12,'mojado',2,g=4,charco=.8)
-    h.pig('cbd',h.pol([(972,400),(1600,390),(1600,800),(972,800)]),.95,'mojado',3,g=20,charco=.6,amp=.8)
-    h.pig('mic',h.uni(h.pol([(590,390),(985,410),(1010,1020),(500,1000)]),h.pol([(900,616),(1236,620),(1256,800),(1010,1020),(900,960)])),1.05,'mojado',4,g=95,charco=.8,amp=.9)
-    h.pig('tin',h.pol([(960,750),(1600,760),(1600,1010),(960,1030)]),1.1,'mojado',5,g=-6,charco=.7,amp=.8)
+    h.pig('cbd',h.uni(h.pol([(976,400),(1600,390),(1600,640),(976,634)]),h.pol([(1236,520),(1600,520),(1600,782),(1258,782)])),.95,'mojado',3,g=20,charco=.6,amp=.8)
+    h.pig('mic',h.uni(h.pol([(590,390),(985,410),(1010,1020),(500,1000)]),h.pol([(900,622),(1244,628),(1262,782),(900,790)])),1.05,'mojado',4,g=95,charco=.8,amp=.9)
+    h.pig('tin',h.pol([(996,770),(1600,766),(1600,1010),(990,1030)]),1.1,'mojado',5,g=-6,charco=.7,amp=.8)
     h.nuevo()
     h.frasco('microdosis-relax',740,730,400,-5);h.frasco('cannabidiol-full-spectrum-100mg',1345,600,330,11);h.frasco('desodorante-de-coco-roll-on-60g',1330,230,250,-9);h.frasco('revitalizador-13-1',1350,892,250,72)
     h.frasco('aromazen-lavanda-cbd',150,770,1010,7);h.delante();h.prensada('lav3',420,1080,900,-32,16,'#221a30',b=(0,1));h.delante();h.prensada('bug2',820,480,210,-60,10,'#4a1428',anc=(.5,.5))
@@ -59,7 +59,7 @@ def pinta_e(h):
     h.tapa('can2',900,3060,760,-24,(0,8));h.pig('cbd',h.pol([(-120,2250),(1010,2200),(1600,2170),(1600,3010),(700,3110),(-120,3110)]),.92,'mojado',7,g=-3,charco=.9);h.nuevo();h.frasco('cannabidiol-full-spectrum-1000mg',1090,2760,1060,9);h.prensada('can1',1480,3080,560,-34,20,'#2b2410',b=(0,2))
     # ---- retazos
     for i,(sl,x,y,w,a,g,f) in enumerate((('desodorante-de-coco-roll-on-60g',200,3470,250,360,-4,0),('desodorante-de-coco-stick-40g',480,3580,260,370,3,1),('crema-corporal-humectante-250g',760,3470,280,380,-2,2),('unguento-analgesico-cbd',1040,3600,270,350,5,3),('lubrisex-natural',1270,3480,200,400,-6,4))):
-        q=Lam(w,a,h.S,60+i);A=tono('cui',(.0,.25,.35,.2,.5)[f],('aro','aro','cbd','neg','mic')[f])
+        q=Lam(w,a,h.S,60+i);A=tono('cui',(.0,.25,.12,.2,.5)[f],('aro','aro','cbd','neg','mic')[f])
         if f in(0,3): q.tapa('bug2',w*.5,a*1.05,a*1.1,(-18,20)[f>0],(0,4));q.pig(A,q.rec(-99,-99,w+99,a+99),1.05,'mojado',1,g=70)
         elif f==1: q.contra(A,'bug1',10,a*.98,a*1.58,-14,1.2,anc=(.03,.96))
         elif f==2: q.tapa('bug1',20,a*.95,a*1.7,-20,(0,3),anc=(.03,.96));[q.pig(A,q.rec(0,a*k/4,w,a*(k+1)/4+.5),.3+.3*k,'corte',1,g=0) for k in range(4)]
@@ -69,13 +69,13 @@ def pinta_e(h):
     h.contra('tin','hel2',430,4700,720,-12,1.1,(0,0));h.frasco('antioxidante-13-1',610,4390,250,0)
     # ---- objetivos
     h.tapa('rom1',30,4880,1420,91,(0,4));h.tapa('lav2',1420,5080,1200,-86,(2,8))
-    for i,(n,k) in enumerate(OBJ): x,y,w,a=OX[i];h.pig(tono('aro',.12,'tin'),h.rec(x,y+(i%2)*4,x+w+.8,y+a+(i%3)*4),{5:1.35,3:.98,2:.80,1:.13}[k],'corte',12,g=90,charco=.12)
+    for i,(n,k) in enumerate(OBJ): x,y,w,a=OX[i];h.pig(tono('aro',.10,'cui'),h.rec(x,y+(i%2)*4,x+w+.8,y+a+(i%3)*4),{5:1.35,3:.98,2:.80,1:.13}[k],'corte',12,g=90,charco=.12)
     h.nuevo()
     # ---- la etiqueta de cerca
     h.pig('mic',h.eli(700,5510,350,240,0),.34,'lavado',14,amp=.6,cerda=0);h.frasco('microdosis-relax',690,5500,640,0);h.prensada('pen2',470,5820,520,8,12,'#3a1c16');[h.gota('mic',985,5336+i*(0,132,240,348)[1]*0+(0,132,240,348)[i],7,1.1,i) for i in range(4)]
     # ---- cómo llega, sobre la última lámina
     for i in range(4): h.tapa('hel1',240+i*345,6085,240,20,(0,2),(.42,.6,.8,1.)[i])
-    h.pig(tono('tin',.12,'aro'),h.pol([(-120,5800),(800,5785),(1600,5810),(1600,6700),(-120,6700)]),1.35,'mojado',15,g=2,charco=.6,amp=.7);h.nuevo()
+    h.pig(tono('tin',.0),h.pol([(-120,5800),(800,5785),(1600,5810),(1600,6700),(-120,6700)]),1.35,'mojado',15,g=2,charco=.6,amp=.7);h.nuevo()
 def celular():
     p=Pag('pa_m',390,6480,2,12);t=p.t;p.cab()
     t(12,62,71,'Herbolaria','n',c='papel',et='h1');t(136,128,44,'de Zapopan','n',c='papel')
@@ -105,8 +105,8 @@ def pinta_m(h):
     h.pig('aro',h.uni(h.pol([(-60,-60),(450,-60),(450,268),(-60,300)]),h.pol([(-60,200),(212,200),(180,462),(-60,474)])),1.12,'mojado',1,g=80,charco=.8,amp=.5)
     h.pig('cui',h.pol([(190,260),(450,240),(450,452),(180,460)]),1.12,'mojado',2,g=4,charco=.8,amp=.4)
     h.pig('mic',h.pol([(-60,430),(196,440),(212,780),(-60,790)]),1.05,'mojado',4,g=95,charco=.8,amp=.4)
-    h.pig('cbd',h.pol([(186,430),(450,425),(450,640),(192,650)]),.95,'mojado',3,g=20,charco=.6,amp=.4)
-    h.pig('tin',h.pol([(190,615),(450,610),(450,850),(180,840)]),1.1,'mojado',5,g=-6,charco=.7,amp=.4)
+    h.pig('cbd',h.pol([(186,430),(450,425),(450,624),(202,628)]),.95,'mojado',3,g=20,charco=.6,amp=.4)
+    h.pig('tin',h.pol([(200,616),(450,614),(450,850),(180,840)]),1.1,'mojado',5,g=-6,charco=.7,amp=.4)
     h.pig('aro',h.pol([(-60,740),(450,800),(450,1440),(-60,1480)]),1.15,'mojado',8,g=88,charco=.9,amp=.5);h.nuevo()
     h.frasco('microdosis-relax',120,655,190,-5);h.frasco('cannabidiol-full-spectrum-100mg',334,560,160,10);h.frasco('desodorante-de-coco-roll-on-60g',346,392,112,-8);h.frasco('revitalizador-13-1',318,724,118,70)
     h.frasco('aromazen-lavanda-cbd',58,298,336,7);h.delante();h.prensada('lav3',180,470,330,-34,8,'#221a30');h.delante()
@@ -114,7 +114,7 @@ def pinta_m(h):
     h.tapa('pen2',-50,1960,620,60,(0,4));h.tapa('pen1',430,1500,400,-70,(4,9));h.pig('mic',h.pol([(-60,1440),(450,1470),(450,2060),(-60,2030)]),1.05,'mojado',6,g=3,charco=.9,amp=.5);h.nuevo();h.frasco('microdosis-colitis',130,1700,215,82);h.frasco('propoleo-natural',270,1800,190,-74);h.frasco('vias-respiratorias',336,1660,150,14)
     h.tapa('can2',60,2820,460,-14,(0,6));h.pig('cbd',h.pol([(-60,2070),(450,2050),(450,2938),(-60,2950)]),.92,'mojado',7,g=-3,charco=.9,amp=.4);h.nuevo();h.frasco('cannabidiol-full-spectrum-1000mg',268,2490,520,9);h.prensada('can1',410,2760,250,-34,10,'#2b2410')
     for i,(sl,x,y,w,a,g,f) in enumerate((('desodorante-de-coco-roll-on-60g',100,3208,170,230,-4,0),('desodorante-de-coco-stick-40g',290,3270,168,230,3,1),('crema-corporal-humectante-250g',104,3544,176,226,-2,2),('unguento-analgesico-cbd',292,3604,166,226,4,3),('lubrisex-natural',230,3890,290,200,-3,4))):
-        q=Lam(w,a,h.S,60+i);A=tono('cui',(.0,.25,.35,.2,.5)[f],('aro','aro','cbd','neg','mic')[f])
+        q=Lam(w,a,h.S,60+i);A=tono('cui',(.0,.25,.12,.2,.5)[f],('aro','aro','cbd','neg','mic')[f])
         if f in(0,3): q.tapa('bug2',w*.5,a*1.05,a*1.1,(-18,20)[f>0],(0,3));q.pig(A,q.rec(-99,-99,w+99,a+99),1.05,'mojado',1,g=70)
         elif f==1: q.contra(A,'bug1',10,a*.98,a*1.58,-14,1.2,anc=(.03,.96))
         elif f==2: q.tapa('bug1',20,a*.95,a*1.7,-20,(0,3),anc=(.03,.96));[q.pig(A,q.rec(0,a*k/4,w,a*(k+1)/4+.5),.3+.3*k,'corte',1,g=0) for k in range(4)]
@@ -122,10 +122,10 @@ def pinta_m(h):
         q.frasco(sl,w*.52,a*.53,a*(.8 if f not in(3,4) else (.46 if f==3 else 1.2)),(5,-6,4,0,84)[f]);h.retazo(q,x,y,g,[(3,0),(w-1,4),(w-4,a-1),(0,a-5)],4)
     h.contra('tin','hel2',70,4520,410,-8,1.1);h.frasco('antioxidante-13-1',112,4330,150,0)
     h.tapa('rom1',210,5180,680,2,(0,4))
-    for i,(n,k) in enumerate(OBJ): y,a=OY[i];h.pig(tono('aro',.12,'tin'),h.rec(20+(i%2)*3,y,370-(i%3)*2,y+a+.6),{5:1.35,3:.98,2:.80,1:.13}[k],'corte',12,g=0,charco=.12)
+    for i,(n,k) in enumerate(OBJ): y,a=OY[i];h.pig(tono('aro',.10,'cui'),h.rec(20+(i%2)*3,y,370-(i%3)*2,y+a+.6),{5:1.35,3:.98,2:.80,1:.13}[k],'corte',12,g=0,charco=.12)
     h.nuevo();h.pig('mic',h.eli(90,5500,170,190),.3,'lavado',14,amp=.4,cerda=0);h.frasco('microdosis-relax',60,5510,470,0)
     for i in range(4): h.tapa('hel1',58,5960+i*66,84,14,(0,.5),(.45,.65,.85,1.)[i])
-    h.pig(tono('tin',.12,'aro'),h.pol([(-60,5765),(450,5750),(450,6600),(-60,6600)]),1.35,'mojado',15,g=2,charco=.6,amp=.4);h.nuevo()
+    h.pig(tono('tin',.0),h.pol([(-60,5765),(450,5750),(450,6600),(-60,6600)]),1.35,'mojado',15,g=2,charco=.6,amp=.4);h.nuevo()
 if __name__=='__main__':
     a=sys.argv[1:] or ['e','m']
     if 'e' in a: escritorio().hazlo(pinta_e)

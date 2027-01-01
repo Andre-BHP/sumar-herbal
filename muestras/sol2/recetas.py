@@ -3,21 +3,21 @@ from imp import *
 import json,zlib
 # parte: lista de [planta, x, y, alto, giro, [desenfoque base, punta], ancla, espejo]   forma: [tipo, ...]   modo: neg = tapó la luz; con = contraprueba
 R={
-'microdosis-relax':dict(modo='con',partes=[['flor',.50,1.10,1.12,-4,[0,0]]],tono=['mic',.35,'cui'],den=1.15,fondo=['lavado',.0,.62,1.,1.1,.20],frasco=[.57,.80,.56,76]),
-'microdosis-hipertension':dict(modo='neg',partes=[['pen1',.08,1.18,1.72,33,[0,9]],['pen2',1.02,1.10,1.0,-20,[10,16]]],tono=['mic',0,None],den=1.,fondo=['sangre'],frasco=[.76,.66,.60,0]),
-'microdosis-diabetes':dict(modo='neg',partes=[['semi',.50,.50,1.02,20,[0,2],[.5,.5]]],tono=['mic',.30,'cbd'],den=1.05,fondo=['charco',.47,.46,.40,.41],frasco=[.76,.70,.50,9]),
-'microdosis-colitis':dict(modo='con',partes=[['cort',.40,.42,1.02,0,[0,0],[.5,.5]]],tono=['mic',.12,'neg'],den=1.1,fondo=None,frasco=[.72,.66,.62,-7]),
-'microdosis-gastritis':dict(modo='neg',partes=[['punt',.62,1.02,1.0,0,[0,3]]],tono=['mic',0,None],den=1.25,fondo=['tira',5],frasco=[.24,.68,.56,0]),
-'microdosis-artritis':dict(modo='neg',partes=[['raiz',.46,-.10,1.22,0,[0,3],[.5,0]]],tono=['mic',.38,'neg'],den=1.,fondo=['seco',90,.04,-.2,.96,.86],frasco=[.72,.70,.52,-12]),
-'calculos-biliares':dict(modo='con',partes=[['pen3',.86,1.55,2.5,-24,[0,0]]],tono=['mic',.25,'neg'],den=1.35,fondo=None,frasco=[.27,.55,.66,0]),
-'varices-circulacion':dict(modo='doble',partes=[['pen2',.30,1.08,1.08,10,[0,2]],['pen2',.46,1.08,1.08,22,[3,8]],['pen2',.62,1.08,1.08,34,[8,16]]],tono=['mic',.45,'aro'],den=.95,fondo=['charco',.52,.52,.50,.45],frasco=[.24,.70,.50,-5]),
-'vias-respiratorias':dict(modo='neg',partes=[['quio',.44,1.06,1.10,2,[0,4]]],tono=['mic',.20,'cui'],den=.85,fondo=['bajada',1.35,.12],frasco=[.76,.76,.42,0]),
-'depuracion-de-higado':dict(modo='con',partes=[['hiju',.42,.98,1.12,-9,[0,0]]],tono=['mic',.10,'cbd'],den=1.15,fondo=None,frasco=[.80,.30,.50,14]),
-'ciclo-menstrual':dict(modo='neg',partes=[['rose',.02,.02,2.05,12,[0,6],[.5,.5]]],tono=['mic',.55,'cui'],den=1.05,fondo=['cuarto',.0,.0,1.0],frasco=[.70,.68,.56,0]),
-'revitasex':dict(modo='neg',partes=[['magu',.50,1.16,1.06,0,[0,12]]],tono=['mic',.22,'neg'],den=1.45,fondo=['charco',.5,1.0,.56,.84],frasco=[.50,.60,.62,0]),
-'propoleo-natural':dict(modo='con',partes=[['fibr',-.06,.50,1.75,82,[0,0],[.5,1.]]],tono=['mic',.62,'cbd'],den=1.0,fondo=None,frasco=[.66,.52,.66,-4]),
+'microdosis-relax':dict(modo='con',partes=[['flor',.50,1.10,1.12,-4,[0,0]]],tono=['mic',.35,'cui'],den=1.15,fondo=['lavado',.0,.62,1.,1.1,.20],frasco=[.57,.72,.70,70]),
+'microdosis-hipertension':dict(modo='neg',partes=[['pen1',.08,1.18,1.72,33,[0,9]],['pen2',1.02,1.10,1.0,-20,[10,16]]],tono=['mic',0,None],den=1.,fondo=['sangre'],frasco=[.70,.60,.80,0]),
+'microdosis-diabetes':dict(modo='con',partes=[['semi',.50,.50,1.15,20,[0,0],[.5,.5]]],tono=['mic',.55,'neg'],den=1.5,fondo=None,frasco=[.72,.62,.74,9]),
+'microdosis-colitis':dict(modo='con',partes=[['cort',.40,.42,1.02,0,[0,0],[.5,.5]]],tono=['mic',.12,'neg'],den=1.1,fondo=None,frasco=[.66,.62,.80,-7]),
+'microdosis-gastritis':dict(modo='neg',partes=[['punt',.62,1.02,1.0,0,[0,3]]],tono=['mic',0,None],den=1.25,fondo=['tira',5],frasco=[.28,.58,.84,0]),
+'microdosis-artritis':dict(modo='neg',partes=[['espa',.10,.98,2.1,0,[0,3],[.5,.5]]],tono=['mic',.18,'neg'],den=1.05,fondo=['seco',90,.04,-.2,.96,.86],frasco=[.72,.62,.74,-8]),
+'calculos-biliares':dict(modo='con',partes=[['pen3',.86,1.55,2.5,-24,[0,0]]],tono=['mic',.25,'neg'],den=1.35,fondo=None,frasco=[.34,.56,.86,0]),
+'varices-circulacion':dict(modo='con',partes=[['magu',.18,.30,.16,0,[0,0]],['magu',.52,.28,.14,0,[0,0]],['magu',.84,.31,.16,0,[0,0]],['magu',.02,.56,.30,0,[0,0]],['magu',.62,.58,.32,0,[0,0]],['magu',.24,1.04,.56,0,[0,0]],['magu',1.05,1.06,.54,0,[0,0]]],tono=['mic',.40,'cui'],den=1.05,fondo=None,frasco=[.68,.62,.74,0]),
+'vias-respiratorias':dict(modo='neg',partes=[['ixtl',.46,.50,1.30,7,[0,4],[.5,.5]]],tono=['mic',.30,'cui'],den=.95,fondo=['bajada',1.35,.12],frasco=[.70,.62,.68,0]),
+'depuracion-de-higado':dict(modo='con',partes=[['espa',.38,.38,.98,0,[0,0],[.5,.5]]],tono=['mic',.10,'neg'],den=1.0,fondo=None,frasco=[.73,.62,.72,7]),
+'ciclo-menstrual':dict(modo='con',partes=[['rose',.40,.40,1.02,12,[0,0],[.5,.5]]],tono=['cui',.12,'mic'],den=.7,fondo=None,frasco=[.70,.62,.74,0]),
+'revitasex':dict(modo='neg',partes=[['magu',.50,1.0,.52,0,[0,2]]],tono=['mic',.30,'neg'],den=1.15,fondo=['charco',.5,1.0,.56,.84],frasco=[.50,.58,.78,0]),
+'propoleo-natural':dict(modo='con',partes=[['fibr',-.06,.50,1.75,82,[0,0],[.5,1.]]],tono=['cbd',.10,'mic'],den=1.15,fondo=None,frasco=[.66,.55,.84,-4]),
 }
-PARTES={'Microdosis':['magu','pen1','pen2','pen3','punt','rose','quio','flor','raiz','hiju','semi','fibr','cort'],'Tinturas':['hel1','hel2','pla1','pla2'],'Aromaterapia':['lav1','lav2','lav3'],'CBD':['can1','can2'],'Cuidado personal':['bug1','bug2']}
+PARTES={'Microdosis':['magu','pen1','pen2','pen3','punt','rose','quio','flor','raiz','espa','ixtl','semi','fibr','cort'],'Tinturas':['hel1','hel2','pla1','pla2'],'Aromaterapia':['lav1','lav2','lav3'],'CBD':['can1','can2'],'Cuidado personal':['bug1','bug2']}
 COLOR={'Microdosis':'mic','Tinturas':'tin','Aromaterapia':'aro','CBD':'cbd','Cuidado personal':'cui'}
 def auto(slug,linea,usadas=()):
     """receta para un producto que nadie dibujó: sale de su nombre, así que siempre es la misma, y evita las partes ya usadas en su línea"""
@@ -25,7 +25,7 @@ def auto(slug,linea,usadas=()):
     pt=[[n,x,1.06,r.uniform(1.0,1.5),g,[0,r.uniform(1,8)]]]
     if modo=='doble': pt+=[[n,x+.12*k,1.06,pt[0][3],g+11*k,[3*k,7*k]] for k in(1,2)]
     F=[['sangre'],['charco',.5,.5,.5,.46],['tira',int(r.integers(4,7))],['seco',90,.04,-.2,.96,.9],['bajada',1.3,.15],['cuarto',float(r.integers(2)),0.,1.05]]
-    return dict(modo=modo,partes=pt,tono=[COLOR[linea],r.uniform(0,.35),['neg','aro','cui','cbd'][r.integers(4)]],den=r.uniform(.85,1.3),fondo=None if modo=='con' else F[r.integers(len(F))],frasco=[fx,r.uniform(.6,.75),r.uniform(.48,.64),float(r.choice([0,0,-8,9]))])
+    return dict(modo=modo,partes=pt,tono=[COLOR[linea],r.uniform(0,.35),['neg','aro','cui'][r.integers(3)]],den=r.uniform(.85,1.3),fondo=None if modo=='con' else F[r.integers(len(F))],frasco=[fx,r.uniform(.6,.75),r.uniform(.48,.64),float(r.choice([0,0,-8,9]))])
 def fondo(h,F,A,den,W,H,X0=0,Y0=0,sem=1):
     k,*a=F;X=lambda u:X0+u*W;Y=lambda u:Y0+u*H
     if k=='sangre': h.pig(A,h.rec(X(-.3),Y(-.3),X(1.3),Y(1.3)),den,'mojado',sem,g=62,charco=.8,deg=(X(0),Y(1),X(1),Y(0),1.15,.72))

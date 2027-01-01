@@ -27,6 +27,7 @@ Solo muestras en `muestras/sol2`; la tienda no se tocó y nada se ha subido. Not
 - [x] Línea, Producto, Bolsa, Datos y Pago: `capturas/mano_sol2_1.png`, `mano_sol2_4.png` a `mano_sol2_6.png`
 - [x] Frasco que se gira: `capturas/mano_sol2_giro.mp4`
 - [x] Pruebas de silueta y comparación: `capturas/mano_sol2_7.png` y `mano_sol2_compara.png`
+- [x] Impresiones que recordaban cuerpo, sangre o cannabis, cambiadas; línea con frascos grandes y nombre afuera; mezclas sin verde, azul ni cobre
 - [ ] **André escoge portada.** Después: resto de la tienda y panel.
 - Espera a André: fotos traseras y medidas de los 28 productos.
 
