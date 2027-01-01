@@ -14,7 +14,7 @@ R={
 'vias-respiratorias':dict(modo='neg',partes=[['quio',.44,1.06,1.10,2,[0,4]]],tono=['mic',.20,'cui'],den=.85,fondo=['bajada',1.35,.12],frasco=[.76,.76,.42,0]),
 'depuracion-de-higado':dict(modo='con',partes=[['hiju',.42,.98,1.12,-9,[0,0]]],tono=['mic',.10,'cbd'],den=1.15,fondo=None,frasco=[.80,.30,.50,14]),
 'ciclo-menstrual':dict(modo='neg',partes=[['rose',.02,.02,2.05,12,[0,6],[.5,.5]]],tono=['mic',.55,'cui'],den=1.05,fondo=['cuarto',.0,.0,1.0],frasco=[.70,.68,.56,0]),
-'revitasex':dict(modo='neg',partes=[['magu',.50,1.16,1.06,0,[0,12]]],tono=['mic',.22,'neg'],den=1.45,fondo=['seco',0,-.2,.14,1.2,.93],frasco=[.50,.56,.62,0]),
+'revitasex':dict(modo='neg',partes=[['magu',.50,1.16,1.06,0,[0,12]]],tono=['mic',.22,'neg'],den=1.45,fondo=['charco',.5,1.0,.56,.84],frasco=[.50,.60,.62,0]),
 'propoleo-natural':dict(modo='con',partes=[['fibr',-.06,.50,1.75,82,[0,0],[.5,1.]]],tono=['mic',.62,'cbd'],den=1.0,fondo=None,frasco=[.66,.52,.66,-4]),
 }
 PARTES={'Microdosis':['magu','pen1','pen2','pen3','punt','rose','quio','flor','raiz','hiju','semi','fibr','cort'],'Tinturas':['hel1','hel2','pla1','pla2'],'Aromaterapia':['lav1','lav2','lav3'],'CBD':['can1','can2'],'Cuidado personal':['bug1','bug2']}

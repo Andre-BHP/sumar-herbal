@@ -15,9 +15,10 @@ class Pag:
         """la lámina en tramos: el primero llega con la página, los demás al acercarse"""
         import glob;o=[]
         for g in sorted(glob.glob(f[:-5]+'-*.webp')):
-            i=int(g[-6]);a,b=s.corte[i],s.corte[i+1];o.append(f'<img class=lam src="{g.replace(chr(92),"/")}" alt="" style="top:{a}px;height:{b-a}px" {"fetchpriority=high" if i==0 else "loading=lazy decoding=async"}>')
+            i=int(g[-6]);a=s.corte[i];g=g.replace(chr(92),'/');x0,y0,x1,y1=s.caja[g];o.append(f'<img class=lam {"data-" if i else ""}src="{g}" alt="" style="left:{x0:g}px;top:{a+y0:g}px;width:{x1-x0:g}px;height:{y1-y0:g}px" decoding=async {"" if i else "fetchpriority=high"}>')
         return ''.join(o)
-    def parte(s,f,a,q):
+    caja={}
+    def parte(s,f,a,q):                                # lo de enfrente se recorta a donde hay algo: menos que decodificar
         import glob
         for g in glob.glob(f[:-5]+'-*.webp'): os.remove(g)
         ch=s.W<700;s.corte=[0]
@@ -26,11 +27,11 @@ class Pag:
         for i in range(len(s.corte)-1):
             z=a[int(s.corte[i]*s.S):int(s.corte[i+1]*s.S)]
             if z.shape[2]==4 and z[:,:,3].max()<4: continue
-            n=f'{f[:-5]}-{i}.webp';Image.fromarray(z).save(n,quality=q,method=6);T+=os.path.getsize(n);print('  tramo',i,os.path.getsize(n)//1024,'KB',flush=True)
+            n=f'{f[:-5]}-{i}.webp';im=Image.fromarray(z);bb=(im.getchannel('A').point(lambda v:255 if v>6 else 0).getbbox() if z.shape[2]==4 else None) or (0,0,im.width,im.height);im.crop(bb).save(n,quality=q,method=6);s.caja[n]=[v/s.S for v in bb];T+=os.path.getsize(n);print('  tramo',i,os.path.getsize(n)//1024,'KB',flush=True)
         os.remove(f)if 0 else None
     def arma(s,fondo=True):
         f=f'f/{s.n}.webp';g=f'f/{s.n}_d.webp'
-        open(f'{s.n}.html','w',encoding='utf-8').write(f'''<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=base.css><style>body{{position:relative;width:{s.W}px;height:{s.H}px;overflow:hidden;}}.lam{{position:absolute;left:0;width:100%;pointer-events:none}}{s.extra}</style><body class="{'m' if s.W<700 else 'e'}">{s.tiras(f) if fondo else ''}{"".join(s.t_)}{s.tiras(g) if fondo and os.path.exists(g) else ''}''')
+        open(f'{s.n}.html','w',encoding='utf-8').write(f'''<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=preload as=font type=font/woff2 crossorigin href=../../web/public/fuentes/shippori-800.woff2><link rel=preload as=font type=font/woff2 crossorigin href=../../web/public/fuentes/sofia-sans.woff2><link rel=stylesheet href=base.css><style>body{{position:relative;width:{s.W}px;height:{s.H}px;overflow:hidden;}}.lam{{position:absolute;left:0;width:100%;pointer-events:none}}{s.extra}</style><body class="{'m' if s.W<700 else 'e'}">{s.tiras(f) if fondo else ''}{"".join(s.t_)}{s.tiras(g) if fondo and os.path.exists(g) else ''}{TRAMOS}''')
     def hazlo(s,pinta,q=68,**kw):
         s.arma(False);R=json.loads(subprocess.run(['node','rect.mjs',s.n+'.html',str(s.W)],capture_output=True,text=True,encoding='utf-8').stdout);h=Lam(s.W,s.H,s.S,s.sem,**kw);h.R=R
         h.calla([r['r'] for r in R if r['q']=='1']);pinta(h);o=h.fin(f'f/{s.n}.webp',q);g=f'f/{s.n}_d.webp';s.parte(f'f/{s.n}.webp',(np.clip(o,0,1)**(1/2.2)*255).astype(np.uint8)[:,:,:3],q)
@@ -45,4 +46,5 @@ class Pag:
             if p<lim: mal.append((round(p,1),r['z'],r['t'][:26]))
             if x1>s.W*s.S+2 or x0<-2: mal.append(('fuera',r['t'][:26],r['r']))
         print(s.n,'contraste mínimo bajo en:',mal or 'nada',flush=True);subprocess.run(['node','foto.mjs',s.n+'.html',f'f/{s.n}_foto.png',str(s.W),str(s.S if s.S<2 else 2)])
+TRAMOS="""<script>addEventListener('load',()=>{const o=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.src=e.target.dataset.src;o.unobserve(e.target)}}),{rootMargin:'1400px 0px'});document.querySelectorAll('img[data-src]').forEach(i=>o.observe(i))})</script>"""   # los tramos de abajo esperan a que cargue la página
 LOGO='logo-96.webp'

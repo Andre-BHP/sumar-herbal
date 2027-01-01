@@ -35,18 +35,18 @@ class Hoja:
 def main():
     M=lambda n,w=404: foto(n+'_foto',0,844,w)
     h=Hoja('Impresión de sol 2: todo en una vista','Muestras, nada publicado. André escoge portada.')
-    for n,r in(('pa','Portada A, «Una sola hoja»'),('pb','Portada B, «Contraprueba»')): h.fila([foto(n+'_e_foto',0,900,1270),foto(n+'_m_foto',0,844,404)],[r,'En celular'])
+    for n,r in(('pa','Portada A, Una sola hoja'),('pb','Portada B, Contraprueba')): h.fila([foto(n+'_e_foto',0,900,1270),foto(n+'_m_foto',0,844,404)],[r,'En celular'])
     h.fila([foto('li_e_foto',0,900,837),foto('pr_e_foto',0,900,837)],['Línea Microdosis','Producto'])
     h.fila([foto('bo_e_foto',0,900,837),foto('pg_e_foto',0,900,837)],['Bolsa','Pago'])
     h.fila([M(n) for n in('li_m','pr_m','bo_m','da_m')],['Línea','Producto','Bolsa','Datos']);h.sal('mano_sol2_1')
-    for k,(n,r) in enumerate((('pa','Portada A, «Una sola hoja»'),('pb','Portada B, «Contraprueba»'))):
-        h=Hoja(r+', completa');H=6460 if n=='pa' else 6330;a=H/2
+    for k,(n,r) in enumerate((('pa','Portada A, Una sola hoja'),('pb','Portada B, Contraprueba'))):
+        h=Hoja(r+', completa');H=6460 if n=='pa' else 6330;a=3100 if n=='pa' else 2960
         h.fila([foto(n+'_e_foto',0,a,837),foto(n+'_e_foto',a,H,837)],['Computadora, arriba','Computadora, abajo']);L=Image.open(f'f/{n}_m_foto.png').height/2/4;h.fila(cols(n+'_m',L,4,404),['Celular, de arriba abajo','','','']);h.sal(f'mano_sol2_{k+2}')
     h=Hoja('Línea Microdosis','Trece fórmulas, trece impresiones. El filtro es una tira de prueba: más oscuro, más productos.');h.fila([foto('li_e_foto',0,1780,837),foto('li_e_foto',1780,3560,837)]);h.fila(cols('li_m',1110,4,404),['Celular','','','']);h.sal('mano_sol2_4')
     h=Hoja('Producto','El frasco se toca y se gira; el video es mano_sol2_giro.mp4.');h.fila([foto('pr_e_foto',0,1840,837),foto('pr_e_foto',1840,3680,837)]);h.fila(cols('pr_m',1100,4,404),['Celular','','','']);h.fila([foto('../f/video/'+x,0,844,404) for x in('0055','0095','0190','0220')],['Girado','Al otro lado','Doble toque','Y girado de cerca']);h.sal('mano_sol2_5')
     h=Hoja('Bolsa, datos y pago','La bolsa es una lámina con una franja por producto. Los botones de pago son marcadores: los dibuja cada proveedor.')
     h.fila([foto('bo_e_foto',0,960,837),foto('pg_e_foto',0,1060,837)],['Bolsa','Pago']);h.fila([foto(n+'_foto',0,None,404) for n in('bo_0','bo_1','bo_m','da_m')],['Bolsa vacía','Un producto','Cuatro','Datos']);h.fila([foto('bo_8_foto',0,None,404),foto('pg_m_foto',0,None,404)],['Ocho productos','Pago']);h.sal('mano_sol2_6')
-    h=Hoja('Las pruebas','Diez vistas en celular, sin texto y en gris.')
+    h=Hoja('Las pruebas','Diez vistas en celular, sin texto y en gris: seis pantallas, las dos portadas y los estados de la bolsa.')
     N=['pa_m','pb_m','li_m','pr_m','bo_m','bo_0','bo_1','bo_8','da_m','pg_m'];R=['Portada A','Portada B','Línea','Producto','Bolsa','Vacía','Uno','Ocho','Datos','Pago']
     for a in(0,5): h.fila([foto('min_'+n,0,844,318) for n in N[a:a+5]],R[a:a+5])
     h.y=h.par(50,h.y,'Sin nada de pigmento: portada A, línea, producto, bolsa y pago.',30)+14;h.fila([foto(f'sp_{n}_foto',0,844,318) for n in('pa_m','li_m','pr_m','bo_m','pg_m')])

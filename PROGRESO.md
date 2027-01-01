@@ -18,6 +18,18 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
 - Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
+## Impresión de sol, segunda vuelta (2026-12-31)
+
+Solo muestras en `muestras/sol2`; la tienda no se tocó y nada se ha subido. Notas: `muestras/sol2/NOTAS.md`.
+
+- [x] Ocho formas y trece Microdosis distintas: `capturas/mano_sol2_formas.png`
+- [x] Dos portadas completas, a 390 y 1440: `capturas/mano_sol2_2.png` y `mano_sol2_3.png`
+- [x] Línea, Producto, Bolsa, Datos y Pago: `capturas/mano_sol2_1.png`, `mano_sol2_4.png` a `mano_sol2_6.png`
+- [x] Frasco que se gira: `capturas/mano_sol2_giro.mp4`
+- [x] Pruebas de silueta y comparación: `capturas/mano_sol2_7.png` y `mano_sol2_compara.png`
+- [ ] **André escoge portada.** Después: resto de la tienda y panel.
+- Espera a André: fotos traseras y medidas de los 28 productos.
+
 ## Impresión de sol, paso 2: la tienda (2026-12-31)
 
 Rama local `impresion-de-sol`, sin subir ni publicar. Hoja: `capturas/mano_sol_2.png`.
@@ -28,7 +40,7 @@ Rama local `impresion-de-sol`, sin subir ni publicar. Hoja: `capturas/mano_sol_2
 - [x] axe sin violaciones; contraste sobre pigmento de 4.6 o más; zonas de toque de 48 px.
 - [x] Contra la publicada, celular lento simulado: portada recorrida de 1603 a 715 KB y de 47 a 58 cuadros por segundo; la línea ya no brinca (0.238 a 0.001).
 - Peor que la publicada: portada al abrir 394 contra 363 KB y LCP 1.16 contra 0.94 s; producto al abrir 446 contra 419 KB y LCP 1.33 contra 1.27 s; toque en producto 192 contra 152 ms. Todo dentro de la meta (2.5 s y 200 ms).
-- [ ] Arthemis revisa la hoja 2. Después: panel completo.
+- [ ] La hoja 2 no quedó aprobada: André la vio muy simple. Sigue la segunda vuelta; el panel espera.
 - [ ] Sin probar en un teléfono real ni con pagos reales.
 
 ## Impresión de sol, paso 1 (2026-12-31)
