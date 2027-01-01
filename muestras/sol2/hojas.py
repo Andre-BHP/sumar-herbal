@@ -1,62 +1,40 @@
-# Hojas de entrega: python hojas.py -> ../../capturas/mano_sol2_1..6.png y mano_sol2_compara.png
-from PIL import Image,ImageDraw,ImageFont
-import glob
-W=1800;RUTA={'Ship':'../../web/public/fuentes/shippori-800.woff2','Sofia':'../../web/public/fuentes/sofia-sans.woff2'}
-def foto(n,y0=0,y1=None,w=None):
-    i=Image.open(f'f/{n}.png').convert('RGB');b=1440 if ('_e' in n or '-e-' in n or 'h2-e' in n) else 390;k=i.width/b;i=i.crop((0,int(y0*k),i.width,int(min(i.height,(y1 or 9e9)*k))));return i.resize((w,round(i.height*w/i.width)),Image.LANCZOS) if w else i
-def letra(z,n): return ImageFont.truetype(RUTA[n],z)
-def cols(n,alto,k,w):                                # una página larga de celular en columnas
-    return [foto(n+'_foto',i*alto,(i+1)*alto,w) for i in range(k)]
-class Hoja:
-    def __init__(s,tit,sub=''):
-        s.P=[];s.y=40;s.t(50,s.y,tit,58);s.y+=86
-        if sub: s.y=s.par(50,s.y,sub,30)+14
-    def t(s,x,y,x_,z=28,n='Ship',c='#1f1a28'): s.P.append(('t',x,y,x_,z,n,c))
-    def par(s,x,y,q,z=28,w=W-100):
-        f=letra(z,'Sofia');l=''
-        for p in q.split():
-            if f.getlength(l+' '+p)>w: s.t(x,y,l,z,'Sofia');y+=int(z*1.35);l=p
-            else: l=(l+' '+p).strip()
-        s.t(x,y,l,z,'Sofia');return y+int(z*1.35)
-    def i(s,x,y,im): s.P.append(('i',x,y,im))
-    def fila(s,L,rot=None,g=26):                       # L: imagenes ya a su ancho; centra y pone rótulo arriba
-        x=50
-        for j,im in enumerate(L):
-            if rot and rot[j]: s.t(x,s.y,rot[j],32)
-            s.i(x,s.y+(50 if rot else 0),im);x+=im.width+g
-        s.y+=max(i.height for i in L)+(50 if rot else 0)+44
-    def sal(s,f):
-        c=Image.new('RGB',(W,s.y+10),'#dfe2df');d=ImageDraw.Draw(c)
-        for p in s.P:
-            if p[0]=='i': c.paste(p[3],(int(p[1]),int(p[2])))
-            else: d.text((p[1],p[2]),p[3],font=letra(p[4],p[5]),fill=p[6])
-        c.save(f'../../capturas/{f}.png',optimize=True);print(f,c.size)
-
-def main():
-    M=lambda n,w=404: foto(n+'_foto',0,844,w)
-    h=Hoja('Impresión de sol 2: todo en una vista','Muestras, nada publicado. André escoge portada.')
-    for n,r in(('pa','Portada A, Una sola hoja'),('pb','Portada B, Contraprueba')): h.fila([foto(n+'_e_foto',0,900,1270),foto(n+'_m_foto',0,844,404)],[r,'En celular'])
-    h.fila([foto('li_e_foto',0,900,837),foto('pr_e_foto',0,900,837)],['Línea Microdosis','Producto'])
-    h.fila([foto('bo_e_foto',0,900,837),foto('pg_e_foto',0,900,837)],['Bolsa','Pago'])
-    h.fila([M(n) for n in('li_m','pr_m','bo_m','da_m')],['Línea','Producto','Bolsa','Datos']);h.sal('mano_sol2_1')
-    for k,(n,r) in enumerate((('pa','Portada A, Una sola hoja'),('pb','Portada B, Contraprueba'))):
-        h=Hoja(r+', completa');H=6460 if n=='pa' else 6330;a=3100 if n=='pa' else 2960
-        h.fila([foto(n+'_e_foto',0,a,837),foto(n+'_e_foto',a,H,837)],['Computadora, arriba','Computadora, abajo']);L=Image.open(f'f/{n}_m_foto.png').height/2/4;h.fila(cols(n+'_m',L,4,404),['Celular, de arriba abajo','','','']);h.sal(f'mano_sol2_{k+2}')
-    h=Hoja('Línea Microdosis','Trece fórmulas, trece impresiones. El filtro es una tira de prueba: más oscuro, más productos.');h.fila([foto('li_e_foto',0,1970,837),foto('li_e_foto',1970,3940,837)]);h.fila(cols('li_m',1158,4,404),['Celular','','','']);h.sal('mano_sol2_4')
-    h=Hoja('Producto','El frasco se toca y se gira; el video es mano_sol2_giro.mp4.');h.fila([foto('pr_e_foto',0,1840,837),foto('pr_e_foto',1840,3680,837)]);h.fila(cols('pr_m',1100,4,404),['Celular','','','']);h.fila([foto('../f/video/'+x,0,844,404) for x in('0055','0095','0190','0220')],['Girado','Al otro lado','Doble toque','Y girado de cerca']);h.sal('mano_sol2_5')
-    h=Hoja('Bolsa, datos y pago','La bolsa es una lámina con una franja por producto. Los botones de pago son marcadores: los dibuja cada proveedor.')
-    h.fila([foto('bo_e_foto',0,960,837),foto('pg_e_foto',0,1060,837)],['Bolsa','Pago']);h.fila([foto(n+'_foto',0,None,404) for n in('bo_0','bo_1','bo_m','da_m')],['Bolsa vacía','Un producto','Cuatro','Datos']);h.fila([foto('bo_8_foto',0,None,404),foto('pg_m_foto',0,None,404)],['Ocho productos','Pago']);h.sal('mano_sol2_6')
-    h=Hoja('Las pruebas','Diez vistas en celular, sin texto y en gris: seis pantallas, las dos portadas y los estados de la bolsa.')
-    N=['pa_m','pb_m','li_m','pr_m','bo_m','bo_0','bo_1','bo_8','da_m','pg_m'];R=['Portada A','Portada B','Línea','Producto','Bolsa','Vacía','Uno','Ocho','Datos','Pago']
-    for a in(0,5): h.fila([foto('min_'+n,0,844,318) for n in N[a:a+5]],R[a:a+5])
-    h.y=h.par(50,h.y,'Sin nada de pigmento: portada A, línea, producto, bolsa y pago.',30)+14;h.fila([foto(f'sp_{n}_foto',0,844,318) for n in('pa_m','li_m','pr_m','bo_m','pg_m')])
-    h.y=h.par(50,h.y,'Las trece Microdosis, sin frasco ni nombre.',30)+14;t=[Image.open(f'f/t13_{i}.png').convert('RGB') for i in range(13)]
-    for a,b in((0,5),(5,10),(10,13)): h.fila(t[a:b])
-    h.sal('mano_sol2_7')
-    h=Hoja('La publicada, mano_sol_2 y la nueva','Misma pantalla en los tres diseños.')
-    V='../../sol_dic31/fondo/h2-'
-    for r,a in(('Portada en computadora',('pub_portada_e',V+'e-portada','pa_e_foto','pb_e_foto')),):
-        h.fila([foto(a[0],0,900,837),foto(a[1]+'',0,900,837)],['Publicada: '+r.lower(),'mano_sol_2']);h.fila([foto(a[2],0,900,837),foto(a[3],0,900,837)],['Nueva A','Nueva B'])
-    for r,a,b,c in(('Portada','pub_portada_m',V+'m-portada','pa_m'),('Línea','pub_linea_m',V+'m-linea','li_m'),('Producto','pub_producto_m',V+'m-producto','pr_m')): h.fila([foto(a,0,844,549),foto(b,0,844,549),foto(c+'_foto',0,844,549)],[r+': publicada','mano_sol_2','Nueva'])
-    h.fila([foto(V+'m-bolsa',0,844,404),foto('bo_m_foto',0,844,404),foto(V+'m-pago',0,844,404),foto('pg_m_foto',0,844,404)],['Bolsa: mano_sol_2','Nueva','Pago: mano_sol_2','Nuevo']);h.sal('mano_sol2_compara')
-main()
+# Lámina de cada producto: python hojas.py [slug ...] -> web/public/img/sol2/h/<slug>-{e,m}.webp (arriba cuánto cubre, abajo qué tan cargado; el color lo pone la página)
+# y e/<slug>.webp, la etiqueta de cerca. El color y la letra de cada hoja van en web/src/sol/hojas.json. Después: node giro/poster28.mjs
+from impresiones import *
+from multiprocessing import Pool
+import json
+def hexa(a): return '#'+''.join('%02x'%round(float(v)**(1/2.2)*255) for v in np.clip(np.exp(-a),0,1))
+def lumi(x): return float((hexc(x)*np.array([.2126,.7152,.0722])).sum())
+def color(r):
+    a=tono(*r['tono']);c=hexa(a);l=lumi(c)
+    if l>.24: return c,'#120e18'
+    while (lumi('#fbf7ee')+.05)/(l+.05)<6: a=a*1.04;c=hexa(a);l=lumi(c)
+    return c,'#fbf7ee'
+def calma(q,W,H,S,m):                         # detrás del nombre y de la compra la planta queda insinuada, no blanca: se lee y se sigue viendo
+    y,x=np.mgrid[0:q.shape[0],0:q.shape[1]].astype(np.float32)/S;g=lambda v,a,b:np.clip((v-a)/(b-a),0,1)
+    if m: k=np.maximum(1-g(y,190,250),g(y,650,700)*(1-g(y,845,860)))
+    else: k=np.maximum((1-g(x,760,900))*(1-g(y,870,885)),1-g(y,64,110))
+    return np.where(k>0,np.maximum(q,q*(1-k)+k*(.84+.16*q)),q)
+def hero(sl,m):
+    W,H,S=(390,880,1.4) if m else (1440,940,1);r=TODAS[sl];s=zlib.crc32(sl.encode());h=Lam(W,H,S,s%89+5);P=[p[0] for p in r['partes']];k=(s%7)/7
+    for i,n in enumerate(P[:2] if len(P)>1 else P*2):
+        big=i==0;al=H*((1.02+.16*k) if big else .62)*(.62 if m else 1)
+        x=W*((.60+.14*k) if big else (.97 if m else .93));y=(H*.83 if m else H*1.0) if big else (H*.60 if m else H*1.04)
+        h.tapa(n,x,y,al,(-14+26*k) if big else (-26 if k<.5 else 18),(0,(4 if big else 14)*(1 if not m else .5)))
+    f=h.pol([(-120,-120),(W+160,-120),(W+160,H-26),(-120,H-16)]);h.pig(np.ones(3,np.float32),f,1.,'mojado',s%40,g=[3,66,88,8,74][s%5],charco=.6,amp=.5 if W>700 else .32);T=h.T[...,0];q=np.clip(T/.62,0,1);q=calma(q,W,H,S,m);b=np.clip(1-(T-.75)*.34,.55,1)
+    f=SAL+f'h/{sl}-{"m" if m else "e"}.webp';os.makedirs(SAL+'h',exist_ok=True);Image.fromarray((np.concatenate([q,b])*255).astype(np.uint8)).save(f,quality=52,method=6);return os.path.getsize(f)//1024
+def cerca(sl):
+    W,H,S=760,540,1.15;r=TODAS[sl];c,_=color(r);h=Lam(W,H,S,7+zlib.crc32(sl.encode())%50);h.pig(tono(*r['tono']),h.rec(-99,-99,999,800),.42,'mojado',1,g=8,charco=.7)
+    y,a=(60,1120) if 'unguento' not in sl else (270,460)
+    if 'aromazen' in sl: y=-120
+    if 'stick' in sl or 'roll-on' in sl: y,a=(215,700)
+    if 'crema' in sl: y,a=(120,900)
+    if 'lubrisex' in sl: y,a=(200,1300)
+    if 'cannabidiol' in sl or '13-1' in sl: y,a=(10,1150)
+    h.frasco(sl,W*.5,y,a,0);o=h.pinta();os.makedirs(SAL+'e',exist_ok=True);f=SAL+f'e/{sl}.webp';Image.fromarray((np.clip(o,0,1)**(1/2.2)*255).astype(np.uint8)).save(f,quality=68,method=6);return os.path.getsize(f)//1024
+def todo(sl): return sl,hero(sl,0),hero(sl,1),cerca(sl),*color(TODAS[sl])
+if __name__=='__main__':
+    L=sys.argv[1:] or list(TODAS);J='../../web/src/sol/hojas.json';D=json.load(open(J)) if os.path.exists(J) else {}
+    with Pool(6) as p:
+        for s,a,b,c,x,l in p.imap(todo,L): D[s]=[x,l];print(s,a,b,c,'KB',x,l,flush=True)
+    json.dump(D,open(J,'w'),separators=(',',':'))

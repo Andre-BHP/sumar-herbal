@@ -37,11 +37,27 @@ export function frasco(slug: string, foto?: string | null): Frasco | null {
   return { src: `${u}.webp`, srcSet: `${u}.webp ${t[0]}w, ${u}-g.webp ${t[2]}w`, w: t[0], h: t[1] }
 }
 
-/** Al agregar, la planta y la huella se vuelven a revelar como en el papel al sol. Corto y una sola vez; directo con movimiento reducido. */
-export function revelar(donde: Element | null | undefined) {
-  if (!donde || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  donde.classList.remove('sol')
-  void (donde as HTMLElement).offsetWidth
-  donde.classList.add('sol')
-  setTimeout(() => donde.classList.remove('sol'), 700)
+/** Al agregar, el frasco vuela a la bolsa (460 ms). Con movimiento reducido solo cambia el número. */
+export function vuela(desde: Element | null | undefined, src?: string) {
+  const a = document.querySelector('[data-bolsa]')
+  if (!desde || !a || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const d = desde.getBoundingClientRect(), b = a.getBoundingClientRect(), h = Math.min(d.height * 0.72, innerHeight * 0.5)
+  const i = new Image()
+  i.src = src ?? (desde as HTMLImageElement).currentSrc
+  i.alt = ''
+  i.className = 'vuela'
+  i.style.cssText = `height:${h}px;left:${d.left + d.width / 2}px;top:${Math.max(-h / 3, Math.min(innerHeight - h / 2, d.top + d.height / 2))}px`
+  document.body.append(i)
+  const x = b.left + b.width / 2 - d.left - d.width / 2, y = b.top + b.height / 2 - parseFloat(i.style.top)
+  i.animate(
+    [
+      { transform: 'translate(-50%,-50%)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${x * 0.55}px), calc(-50% + ${y * 0.72}px)) rotate(7deg) scale(.5)`, opacity: 1, offset: 0.55 },
+      { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(12deg) scale(.08)`, opacity: 0.4 },
+    ],
+    { duration: 460, easing: 'cubic-bezier(.45,.05,.35,1)' },
+  ).onfinish = () => {
+    i.remove()
+    a.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 180 })
+  }
 }

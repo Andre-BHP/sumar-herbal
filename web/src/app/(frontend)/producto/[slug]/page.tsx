@@ -2,17 +2,22 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import {
+  configEnvio,
   listarPrincipales,
   listarProductos,
   presentaciones,
   productoPorSlug,
 } from '@/servicios/catalogo'
+import { Giro } from '@/giro/Giro'
+import { en } from '@/sol/Escena'
+import { dichoEnEtiqueta, hayGiro, medida } from '@/sol/etiqueta'
 import { hermanosDe } from '@/sol/hermanos'
-import { Lamina } from '@/sol/Lamina'
-import { netoDe, tinte, variables } from '@/sol/vestir'
+import HOJAS from '@/sol/hojas.json'
+import { hayImpresion, Impresion } from '@/sol/Impresion'
+import { frasco, LINEAS_SOL, tinte, variables } from '@/sol/vestir'
 import { CompraProducto } from '@/tienda/componentes/CompraProducto'
 import { LEYENDA, pesos, SITIO } from '@/tienda/datos'
-import s from './producto.module.css'
+import { pub } from '@/tienda/ruta'
 
 export const revalidate = 300
 export const dynamicParams = true
@@ -69,72 +74,142 @@ export default async function PaginaProducto({ params }: Props) {
     },
   }
 
-  // La palabra más larga manda en el tamaño del título: ninguna se corta.
-  const largo = Math.max(...p.nombre.split(/\s+/).map((x) => x.length))
-  // Solo se enseña lo que se sabe: un dato sin capturar en el panel no deja renglón vacío ni aviso.
-  const hechos = [
-    ['Cómo se usa', p.modoUso],
-    ['Contenido', p.presentacion || netoDe(p.slug)],
-    ['Qué lleva', p.ingredientes],
-    ['Para qué', p.objetivo],
-    ['Envío', 'Se calcula al pagar, según tu estado'],
-  ].filter(([, dato]) => dato)
+  const envio = await configEnvio()
+  const propia = hayGiro(p.slug) && hayImpresion(p.slug, p.foto?.chica)
+  const casa = LINEAS_SOL.find((l) => l.nombre === p.linea)?.inicial ?? 'microdosis-relax'
+  const hoja = propia ? p.slug : casa
+  const [color, letra] = (HOJAS as unknown as Record<string, [string, string]>)[hoja]
+  const [, antes, nombre] = p.nombre.match(/^(Microdosis|Aromazen|Cannabidiol)? ?(.+)$/i)!
+  const u = (k: string) => `url("${pub(`/img/sol2/h/${hoja}-${k}.webp`)}")`
+  const neto = p.presentacion || medida(p.slug)
+  const dice = propia ? dichoEnEtiqueta(p.slug) : ''
+  const retrato = frasco(p.slug, p.foto?.chica)
+  const gotas = cuantasGotas(p.modoUso)
+  const falta = envio.gratisDesdeCentavos
 
   return (
-    <>
+    <div className="escena producto" style={variables({ '--c': color, '--letra-hoja': letra, '--hm': u('m'), '--he': u('e') })}>
+      <style>{`:root{--pie:${letra === '#120e18' ? `color-mix(in srgb, ${color} 88%, #fff)` : color};--pie-letra:${letra}${letra === '#120e18' ? ';--pie-planta:#f0d48a' : ''}}`}</style>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonld).replace(/</g, '\\u003c') }}
       />
-      <article className={`${s.ficha} ${tinte(p.linea)}`} style={variables({ '--largo': largo, '--letras': p.nombre.length })}>
-        <div className={s.foto} id={`foto-${p.slug}`}>
-          <Lamina p={p} mancha="ficha" manchaM="ficha-m" alt={p.nombre + (p.presentacion ? `, ${p.presentacion}` : '')} sizes="(max-width: 899px) 44vw, 24vw" />
-        </div>
-        <div className={s.info}>
-          <nav className={s.migas} aria-label="Ruta">
-            <Link href="/catalogo">Productos</Link> <span aria-hidden="true">/</span>
+      <article>
+        <header className="hoja lamina-producto" style={variables({ '--alto-d': 890, '--alto-m': 862 })}>
+          <i className="pigmento" aria-hidden="true" />
+          <nav className="p migas" aria-label="Ruta" style={en([60, 112, 18], null)}>
+            <Link href="/catalogo">Productos</Link> <span aria-hidden="true">/</span>{' '}
             <Link href={`/catalogo?linea=${encodeURIComponent(p.linea)}`}>{p.linea}</Link>
           </nav>
-          <h1>{p.nombre}</h1>
-          {p.descripcion && <p className={s.desc}>{p.descripcion}</p>}
-          {otras.length > 0 && (
-            <nav className={s.presentaciones} aria-label="Presentaciones">
-              {otras.map((o) => (
-                <Link key={o.id} href={`/producto/${o.slug}`} aria-current={o.id === p.id ? 'page' : undefined}>
-                  {o.presentacion || o.nombre}, {pesos(o.precioCentavos)}
-                </Link>
-              ))}
-            </nav>
+          <h1 className="p" style={en([46, antes ? 166 : 190, 0, 830], [14, 70, 0, 366])}>
+            {antes && <span className="n antes">{antes}</span>}{' '}
+            <span className="n" style={variables({ '--dz': cabe(nombre, 800, antes ? 290 : 340, 290), '--mz': cabe(nombre, 356, antes ? 92 : 122, 112) })}>{nombre.split(/(\S+-\S+)/).map((t, i) => (i % 2 ? <span key={i} className="junto">{t}</span> : t))}</span>
+          </h1>
+          {propia ? (
+            <Giro slug={p.slug} nombre={p.nombre} color={color} alt={`${p.nombre}${neto ? `, ${neto}` : ''}`} style={en([640, 60, 0, 800, 800], [0, 186, 0, 390, 500])} />
+          ) : (
+            p.foto && <img className="p foto-suelta" src={p.foto.grande || p.foto.url} alt={p.nombre} style={en([860, 130, 0, 460, 690], [85, 220, 0, 220, 440])} />
           )}
-          <CompraProducto p={p} />
-          <dl className={s.datos}>
-            {hechos.map(([a, b]) => (
-              <div key={a}>
-                <dt>{a}.</dt> <dd>{b}</dd>
+          {p.descripcion && <p className="p" style={en([62, 548, 22, 440], null)}>{p.descripcion}</p>}
+          <CompraProducto p={p} style={en([58, 650, 0, 560], [18, 688, 0, 356])} />
+        </header>
+
+        <section className="de-cerca" aria-labelledby="t-etiqueta">
+          <div>
+            {p.descripcion && <p className="solo-m grande">{p.descripcion}</p>}
+            {otras.length > 0 && (
+              <nav className="presentaciones" aria-label="Presentaciones">
+                {otras.map((o) => (
+                  <Link key={o.id} href={`/producto/${o.slug}`} aria-current={o.id === p.id ? 'page' : undefined}>
+                    {o.presentacion || o.nombre}, {pesos(o.precioCentavos)}
+                  </Link>
+                ))}
+              </nav>
+            )}
+            {dice && <><h2 id="t-etiqueta" className="n">La etiqueta, de cerca</h2><p>{dice}</p></>}
+          </div>
+          {dice && <img src={pub(`/img/sol2/e/${p.slug}.webp`)} alt="" width={874} height={621} loading="lazy" decoding="async" />}
+        </section>
+
+        {p.modoUso && (
+          <section className="uso" aria-labelledby="t-uso">
+            <i className="pigmento" aria-hidden="true" />
+            <h2 id="t-uso" className="n">Cómo se usa</h2>
+            <p className="n" style={variables({ '--dz': Math.min(132, cabe(p.modoUso, 980, 260, 132)), '--mz': cabe(p.modoUso, 350, 300, 64) })}>{p.modoUso}</p>
+            {gotas && (
+              <div className="gotas" data-muchas={gotas[1] > 10 || undefined} aria-hidden="true">
+                {Array.from({ length: gotas[1] }, (_, i) => <i key={i} data-quiza={i >= gotas[0] || undefined} style={variables({ '--i': i / (gotas[1] - 1) })} />)}
               </div>
-            ))}
-          </dl>
-          <p className="leyenda">
-            {LEYENDA} Consulta a tu médico si estás embarazada, en lactancia o tomas medicamentos.
-          </p>
+            )}
+          </section>
+        )}
+
+        <div className="saber">
+          {neto && (
+            <section className="contenido" aria-labelledby="t-cont">
+              <h2 id="t-cont" className="n" style={variables({ '--dz': cabe(neto, 400, 220, 150), '--mz': cabe(neto, 350, 150, 88) })}>{neto}</h2>
+              <p>Contenido neto{propia && !p.presentacion ? ', según la etiqueta' : ''}.</p>
+              {retrato && (
+                <span className="sombra" aria-hidden="true">
+                  <i style={variables({ '--fr': `url("${retrato.src}")`, '--r': `${retrato.w} / ${retrato.h}` })} />
+                  <img src={retrato.src} srcSet={retrato.srcSet} sizes="14rem" width={retrato.w} height={retrato.h} alt="" loading="lazy" decoding="async" />
+                </span>
+              )}
+            </section>
+          )}
+          <section className="cuidar" aria-labelledby="t-cuidar">
+            {p.ingredientes && <><h2 className="n">Qué lleva</h2><p>{p.ingredientes}</p></>}
+            <h2 id="t-cuidar" className="n">Qué cuidar</h2>
+            <p>{LEYENDA}</p>
+            <p>Consulta a tu médico si estás embarazada, en lactancia o tomas medicamentos.</p>
+          </section>
+          <section className="envio" aria-labelledby="t-envio">
+            <h2 id="t-envio" className="n">Envío</h2>
+            <p>
+              <b>{pesos(envio.costoCentavos)} a todo México.</b>
+              {falta != null && ` Gratis desde ${pesos(falta)}${p.ventaEnLinea && p.disponible && p.precioCentavos < falta ? `: con este producto llevas ${pesos(p.precioCentavos)}` : ''}.`}
+            </p>
+            <p>Te avisamos por correo cuando se prepara y cuando sale, con tu guía.</p>
+          </section>
         </div>
       </article>
       {lista.length > 0 && (
-        <section className={`contenedor ${s.hermanos}`} aria-labelledby="t-rel">
-          <h2 id="t-rel">{titulo}</h2>
+        <section className="retazos" aria-labelledby="t-rel">
+          <h2 id="t-rel" className="n">{titulo}</h2>
           <ul>
-            {lista.map((r, i) => (
-              <li key={r.id}>
-                <Link href={`/producto/${r.slug}`} className={tinte(r.linea)}>
-                  <Lamina p={r} mancha={`tarjeta-${(i + 1) % 6}`} lugar={i + 1} sizes="(max-width: 640px) 12vw, 7rem" />
-                  <span>{r.nombre}</span>
-                  <b className="precio">{pesos(r.precioCentavos)}</b>
+            {lista.map((r) => (
+              <li key={r.id} className={tinte(r.linea)}>
+                <Link href={`/producto/${r.slug}`}>
+                  <Impresion slug={r.slug} foto={r.foto} sizes="(min-width: 56.25rem) 20vw, 45vw" />
+                  <b className="n">{r.nombre}</b>
+                  <span>{pesos(r.precioCentavos)}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
       )}
-    </>
+    </div>
   )
+}
+
+/** El tamaño de letra más grande con el que un texto cabe en ese hueco sin partir palabras. */
+function cabe(t: string, ancho: number, alto: number, tope: number) {
+  for (let z = tope; z > 14; z -= 2) {
+    const tira = Math.floor(ancho / (z * 0.52))
+    let n = 1, x = 0, bien = true
+    for (const w of t.split(' ')) {
+      if (w.length > tira) { bien = false; break }
+      if (x && x + 1 + w.length > tira) { n++; x = w.length } else x += (x ? 1 : 0) + w.length
+    }
+    if (bien && n * z * 0.92 <= alto) return z
+  }
+  return 14
+}
+/** «10 gotitas», «5 a 10 gotitas»: cuántas se dibujan y cuántas de ellas son el máximo. */
+function cuantasGotas(t: string): [number, number] | null {
+  const m = t.match(/(\d+)(?: a (\d+))? got/)
+  if (!m) return null
+  const a = Number(m[1]), b = Number(m[2] ?? m[1])
+  return b > 1 && b <= 20 ? [a, b] : null
 }

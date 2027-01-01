@@ -5,7 +5,7 @@ import { useRef, type CSSProperties, type RefObject } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
 import { Impresion } from '@/sol/Impresion'
 import { sitio } from '@/sol/lineas'
-import { frasco, revelar, tinte } from '@/sol/vestir'
+import { frasco, tinte, vuela } from '@/sol/vestir'
 import { pesos, whatsapp } from '../datos'
 import { useCarrito } from '../carrito'
 
@@ -40,7 +40,7 @@ export function Agregador({
           aria-label={`Agregar ${p.nombre}`}
           onClick={() => {
             c.agregar({ ...p, foto: r ? { chica: r.src } : p.foto })
-            revelar(origen?.current)
+            vuela(origen?.current?.querySelector('img'), r?.src)
           }}
         >
           Agregar

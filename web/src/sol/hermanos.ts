@@ -5,7 +5,7 @@ import { LINEAS_SOL } from './vestir'
 const SIN_CONSEJO = new Set(['Microdosis', 'Tinturas'])
 
 /** Los que acompañan a un producto: sus hermanos de línea y, si faltan para llenar la fila, uno de cada otra línea. */
-export function hermanosDe(p: ProductoVista, todos: ProductoVista[], cuantos = 3): { titulo: string; lista: ProductoVista[] } {
+export function hermanosDe(p: ProductoVista, todos: ProductoVista[], cuantos = 4): { titulo: string; lista: ProductoVista[] } {
   const libres = todos.filter((o) => o.disponible && o.id !== p.id && o.id !== p.varianteDe)
   const suyos = SIN_CONSEJO.has(p.linea) ? [] : libres.filter((o) => o.linea === p.linea)
   // De cada otra línea, el producto con el que abre.

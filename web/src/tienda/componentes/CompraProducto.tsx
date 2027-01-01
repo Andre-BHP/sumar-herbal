@@ -1,22 +1,34 @@
 'use client'
-/** Bloque de compra de la ficha. Al agregar, la lámina del producto (por id) vuelve a revelar su planta. */
-import { useState } from 'react'
+/** Precio, cantidad, existencia y agregar, juntos. En celular, al bajar, el precio y el botón se quedan a la mano. */
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
+import { createPortal } from 'react-dom'
 import { useCarrito } from '../carrito'
 import { pesos, whatsapp } from '../datos'
-import { frasco, revelar } from '@/sol/vestir'
-import s from './CompraProducto.module.css'
+import { frasco, vuela } from '@/sol/vestir'
 
-export function CompraProducto({ p }: { p: ProductoVista }) {
+export function CompraProducto({ p, style }: { p: ProductoVista; style: CSSProperties }) {
+  const bloque = useRef<HTMLDivElement>(null)
+  const [abajo, setAbajo] = useState(false)
+  useEffect(() => {
+    const o = new IntersectionObserver(([e]) => setAbajo(!e.isIntersecting && e.boundingClientRect.top < 0))
+    o.observe(bloque.current!)
+    return () => o.disconnect()
+  }, [])
   const carrito = useCarrito()
   const [cantidad, setCantidad] = useState(1)
   const max = Math.min(20, p.stock)
   const r = frasco(p.slug, p.foto?.chica)
 
+  const agrega = (n: number) => {
+    carrito.agregar(r ? { ...p, foto: { chica: r.src } } : p, n)
+    vuela(document.querySelector('.giro-foto'), r?.src)
+    setCantidad(1)
+  }
   const pregunta = whatsapp(`Hola, tengo una pregunta sobre ${p.nombre}.`)
   return (
     <>
-      <div className={s.compra}>
+      <div ref={bloque} className="p compra" style={style}>
         {!p.ventaEnLinea ? (
           <>
             <span className="precio">{pesos(p.precioCentavos)}</span>
@@ -28,11 +40,14 @@ export function CompraProducto({ p }: { p: ProductoVista }) {
             >
               Pedir por WhatsApp
             </a>
-            <p className={s.nota}>Este producto se vende por WhatsApp.</p>
+            <p className="nota">Este producto se vende por WhatsApp.</p>
           </>
         ) : p.disponible ? (
           <>
             <span className="precio">{pesos(p.precioCentavos)}</span>
+            <p className="existencia">
+              En existencia{p.stock <= 5 ? `: quedan ${p.stock}` : ''}
+            </p>
             <span className="contador" role="group" aria-label="Cantidad">
               <button
                 type="button"
@@ -59,22 +74,15 @@ export function CompraProducto({ p }: { p: ProductoVista }) {
             <button
               type="button"
               className="boton"
-              onClick={() => {
-                carrito.agregar(r ? { ...p, foto: { chica: r.src } } : p, cantidad)
-                revelar(document.getElementById(`foto-${p.slug}`))
-                setCantidad(1)
-              }}
+              onClick={() => agrega(cantidad)}
             >
               Agregar a la bolsa
             </button>
-            <p className={s.existencia}>
-              En existencia{p.stock <= 5 ? `: quedan ${p.stock}` : ''}
-            </p>
           </>
         ) : (
           <>
             <span className="precio">{pesos(p.precioCentavos)}</span>
-            <p className={s.nota}>Agotado por ahora.</p>
+            <p className="nota">Agotado por ahora.</p>
             <a
               className="boton boton-secundario"
               href={whatsapp(`Hola, avísenme cuando haya ${p.nombre}.`)}
@@ -85,11 +93,20 @@ export function CompraProducto({ p }: { p: ProductoVista }) {
             </a>
           </>
         )}
+        {p.ventaEnLinea && p.disponible && (
+          <a className="whats" href={pregunta} target="_blank" rel="noopener">
+            Pregunta por WhatsApp
+          </a>
+        )}
       </div>
-      {p.ventaEnLinea && p.disponible && (
-        <a className={s.whats} href={pregunta} target="_blank" rel="noopener">
-          Pregunta por WhatsApp
-        </a>
+      {p.ventaEnLinea && p.disponible && abajo && createPortal(
+        <div className="a-la-mano">
+          <span className="precio">{pesos(p.precioCentavos * cantidad)}</span>
+          <button type="button" className="boton" onClick={() => agrega(cantidad)}>
+            {cantidad > 1 ? `Agregar ${cantidad}` : 'Agregar'}
+          </button>
+        </div>,
+        document.body,
       )}
     </>
   )
