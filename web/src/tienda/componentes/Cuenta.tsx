@@ -7,7 +7,8 @@ import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import type { VistaPedido } from '@/servicios/vistas'
 import { api, ErrorApi, recordarPedido } from '../api'
 import { ESTADOS, fecha, pesos } from '../datos'
-import s from './Cuenta.module.css'
+import { HojaPedido, HojaVacia, slugDe } from '@/sol/HojaPedido'
+import { Impresion } from '@/sol/Impresion'
 import { rutaPedido } from '../ruta'
 
 type Direccion = { alias?: string | null; predeterminada?: boolean | null; calle: string; colonia: string; ciudad: string; estado: string; cp: string; referencias?: string | null }
@@ -69,52 +70,52 @@ export function Cuenta() {
     }
   }
 
-  if (usuario === undefined) return <div className={`contenedor ${s.caja}`}><div className="esqueleto" style={{ height: 160 }} /></div>
+  if (usuario === undefined) return <div className="cuenta"><HojaVacia /></div>
 
   if (usuario) {
     return (
-      <div className={`contenedor ${s.caja}`}>
-        <p className="antetitulo">Mi cuenta</p>
-        <h1>Hola, <em>{usuario.nombre.split(' ')[0]}</em></h1>
-        <div className={s.acciones}>
-          {usuario.rol !== 'cliente' && <a href="/admin" className="boton boton-primario">Ir al panel</a>}
+      <div className="cuenta dentro">
+        <h1 className="n">Hola, {usuario.nombre.split(' ')[0]}</h1>
+        <div className="acciones">
+          {usuario.rol !== 'cliente' && <a href="/admin" className="boton">Ir al panel</a>}
           <button type="button" className="boton boton-secundario" onClick={async () => { await api.salir().catch(() => {}); setUsuario(null); setPedidos(null) }}>Cerrar sesión</button>
         </div>
         <section aria-labelledby="t-pedidos">
-          <h2 id="t-pedidos">Mis pedidos</h2>
+          <h2 id="t-pedidos" className="n">Mis pedidos</h2>
           {pedidos === null ? (
-            <div className="esqueleto" style={{ height: 120 }} />
+            <HojaVacia />
           ) : pedidos.length ? (
-            <ul className={s.pedidos}>
+            <ul className="pedidos">
               {pedidos.map((p) => (
                 <li key={p.folio}>
                   <Link href={rutaPedido(p.folio)} onClick={() => recordarPedido(p.folio, usuario.email)}>
-                    <span className={s.mono}>{p.folio}</span>
-                    <span className={s.estado}>{ESTADOS[p.estado]}</span>
+                    <HojaPedido lineas={p.items.map((i) => ({ slug: slugDe(i.nombre), cantidad: i.cantidad }))} rev={{ pendiente: 0.3, pagado: 0.5, preparando: 0.7, enviado: 0.85, entregado: 1 }[p.estado as string] ?? 0.1} />
+                    <b className="n">{ESTADOS[p.estado]}</b>
                     <span className="precio">{pesos(p.totalCentavos)}</span>
-                    <span className={s.fecha}>{fecha(p.creadoEn)}</span>
+                    <span>{fecha(p.creadoEn)}</span>
+                    <span>{p.folio}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className={s.sub}>Aún no tienes pedidos. <Link href="/catalogo">Ver catálogo</Link></p>
+            <div className="sin-pedidos"><HojaVacia /><p>Aún no tienes pedidos. Aquí se guarda la impresión de cada uno. <Link href="/catalogo">Ver los productos</Link></p></div>
           )}
         </section>
         <section aria-labelledby="t-dir">
-          <h2 id="t-dir">Mis direcciones</h2>
+          <h2 id="t-dir" className="n">Mis direcciones</h2>
           {error && <p className="aviso-error" role="alert">{error}</p>}
           {usuario.direcciones?.length ? (
-            <ul className={s.direcciones}>
+            <ul className="direcciones">
               {usuario.direcciones.map((d, i) => (
                 <li key={i}>
                   <p>
                     <strong>{d.alias || `Dirección ${i + 1}`}</strong>
-                    {d.predeterminada ? <span className={s.principal}> Principal</span> : null}
+                    {d.predeterminada ? <span className="principal"> Principal</span> : null}
                     <br />
                     {d.calle}, {d.colonia}, C.P. {d.cp}, {d.ciudad}, {d.estado}
                   </p>
-                  <div className={s.accionesDir}>
+                  <div className="accionesDir">
                     {!d.predeterminada && (
                       <button type="button" className="boton-texto" onClick={() => cambiarDirecciones(usuario.direcciones!.map((x, j) => ({ ...x, predeterminada: j === i })))}>
                         Usar como principal
@@ -128,7 +129,7 @@ export function Cuenta() {
               ))}
             </ul>
           ) : (
-            <p className={s.sub}>Guarda una dirección al pagar tu próxima compra y aparecerá aquí.</p>
+            <p className="nota-chica">Guarda una dirección al pagar tu próxima compra y aparecerá aquí.</p>
           )}
         </section>
       </div>
@@ -136,16 +137,18 @@ export function Cuenta() {
   }
 
   return (
-    <div className={`contenedor ${s.caja}`}>
-      <p className="antetitulo">Cuenta</p>
-      <h1>{modo === 'entrar' ? 'Entra a tu' : 'Crea tu'} <em>cuenta</em></h1>
+    <div className="cuenta afuera l-cuidado">
+      <div className="pegadas" aria-hidden="true">
+        {['desodorante-de-coco-stick-40g', 'ciclo-menstrual', 'crema-corporal-humectante-250g'].map((x) => <Impresion key={x} slug={x} sizes="(min-width: 56.25rem) 24vw, 40vw" pronto />)}
+      </div>
+      <h1 className="n">{modo === 'entrar' ? 'Entra a tu' : 'Crea tu'} cuenta</h1>
       <Tabs selectedKey={modo} onSelectionChange={(k) => { setModo(k as 'entrar' | 'registro'); setError(null) }}>
-        <TabList aria-label="Entrar o crear cuenta" className={s.pestanas}>
-          <Tab id="entrar" className={s.pestana}>Entrar</Tab>
-          <Tab id="registro" className={s.pestana}>Crear cuenta</Tab>
+        <TabList aria-label="Entrar o crear cuenta" className="pestanas">
+          <Tab id="entrar" className="pestana">Entrar</Tab>
+          <Tab id="registro" className="pestana">Crear cuenta</Tab>
         </TabList>
         <TabPanel id={modo}>
-        <form className={s.form} onSubmit={enviar} noValidate>
+        <form className="forma" onSubmit={enviar} noValidate>
           {modo === 'registro' && (
             <div className="campo"><label htmlFor="nombre">Nombre</label><input id="nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="name" /></div>
           )}
@@ -153,11 +156,11 @@ export function Cuenta() {
           <div className="campo">
             <label htmlFor="password">Contraseña</label>
             <input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} aria-describedby={modo === 'registro' ? 'ayuda-pass' : undefined} />
-            {modo === 'registro' && <span id="ayuda-pass" className={s.ayuda}>Mínimo 8 caracteres.</span>}
+            {modo === 'registro' && <span id="ayuda-pass" className="nota-chica">Mínimo 8 caracteres.</span>}
           </div>
           {error && <p className="aviso-error" role="alert">{error}</p>}
-          <button className="boton boton-primario" type="submit" disabled={enviando}>{modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}</button>
-          <p className={s.ayuda}>No necesitas cuenta para comprar. Con cuenta ves todos tus pedidos en un solo lugar.</p>
+          <button className="boton" type="submit" disabled={enviando}>{modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}</button>
+          <p className="nota-chica">No necesitas cuenta para comprar. Con cuenta ves todos tus pedidos en un solo lugar.</p>
         </form>
         </TabPanel>
       </Tabs>

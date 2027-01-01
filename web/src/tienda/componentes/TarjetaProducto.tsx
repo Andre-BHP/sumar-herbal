@@ -85,7 +85,7 @@ export function TarjetaProducto({ p, turno, fijo }: { p: ProductoVista; turno: n
   return (
     <article className={`pieza ${tinte(p.linea)}`} data-slug={p.slug} data-lleva={lleva || undefined} data-agotado={!p.disponible || undefined} data-di={dc === 1 || undefined} data-mi={mc === 1 || undefined} style={v as CSSProperties}>
       <Link ref={vitrina} className="vitrina" href={`/producto/${p.slug}`} aria-label={`Ver ${p.nombre}`} tabIndex={-1}>
-        <Impresion slug={p.slug} foto={p.foto} pronto={fijo && turno === 0} sizes={`(min-width: 56.25rem) ${Math.round(ds / 0.72)}vw, ${Math.round(ms / 0.39)}vw`} />
+        <Impresion slug={p.slug} foto={p.foto} pronto={fijo && turno === 0} sizes={`(min-width: 56.25rem) ${Math.round(ds / 0.72)}vw, ${Math.round(ms / 0.39)}vw`} agotado={!p.disponible} />
       </Link>
       <h3>
 <Link href={`/producto/${p.slug}`}>{antes && !fijo && <><small>{antes}</small> </>}{nombre}</Link>

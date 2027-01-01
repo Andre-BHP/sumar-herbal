@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import '@/sol/sol.css'
-import '@/sol/brochas.css'
+import '@/sol/escena.css'
+import '@/sol/producto.css'
+import '@/sol/pedido.css'
+import '@/sol/estados.css'
 import { NoEncontrado } from '@/tienda/componentes/NoEncontrado'
 import { pub } from '@/tienda/ruta'
 

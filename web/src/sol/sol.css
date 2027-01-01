@@ -110,14 +110,6 @@ ul { list-style: none; padding: 0; }
 @media (max-width: 339px) { .marca { font-size: 1.05rem; } .barra { gap: 0.8rem; } }
 
 /* Portada: un lienzo con las medidas de la lámina. --u es un pixel de esa lámina. */
-/* Lámina: frasco sobre su mancha, en tarjetas, ficha, bolsa y hermanos. */
-.lamina { position: relative; display: block; width: 100%; aspect-ratio: 15 / 16; }
-.lamina .frasco { position: absolute; left: 50%; bottom: 3%; height: 88%; width: 74%; translate: -46% 0; display: grid; place-items: end center; }
-.lamina .frasco > img { grid-area: 1 / 1; max-height: 100%; width: auto; height: auto; max-width: 100%; min-height: 0; object-fit: contain; }
-.lamina .frasco > .foto-plana { height: 92%; max-width: 86%; }
-.lamina .huella { position: relative; inset: auto; grid-area: 1 / 1; display: none; }
-.lamina[data-lugar='1'] { --plx: 20%; rotate: 0.6deg; } .lamina[data-lugar='2'] { --plx: 85%; --plz: 140%; } .lamina[data-lugar='3'] { --plx: 0%; rotate: -0.8deg; } .lamina[data-lugar='4'] { --plx: 100%; --plz: 115%; } .lamina[data-lugar='5'] { --plx: 60%; --plz: 150%; }
-
 /* Campos */
 .campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
 .campo label { font-weight: 620; }
@@ -143,12 +135,6 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; wi
 
 /* Páginas interiores, error y pie */
 .pagina { padding-block: 1rem clamp(3rem, 7vw, 6rem); }
-.no-encontrado { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding-block: 1rem 4rem; }
-.no-encontrado > div { display: grid; gap: 1rem; justify-items: start; }
-.no-encontrado h1 { font-size: var(--t-3xl); }
-.no-encontrado .salidas { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin-top: 0.8rem; }
-.no-encontrado .lamina { max-width: 26rem; justify-self: end; }
-@media (max-width: 760px) { .no-encontrado { grid-template-columns: minmax(0, 1fr); } .no-encontrado .lamina { justify-self: start; max-width: 18rem; } }
 /* El pie es una hoja de pigmento completa: la orilla y las plantas salen de una sola imagen (arriba cuánto cubre, abajo qué tan cargado). */
 .pie-pagina { --p: var(--pie, #4a3568); position: relative; isolation: isolate; margin-top: clamp(2.5rem, 7vw, 6rem); padding: clamp(5.5rem, 9vw, 8rem) var(--canal) 2.4rem; color: var(--pie-letra, #fbf7ee); }
 .pie-pagina::before, .pie-pagina::after { content: ''; position: absolute; z-index: -1; inset: 0; --hoja-pie: url('/img/sol2/pie-m.webp'); }

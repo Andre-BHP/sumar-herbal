@@ -105,7 +105,9 @@ export default async function PaginaProducto({ params }: Props) {
             {antes && <span className="n antes">{antes}</span>}{' '}
             <span className="n" style={variables({ '--dz': cabe(nombre, 800, antes ? 290 : 340, 290), '--mz': cabe(nombre, 356, antes ? 92 : 122, 112) })}>{nombre.split(/(\S+-\S+)/).map((t, i) => (i % 2 ? <span key={i} className="junto">{t}</span> : t))}</span>
           </h1>
-          {propia ? (
+          {propia && !p.disponible && p.ventaEnLinea && retrato ? (
+            <span className="p huella-sola" role="img" aria-label={`Huella del frasco de ${p.nombre}: agotado`} style={{ ...en([830, 110, 0, 480, 690], [75, 215, 0, 240, 440]), ...variables({ '--fr': `url("${retrato.src}")` }) }} />
+          ) : propia ? (
             <Giro slug={p.slug} nombre={p.nombre} color={color} alt={`${p.nombre}${neto ? `, ${neto}` : ''}`} style={en([640, 60, 0, 800, 800], [0, 186, 0, 390, 500])} />
           ) : (
             p.foto && <img className="p foto-suelta" src={p.foto.grande || p.foto.url} alt={p.nombre} style={en([860, 130, 0, 460, 690], [85, 220, 0, 220, 440])} />

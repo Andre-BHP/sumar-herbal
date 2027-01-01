@@ -2,11 +2,12 @@
 /** Confirmación y seguimiento. Sirve para /pedido/[folio] y para /rastrear. */
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import type { VistaPedido } from '@/servicios/vistas'
 import { api, ErrorApi, pedidoRecordado, recordarPedido } from '../api'
 import { ESTADOS, fecha, pesos, whatsapp } from '../datos'
-import s from './SeguimientoPedido.module.css'
+import { colorDe, HojaPedido, HojaVacia, slugDe } from '@/sol/HojaPedido'
+import { Plancha } from '@/sol/Plancha'
 import { rutaPedido } from '../ruta'
 
 const PASOS = ['pendiente', 'pagado', 'preparando', 'enviado', 'entregado'] as const
@@ -21,10 +22,12 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
   const [correoForm, setCorreoForm] = useState('')
   const correo = useRef<string | null>(null)
   const intentos = useRef(0)
+  const [esperando, setEsperando] = useState(!!folio)
 
   useEffect(() => {
     if (!folio) return
     correo.current = pedidoRecordado(folio)
+    if (!correo.current) setEsperando(false)
     const consultar = async () => {
       if (!correo.current) return
       try {
@@ -35,7 +38,7 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
         return null
       }
     }
-    consultar()
+    consultar().finally(() => setEsperando(false))
     // Mientras el pago está pendiente, revisa cada 4 s (máximo 2 minutos) por si llega el webhook.
     const t = setInterval(async () => {
       if (++intentos.current > 30) return clearInterval(t)
@@ -61,13 +64,23 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
     }
   }
 
+  // Con el correo recordado el pedido llega solo: mientras, papel sin revelar en vez del formulario.
+  if (!pedido && esperando)
+    return (
+      <div className="compra-pagina compra-vacia" role="status">
+        <HojaVacia />
+        <div><h1 className="n">Revelando tu pedido</h1><p>Folio {folio}.</p></div>
+      </div>
+    )
+
   if (!pedido) {
     return (
-      <div className={`contenedor ${s.caja}`}>
-        <p className="antetitulo">Rastrear pedido</p>
-        <h1>¿Dónde está mi <em>pedido</em>?</h1>
-        <p className={s.sub}>Escribe el folio que te llegó por correo y el correo con el que compraste.</p>
-        <form className={s.form} onSubmit={buscar}>
+      <div className="rastrear">
+        <Plancha hoja="antioxidante-13-1" />
+        <h1 className="n">¿Dónde está mi pedido?</h1>
+        <div>
+        <p>Escribe el folio que te llegó por correo y el correo con el que compraste.</p>
+        <form className="forma" onSubmit={buscar}>
           <div className="campo">
             <label htmlFor="folio">Folio</label>
             <input id="folio" value={folioForm} onChange={(e) => setFolioForm(e.target.value)} required placeholder="SH-XXXXXXXXXX" autoComplete="off" />
@@ -77,8 +90,9 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
             <input id="correo" type="email" value={correoForm} onChange={(e) => setCorreoForm(e.target.value)} required autoComplete="email" />
           </div>
           {error && <p className="aviso-error" role="alert">{error}</p>}
-          <button className="boton boton-primario" type="submit" disabled={buscando}>{buscando ? 'Buscando...' : 'Buscar pedido'}</button>
+          <button className="boton" type="submit" disabled={buscando}>{buscando ? 'Buscando...' : 'Buscar pedido'}</button>
         </form>
+        </div>
       </div>
     )
   }
@@ -86,37 +100,47 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
   const p = pedido
   const indice = PASOS.indexOf(p.estado as (typeof PASOS)[number])
   const nombre = p.clienteNombre.split(' ')[0]
+  const enHoja = p.items.map((i) => ({ slug: slugDe(i.nombre), cantidad: i.cantidad }))
+  const [color, letra] = colorDe(enHoja)
+  const cerrado = CERRADOS.includes(p.estado)
+  const gracias = p.estado === 'pagado'
+  const momentos = (
+    <ol className="momentos" aria-label="Estado del pedido">
+      <Plancha hoja={enHoja[0].slug} />
+      {PASOS.map((e, i) => {
+        const cuando = [...(p.historial ?? [])].reverse().find((h) => h.a === e)?.fecha
+        return (
+          <li key={e} data-hecho={indice >= i || undefined} aria-current={indice === i ? 'step' : undefined}>
+            <b>{ESTADOS[e]}</b>
+            <span>{cuando && indice >= i ? fecha(cuando) : 'Falta'}</span>
+          </li>
+        )
+      })}
+    </ol>
+  )
   return (
-    <div className={`contenedor ${s.caja}`}>
-      <p className="antetitulo">Pedido <span className={s.mono}>{p.folio}</span></p>
-      <h1>
-        {p.estado === 'pendiente' && <>Esperando la <em>confirmación</em> del pago</>}
-        {p.estado === 'pagado' && (folio ? <>Gracias, {nombre}. Tu pago <em>llegó</em></> : <>Tu pago llegó, ahora lo <em>preparamos</em></>)}
-        {p.estado === 'preparando' && <>Estamos <em>preparando</em> tu pedido</>}
-        {p.estado === 'enviado' && <>Tu pedido va en <em>camino</em></>}
-        {p.estado === 'entregado' && <>Pedido <em>entregado</em></>}
-        {p.estado === 'cancelado' && <>Pedido <em>cancelado</em></>}
-        {p.estado === 'reembolsado' && <>Pedido <em>reembolsado</em></>}
-      </h1>
-      {p.estado === 'pendiente' && <p className={s.sub} role="status">Si ya pagaste, en unos segundos verás la confirmación aquí. Si pagaste en OXXO, se confirma cuando la tienda reciba el pago.</p>}
-      {p.estado === 'pagado' && <p className={s.sub}>Te mandamos la confirmación por correo. Te avisaremos cuando salga a paquetería.</p>}
-      {p.estado === 'cancelado' && <p className={s.sub}>No se hizo ningún cobro.</p>}
-      {p.estado === 'reembolsado' && <p className={s.sub}>Devolvimos el pago al mismo medio. El banco puede tardar de 5 a 10 días hábiles en mostrarlo.</p>}
-      {!CERRADOS.includes(p.estado) && (
-        <ol className={s.linea} aria-label="Estado del pedido">
-          {PASOS.map((e, i) => {
-            const cuando = [...(p.historial ?? [])].reverse().find((h) => h.a === e)?.fecha
-            return (
-              <li key={e} className={indice >= i ? s.hecho : undefined} aria-current={indice === i ? 'step' : undefined}>
-                {ESTADOS[e]}
-                {cuando && indice >= i ? <span className={s.cuando}>{fecha(cuando)}</span> : null}
-              </li>
-            )
-          })}
-        </ol>
-      )}
-      {p.guia && <p className={s.guia}>Paquetería <strong>{p.paqueteria}</strong>, guía <span className={s.mono}>{p.guia}</span></p>}
-      <section className={s.detalle} aria-label="Productos">
+    <div className="pedido" data-estado={gracias ? 'gracias' : cerrado ? 'cerrado' : 'camino'} style={{ '--c': color, '--sobre': letra } as CSSProperties}>
+      <style>{`:root{--pie:${color};--pie-letra:${letra}}`}</style>
+      <HojaPedido lineas={enHoja} rev={cerrado ? 0.1 : p.estado === 'pendiente' ? 0.5 : 1} />
+      <header>
+        <h1 className="n">
+          {p.estado === 'pendiente' && 'Esperando la confirmación del pago'}
+          {gracias && (folio ? <><small>Gracias, {nombre}.</small> Tu pago llegó</> : 'Tu pago llegó, ahora lo preparamos')}
+          {p.estado === 'preparando' && 'Estamos preparando tu pedido'}
+          {p.estado === 'enviado' && 'Tu pedido va en camino'}
+          {p.estado === 'entregado' && 'Pedido entregado'}
+          {p.estado === 'cancelado' && 'Pedido cancelado'}
+          {p.estado === 'reembolsado' && 'Pedido reembolsado'}
+        </h1>
+        <p>Pedido <b className="folio">{p.folio}</b></p>
+        {p.estado === 'pendiente' && <p role="status">Si ya pagaste, en unos segundos verás la confirmación aquí. Si pagaste en OXXO, se confirma cuando la tienda reciba el pago.</p>}
+        {gracias && <p>Te mandamos la confirmación por correo. Te avisaremos cuando salga a paquetería.</p>}
+        {p.estado === 'cancelado' && <p>No se hizo ningún cobro.</p>}
+        {p.estado === 'reembolsado' && <p>Devolvimos el pago al mismo medio. El banco puede tardar de 5 a 10 días hábiles en mostrarlo.</p>}
+        {p.guia && <p className="guia">Paquetería {p.paqueteria}, guía <b className="n">{p.guia}</b></p>}
+      </header>
+      {!cerrado && momentos}
+      <section className="resumen" aria-label="Productos">
         <ul>
           {p.items.map((i) => (
             <li key={i.productoId}><span>{i.cantidad} × {i.nombre}</span><span className="precio">{pesos(i.subtotalCentavos)}</span></li>
@@ -125,14 +149,14 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
         <dl>
           {p.descuentoCentavos > 0 && <div><dt>Descuento{p.cuponCodigo ? ` (${p.cuponCodigo})` : ''}</dt><dd className="precio">−{pesos(p.descuentoCentavos)}</dd></div>}
           <div><dt>Envío a {p.envioCiudad}, {p.envioEstado}</dt><dd className="precio">{p.envioCentavos ? pesos(p.envioCentavos) : 'Gratis'}</dd></div>
-          <div className={s.total}><dt>Total</dt><dd className="precio">{pesos(p.totalCentavos)}</dd></div>
+          <div className="total-final"><dt>Total</dt><dd className="precio">{pesos(p.totalCentavos)}</dd></div>
         </dl>
-        <p className={s.fecha}>Creado el {fecha(p.creadoEn)}{p.pagadoEn ? `, pagado el ${fecha(p.pagadoEn)}` : ''}</p>
+        <p>Creado el {fecha(p.creadoEn)}{p.pagadoEn ? `, pagado el ${fecha(p.pagadoEn)}` : ''}</p>
+        <p className="salidas">
+          <Link href="/catalogo" className="boton">Seguir comprando</Link>
+          <a href={whatsapp(`Hola, pregunto por mi pedido ${p.folio}.`)} target="_blank" rel="noopener" className="boton boton-secundario">Ayuda por WhatsApp</a>
+        </p>
       </section>
-      <div className={s.acciones}>
-        <Link href="/catalogo" className="boton boton-primario">Seguir comprando</Link>
-        <a href={whatsapp(`Hola, pregunto por mi pedido ${p.folio}.`)} target="_blank" rel="noopener" className="boton boton-secundario">Ayuda por WhatsApp</a>
-      </div>
     </div>
   )
 }

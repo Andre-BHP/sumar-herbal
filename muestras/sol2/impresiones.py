@@ -37,6 +37,16 @@ def una(sl):
     h=Lam(w,a,S,300+zlib.crc32(sl.encode())%97);imprime(h,r,w,a,sem=zlib.crc32(sl.encode())%9+1,slug=sl);o=h.pinta();i=Image.fromarray((np.clip(o,0,1)**(1/2.2)*255+rg(1).random(o.shape)*.999).clip(0,255).astype(np.uint8))
     os.makedirs(SAL+'i',exist_ok=True);i.save(SAL+f'i/{sl}-g.webp',quality=66,method=6);c=i.resize((max(260,round(w*.72)),round(a*max(260,round(w*.72))/w)),Image.LANCZOS);c.save(SAL+f'i/{sl}.webp',quality=62,method=6)
     return sl,i.size,c.size,os.path.getsize(SAL+f'i/{sl}-g.webp')//1024,os.path.getsize(SAL+f'i/{sl}.webp')//1024
+def sola(sl):
+    """agotado: la misma impresión con la huella del frasco y sin el frasco -> i/<slug>-s.webp"""
+    w,a=DIM[sl];W=max(260,round(w*.72));S=W/w;r=json.loads(json.dumps(TODAS[sl]))
+    if sl=='calculos-biliares': r['frasco']=[.66,.58,.74,0]
+    if sl=='microdosis-relax': r['frasco']=[.5,.60,.72,4]
+    h=Lam(w,a,S,300+zlib.crc32(sl.encode())%97);imprime(h,r,w,a,sem=zlib.crc32(sl.encode())%9+1);o=np.clip(h.pinta(),0,1);x,y,al,g=r['frasco']
+    _,m=prod(sl,round(al*a*S),g);m=des(np.pad(m,8),1.1*S);X,Y=int(x*w*S-m.shape[1]/2),int(y*a*S-m.shape[0]/2);M=np.zeros(o.shape[:2],np.float32);q=max(0,Y),min(M.shape[0],Y+m.shape[0]),max(0,X),min(M.shape[1],X+m.shape[1]);M[q[0]:q[1],q[2]:q[3]]=np.clip(m[q[0]-Y:q[1]-Y,q[2]-X:q[3]-X],0,1);M=M[...,None]
+    papel=hexc('#eef0ed')
+    o=o*(1-.93*M)+papel*.93*M if r['modo']!='con' else o*np.exp(-tono(*r['tono'])*(.34*M+.10*(1-M)))
+    f=SAL+f'i/{sl}-s.webp';Image.fromarray((np.clip(o,0,1)**(1/2.2)*255).astype(np.uint8)).resize((W,round(a*W/w)),Image.LANCZOS).save(f,quality=60,method=6);return sl,os.path.getsize(f)//1024
 def chica(a):
     i,(n,x,y,w,al,g)=a;q=Lam(w,al,1.5,140+i);imprime(q,R[n],w,al,sem=i+1,slug=n);o=q.pinta();os.makedirs(SAL+'m',exist_ok=True);f=SAL+f'm/{n}.webp';Image.fromarray((np.clip(o,0,1)**(1/2.2)*255).astype(np.uint8)).save(f,quality=60,method=6);return n,os.path.getsize(f)//1024
 if __name__=='__main__':
@@ -45,6 +55,8 @@ if __name__=='__main__':
         if 'muro' in a:
             import pb
             for r in P.imap(chica,list(enumerate(pb.M_E))): print(*r,flush=True)
+        if 'solas' in a:
+            for r in P.imap(sola,list(TODAS)): print(*r,flush=True)
         L=[s for s in a if s in TODAS] or ([] if a else list(TODAS));J='../../web/src/sol/impresiones.json';D=json.load(open(J)) if os.path.exists(J) else {}
         for s,g,c,k,k2 in P.imap(una,L): D[s]=[*c,g[0]];print(s,g,c,k,k2,'KB',flush=True)
         json.dump(D,open(J,'w'),separators=(',',':'))

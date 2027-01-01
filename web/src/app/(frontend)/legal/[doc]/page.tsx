@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DOCS } from './documentos'
-import s from './legal.module.css'
 
 export const dynamicParams = false
 export const generateStaticParams = () => Object.keys(DOCS).map((doc) => ({ doc }))
@@ -19,11 +18,11 @@ export default async function Legal({ params }: Props) {
   const d = DOCS[(await params).doc]
   if (!d) notFound()
   return (
-    <article className={`contenedor ${s.texto}`}>
-      <p className="antetitulo">Información legal</p>
-      <h1>
-        {d.titulo} <em>{d.palabra}</em>
+    <article className="legal">
+      <h1 className="n">
+        {d.titulo} {d.palabra}
       </h1>
+      <div>
       {d.secciones.map((sec) => (
         <section key={sec.t}>
           <h2>{sec.t}</h2>
@@ -32,11 +31,12 @@ export default async function Legal({ params }: Props) {
           ))}
         </section>
       ))}
-      <nav className={s.otros} aria-label="Otros documentos">
+      <nav className="salidas" aria-label="Otros documentos">
         <Link href="/legal/privacidad">Aviso de privacidad</Link>
         <Link href="/legal/terminos">Términos y condiciones</Link>
         <Link href="/legal/envios">Envíos y devoluciones</Link>
       </nav>
+      </div>
     </article>
   )
 }

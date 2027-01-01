@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { Lamina } from '@/sol/Lamina'
+import { Plancha } from '@/sol/Plancha'
 import { INSTAGRAM, NEGOCIO, whatsapp } from '@/tienda/datos'
 import { PAGOS } from '@/tienda/ruta'
-import s from './nosotros.module.css'
 
 export const revalidate = 3600
 export const metadata: Metadata = {
@@ -16,34 +15,31 @@ export default async function Nosotros() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(NEGOCIO).replace(/</g, '\\u003c') }} />
-      <section className={`contenedor ${s.historia} l-tinturas`}>
-        <div className={s.texto}>
-          <p className="antetitulo">Nosotros</p>
-          <h1>
-            Hecho en casa, en <em>Zapopan</em>
-          </h1>
+      <section className="historia">
+        <Plancha hoja="desparasitante-herba-clean-13-1" />
+        <h1 className="n">Hecho en casa, en Zapopan</h1>
+        <div>
           <p>
             Sumar Herbal nace en Zapopan, Jalisco, de la mano de Susana Pérez Marín y de su gusto por las plantas. Lo que empezó como fórmulas para la familia hoy son microdosis,
             tinturas, extractos de CBD, aromaterapia y productos de cuidado personal.
           </p>
           <p>Creemos en el bienestar como un hábito: algo que se suma, día con día, a tu rutina.</p>
-          <Link href="/catalogo" className="boton boton-primario">
-            Ver catálogo
+          <Link href="/catalogo" className="boton">
+            Ver los productos
           </Link>
         </div>
-        <Lamina p={{ slug: 'revitalizador-13-1', nombre: '', linea: 'Tinturas', foto: null }} mancha="tarjeta-5" alt="Frasco de Revitalizador 13+1" lugar={5} sizes="(max-width: 899px) 40vw, 18rem" />
       </section>
-      <section className={`contenedor ${s.donde}`} id="donde" aria-labelledby="t-donde">
-        <h2 id="t-donde">
-          Dónde <em>encontrarnos</em>
+      <section className="donde" id="donde" aria-labelledby="t-donde">
+        <h2 id="t-donde" className="n">
+          Dónde encontrarnos
         </h2>
-        <div className={s.tarjetas}>
+        <div className="lugares">
           <div>
-            <h3>En línea</h3>
+            <h3 className="n">En línea</h3>
             <p>Compra aquí con envío a todo México. {PAGOS}</p>
           </div>
           <div>
-            <h3>Bazares y ferias</h3>
+            <h3 className="n">Bazares y ferias</h3>
             <p>
               Participamos en bazares de Guadalajara y Zapopan. Anunciamos las fechas en{' '}
               <a href={INSTAGRAM} target="_blank" rel="noopener">
@@ -53,7 +49,7 @@ export default async function Nosotros() {
             </p>
           </div>
           <div>
-            <h3>Entregas en Zapopan</h3>
+            <h3 className="n">Entregas en Zapopan</h3>
             <p>
               ¿Estás cerca? Escríbenos y acordamos un punto de entrega.{' '}
               <a href={whatsapp('Hola, quiero acordar una entrega en Zapopan.')} target="_blank" rel="noopener">

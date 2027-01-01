@@ -8,6 +8,12 @@ export interface EnHoja { slug: string; cantidad: number; foto?: string | null }
 const GIROS = [-7, 5, -4, 8, -5, 3]
 const LISTA = HOJAS as unknown as Record<string, [string, string]>
 
+/** El pedido guarda el nombre, no la dirección: de «Varices / Circulación» sale varices-circulacion. */
+export function slugDe(nombre: string): string {
+  const t = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return t in LISTA ? t : (Object.keys(LISTA).find((k) => k.startsWith(t)) ?? t)
+}
+
 /** El color de donde está la compra: el del primer producto. */
 export const colorDe = (lineas: { slug: string }[]): [string, string] => LISTA[lineas[0]?.slug] ?? ['#1f1b29', '#fbf7ee']
 

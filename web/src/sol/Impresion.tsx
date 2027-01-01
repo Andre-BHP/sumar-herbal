@@ -6,8 +6,8 @@ import DATOS from './impresiones.json'
 const D = DATOS as Record<string, number[]>
 export const hayImpresion = (slug: string, foto?: string | null) => slug in D && !foto?.includes('/foto-panel-')
 
-/** Sin impresión propia, o con una foto nueva puesta en el panel, va la foto sobre una hoja del pigmento de su línea. */
-export function Impresion({ slug, foto, sizes, pronto = false }: { slug: string; foto?: { media: string } | null; sizes: string; pronto?: boolean }) {
+/** Agotado: queda la huella del frasco, sin el frasco. Sin impresión propia, o con una foto nueva puesta en el panel, va la foto sobre una hoja del pigmento de su línea. */
+export function Impresion({ slug, foto, sizes, pronto = false, agotado = false }: { slug: string; foto?: { media: string } | null; sizes: string; pronto?: boolean; agotado?: boolean }) {
   if (!hayImpresion(slug, foto?.media))
     return (
       <span className="impresion sin-hoja">
@@ -17,7 +17,7 @@ export function Impresion({ slug, foto, sizes, pronto = false }: { slug: string;
   const [w, h, g] = D[slug], u = pub(`/img/sol2/i/${slug}`)
   return (
     <span className="impresion" style={{ '--r': `${w} / ${h}` } as CSSProperties}>
-      <img src={`${u}.webp`} srcSet={`${u}.webp ${w}w, ${u}-g.webp ${g}w`} sizes={sizes} width={w} height={h} alt="" loading={pronto ? 'eager' : 'lazy'} fetchPriority={pronto ? 'high' : undefined} decoding="async" />
+      <img src={`${u}${agotado ? '-s' : ''}.webp`} srcSet={agotado ? undefined : `${u}.webp ${w}w, ${u}-g.webp ${g}w`} sizes={sizes} width={w} height={h} alt="" loading={pronto ? 'eager' : 'lazy'} fetchPriority={pronto ? 'high' : undefined} decoding="async" />
     </span>
   )
 }
