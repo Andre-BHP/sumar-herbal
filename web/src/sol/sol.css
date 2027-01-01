@@ -134,29 +134,12 @@ ul { list-style: none; padding: 0; }
 /* Bolsa */
 dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; width: 100vw; height: 100vh; height: 100dvh; background: none; color: var(--tinta); overflow: hidden; }
 #bolsa::backdrop { background: rgb(20 17 28 / 0.6); }
-#bolsa .panel { position: absolute; inset: 0 0 0 auto; width: min(100%, 32rem); display: flex; flex-direction: column; background: var(--papel); padding: 0.8rem clamp(1.125rem, 4vw, 2rem) max(1.2rem, env(safe-area-inset-bottom)); }
-#bolsa[open] .panel { animation: entra 0.26s cubic-bezier(0.2, 0.7, 0.2, 1); }
+#bolsa .panel { position: absolute; background: var(--papel); }
 @keyframes entra { from { transform: translateX(100%); } }
-#bolsa .arriba { display: flex; align-items: center; justify-content: space-between; min-height: 3.5rem; }
-#bolsa h2 { font-size: 2.3rem; }
+#bolsa .arriba { display: flex; align-items: center; justify-content: space-between; }
 .redondo { width: 3rem; height: 3rem; display: grid; place-items: center; margin-right: -0.7rem; font-size: 1.25rem; }
-#bolsa .cosas { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; align-content: start; gap: 1.1rem; padding: 0.9rem 0.3rem 0.9rem 0; }
-#bolsa .cosas li { display: grid; grid-template-columns: 6.6rem 1fr; gap: 1rem; align-items: center; }
-#bolsa .cosas h3 { font-size: 1.3125rem; line-height: 1.12; }
-#bolsa .cosas h3 a { text-decoration: none; }
-#bolsa .cosas p { display: flex; justify-content: space-between; align-items: center; margin-top: 0.15rem; margin-left: -0.9rem; }
-#bolsa .huella { display: block; opacity: 0.6; }
-#bolsa .total { padding-top: 0.9rem; border-top: 2px solid var(--tinta); display: grid; gap: 0.35rem; }
-#bolsa .total p { display: flex; justify-content: space-between; align-items: baseline; }
-#bolsa .total .g { font: 800 1.75rem/1.1 var(--f-titulo); letter-spacing: -0.03em; }
-#bolsa .pago { margin-top: 0.7rem; width: 100%; }
-.vacia { display: grid; gap: 1.2rem; font-size: 1.25rem; padding-top: 0.6rem; overflow-y: auto; }
-.puertas { display: grid; gap: 0.5rem; justify-items: start; }
-.puerta { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 3.75rem; width: min(100%, 22rem); padding: 0.4rem 1.8rem; color: var(--sobre); font: 800 1.5rem/1 var(--f-titulo); letter-spacing: -0.03em; text-decoration: none; }
-.puerta::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--c); mask: var(--brocha3) 0 0 / 100% 100% no-repeat; mask-mode: luminance; }
-.puerta:nth-child(even)::before { mask-image: var(--brocha2); }
-.puerta:hover { text-decoration: underline; }
-@media (max-height: 520px) { #bolsa .panel { overflow-y: auto; } #bolsa .cosas { overflow: visible; flex: none; } }
+#bolsa .total { display: grid; }
+.vacia { display: grid; font-size: 1.25rem; }
 
 /* Páginas interiores, error y pie */
 .pagina { padding-block: 1rem clamp(3rem, 7vw, 6rem); }

@@ -13,6 +13,7 @@ import '@/sol/brochas.css'
 import '@/sol/escena.css'
 import '@/sol/catalogo.css'
 import '@/sol/producto.css'
+import '@/sol/pedido.css'
 import { PRONTO } from '@/tienda/pronto'
 import { pub } from '@/tienda/ruta'
 

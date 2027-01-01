@@ -32,7 +32,7 @@ html:not([data-baja]) body:has(.producto [style*='--letra-hoja:#120e18']) .barra
 
 /* Lo que sigue corre en la página */
 .producto section { --u: calc(100cqw / 390); position: relative; } .producto .grande { font-size: 1.25rem; line-height: 1.38; margin-bottom: 2.4rem; }
-.producto section h2 { line-height: 0.95; }
+.producto section h2 { line-height: 0.95; } .producto section .n { font-family: var(--f-titulo); font-weight: 400; letter-spacing: -0.035em; }
 .de-cerca { padding: 2.4rem var(--canal) 0; } .de-cerca h2 { font-size: 2.9rem; white-space: normal; max-width: 7em; } .de-cerca h2 + p { margin-top: 0.8rem; max-width: 24rem; font-size: 1.125rem; }
 .de-cerca img { width: calc(100% + 1.1rem); max-width: none; height: auto; margin-top: 1.6rem; rotate: -1.6deg; box-shadow: 2px 3px 4px rgb(48 42 54 / 0.24), 5px 9px 20px rgb(48 42 54 / 0.18); }
 .presentaciones { display: flex; flex-wrap: wrap; gap: 0 1.6rem; margin-bottom: 1.4rem; } .presentaciones a { display: inline-flex; align-items: center; min-height: 3rem; } .presentaciones a[aria-current] { font-weight: 740; text-decoration-thickness: 3px; }
