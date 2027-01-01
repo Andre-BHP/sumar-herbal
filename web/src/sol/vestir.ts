@@ -5,7 +5,7 @@ import { LINEAS_PATIO } from '@/patio/vestir'
 import { pub } from '@/tienda/ruta'
 import FRASCOS from './frascos.json'
 
-export { LINEAS_PATIO as LINEAS_SOL, lineaPatio as lineaSol, netoDe } from '@/patio/vestir'
+export { LINEAS_PATIO as LINEAS_SOL, lineaPatio as lineaSol } from '@/patio/vestir'
 
 const porNombre = new Map(LINEAS_PATIO.map((l) => [l.nombre, l.id]))
 /** Clase con el pigmento de la línea (sol.css). Sin línea conocida, el morado de la tienda. */
@@ -15,17 +15,7 @@ const LINEA_DE = new Map((PRODUCTOS as { slug: string; linea: string }[]).map((p
 /** Línea de un producto por su dirección: la bolsa guardada solo trae la dirección. */
 export const lineaDeSlug = (slug: string) => LINEA_DE.get(slug)
 
-export const sol = (archivo: string) => `url("${pub(`/img/sol/${archivo}.webp`)}")`
 export const variables = (v: Record<string, string | number>) => v as CSSProperties
-
-const PLANTAS: Record<string, string> = { microdosis: 'micro', tinturas: 'tint', cuidado: 'cuidado', cbd: 'cbd', aromaterapia: 'aroma' }
-// Plantas con nombre en la etiqueta: el romero tiene la suya; menta y canela no están dibujadas, así que solo dejan la huella del frasco.
-const PROPIAS: Record<string, string | null> = { 'aromazen-romero-cbd': 'romero', 'aromazen-menta-cbd': null, 'aromazen-canela-cbd': null }
-/** Planta impresa del producto: la de su línea. Es escenografía, no su lista de ingredientes (lo dice el pie). */
-export const planta = (linea: string, slug?: string) => {
-  const p = slug && slug in PROPIAS ? PROPIAS[slug] : PLANTAS[porNombre.get(linea) ?? '']
-  return p ? sol(`planta-${p}`) : null
-}
 
 export interface Frasco { src: string; srcSet: string; w: number; h: number }
 /** Frasco acostado en el papel, con su sombra, en dos tamaños. Si desde el panel se puso otra foto, manda la foto (null). */

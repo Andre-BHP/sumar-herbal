@@ -37,6 +37,8 @@ html.oscuro .tramo > i { background-image: var(--o); }
 
 /* Copia pegada en el papel: la impresión de un producto */
 .copia { z-index: 1; }
+/* En celular el muro de Microdosis queda fuera de la primera vista: sus impresiones se piden con el primer gesto, no al abrir. */
+@media (max-width: 56.24rem) and (min-aspect-ratio: 2/5) { html:not([data-anda]) .copia img { display: none; } html:not([data-anda]) .copia a { padding-top: var(--ma); } }
 .copia a { display: block; text-decoration: none; }
 .copia img { width: 100%; height: var(--ma); object-fit: cover; rotate: var(--mr); box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) calc(3 * var(--u)) rgb(48 42 54 / 0.28), calc(5 * var(--u)) calc(5 * var(--u)) calc(11 * var(--u)) rgb(48 42 54 / 0.2); }
 .copia span { display: block; margin: calc(9 * var(--u)) 0 0 calc(2 * var(--u)); font: 400 calc(var(--z) * var(--u)) / 0.97 var(--f-titulo); letter-spacing: -0.035em; max-width: 7.2em; }
@@ -47,7 +49,7 @@ html.oscuro .tramo > i { background-image: var(--o); }
 .p.objetivos { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 calc(40 * var(--u)); padding: 0; }
 .objetivos a { display: inline-flex; align-items: center; gap: 0.18em; min-height: 3rem; font: 400 calc(var(--t) * var(--u)) / 1 var(--f-titulo); letter-spacing: -0.04em; text-decoration: none; }
 .objetivos a:hover { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.14em; }
-.objetivos li { --t: 27; flex: none; } .objetivos [data-n='2'] { --t: 32; } .objetivos [data-n='3'] { --t: 36; } .objetivos [data-n='4'], .objetivos [data-n='5'] { --t: 39; }
+.objetivos li { --t: 27; flex: none; } .objetivos [data-n='2'] { --t: 32; } .objetivos [data-n='3'] { --t: 36; } .objetivos [data-n='4'] { --t: 38; } .objetivos [data-n='5'] { --t: 35.5; }
 .objetivos span { display: inline-flex; gap: 0.06em; }
 .gota { width: 0.34em; height: 0.34em; border-radius: 47% 53% 50% 50% / 52% 48% 54% 46%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 72%, var(--papel)) 30%, var(--c) 66%); }
 .gota:nth-child(even) { border-radius: 54% 46% 48% 52%; rotate: 25deg; }
@@ -81,12 +83,12 @@ html:not([data-baja]) body:has(.escena.densa) .barra { color: var(--letra); }
 @media (max-width: 19.9rem) {
   .escena { margin-top: 0; }
   .hoja { --u: 1px; height: auto; padding: 1rem var(--canal); }
-  .hoja > section { display: grid; gap: 1rem; margin-bottom: 3rem; }
+  .hoja > section { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; gap: 1rem; margin-bottom: 3rem; }
   .hoja > section > ul:not(.p), .hoja > section > ol, .hoja > section > dl { display: grid; gap: 1.2rem; }
   .tramo { display: none; }
   .p { position: static; width: auto; font-size: 1rem; }
   .p.n, .p.n .n { font-size: 1.9rem; line-height: 1.02; white-space: normal; } h1.n .n { display: block; }
   .rotulo b, .mg, .dato dt, .dato b, .copia span, .objetivos a { font-size: 1.35rem; } .rotulo > span, .dato dd, .dato > span { font-size: 1rem; }
-  .p.btn { white-space: normal; padding-inline: 1rem; }
+  .objetivos li { max-width: 100%; } .objetivos a { flex-wrap: wrap; }   .p.btn { white-space: normal; padding-inline: 1rem; }
   .copia img { width: auto; height: 9rem; rotate: none; }
 }

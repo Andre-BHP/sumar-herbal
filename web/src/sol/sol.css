@@ -1,7 +1,7 @@
 /*
- * «Impresión de sol»: papel liso, pigmento con brocha y plantas en sombra. El pigmento no sigue retícula; el texto y la acción sí.
- * Las manchas son WebP en gris (muestras/sol_dic31/web.py): la mitad de arriba dice cuánto cubre y la de abajo dónde se encima.
- * El color sale de --c, así que la misma pieza sirve para las cinco líneas y para los dos temas.
+ * «Impresión de sol», segunda vuelta: base de la tienda (colores, letra, barra, botones, campos y pie).
+ * Las láminas son WebP en gris (muestras/sol2): la mitad de arriba dice cuánto cubre el pigmento y la de abajo qué tan cargado va.
+ * El color sale de --c, así que la misma lámina sirve en claro y en oscuro.
  */
 @font-face { font-family: Shippori; src: url(/fuentes/shippori-800.woff2) format('woff2'); font-weight: 400 900; font-display: swap; unicode-range: U+20-AA, U+AC-BA, U+BC-20FF; }
 @font-face { font-family: Sofia; src: url(/fuentes/sofia-sans.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
@@ -63,16 +63,6 @@ ul { list-style: none; padding: 0; }
 .leyenda { font-size: 1rem; line-height: 1.45; color: var(--tinta2); max-width: 68ch; }
 .sin-red { position: sticky; z-index: 41; top: 0; padding: 0.7rem var(--canal); background: var(--tinta); color: var(--papel); font-weight: 620; }
 
-/* Pigmento, planta y huella. */
-.mancha { position: absolute; inset: 0; background: var(--id) 0 100% / 100% 200% no-repeat, var(--c); background-blend-mode: multiply; mask: var(--id) 0 0 / 100% 200% no-repeat; mask-mode: luminance; }
-.planta { position: absolute; inset: 0; background: var(--papel); mask: var(--pl) var(--plx, 50%) var(--ply, 100%) / var(--plz, 125%) no-repeat; mask-mode: luminance; opacity: 0.9; }
-.huella { position: absolute; inset: 0; background: var(--papel); mask: var(--fr) 0 0 / 100% 100% no-repeat; opacity: 0; }
-@media (max-width: 759px) { .mancha { background-image: var(--im); mask-image: var(--im); } }
-.sol .planta { animation: revela 0.62s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
-.sol .huella { animation: revela-huella 0.62s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
-@keyframes revela { 0% { opacity: 0; clip-path: inset(0 0 100%); } 100% { opacity: 0.9; clip-path: inset(0); } }
-@keyframes revela-huella { 0% { opacity: 0; clip-path: inset(0 0 100%); } 100% { opacity: 0.6; clip-path: inset(0); } }
-
 /* Botón: pigmento cortado a tijera. Toma el color de donde está (--c). El secundario es texto subrayado. */
 .boton, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3.5rem; padding: 0.5rem 1.7rem; background: var(--fondo, var(--c)); color: var(--encima, var(--sobre)); font-weight: 750; font-size: 1.1875rem; line-height: 1.15; text-align: center; text-decoration: none; clip-path: polygon(0 5%, 99% 0, 100% 94%, 1.5% 100%); }
 .btn { --fondo: var(--tinta); --encima: var(--papel); }
@@ -109,7 +99,6 @@ ul { list-style: none; padding: 0; }
 @media (max-width: 759px) { :root { --barra: 3.5rem; } .barra { padding-block: 0.25rem; } .marca { font-size: 1.25rem; gap: 0.55rem; } .marca img { width: 2.5rem; height: 2.5rem; padding: 2px; } .menu-tienda { width: 100vw; border-left: 0; } }
 @media (max-width: 339px) { .marca { font-size: 1.05rem; } .barra { gap: 0.8rem; } }
 
-/* Portada: un lienzo con las medidas de la lámina. --u es un pixel de esa lámina. */
 /* Campos */
 .campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
 .campo label { font-weight: 620; }
@@ -143,7 +132,7 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; wi
 .pie-pagina .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr)); gap: 1.8rem 1.4rem; }
 .pie-pagina h2 { font-size: 1.75rem; letter-spacing: -0.04em; margin-bottom: 0.3rem; }
 .pie-pagina li, .pie-pagina .datos > div > a { min-height: 3rem; display: flex; align-items: center; line-height: 1.2; }
-.pie-pagina li a { display: inline-flex; align-items: center; min-height: 3rem; }
+.pie-pagina li a { overflow-wrap: anywhere; min-width: 0; display: inline-flex; align-items: center; min-height: 3rem; }
 .pie-pagina .datos .boton { justify-content: flex-start; padding: 0; color: inherit; }
 .pie-pagina .leyenda { margin-top: 1rem; max-width: 46rem; color: inherit; }
 .pie-final a { display: inline-flex; align-items: center; min-height: 3rem; margin-left: 0.8rem; }

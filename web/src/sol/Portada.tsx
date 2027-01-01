@@ -1,5 +1,5 @@
 /** Portada «Contraprueba»: papel limpio, las plantas son el color y un tallo baja por toda la página. Servidor puro. */
-import Link from 'next/link'
+import Link from '@/tienda/componentes/Enlace'
 import type { ProductoVista } from '@/servicios/catalogo'
 import { pesos } from '@/tienda/datos'
 import { pub } from '@/tienda/ruta'
@@ -98,7 +98,7 @@ export function Portada({ productos, envio }: { productos: ProductoVista[]; envi
           {(['canela', 'lavanda', 'menta', 'romero'] as const).map((n, i) => {
             const p = aro.find((x) => x.slug === `aromazen-${n}-cbd`)
             return p && (
-              <Link key={n} href={`/producto/${p.slug}`} className="p rotulo t-aromaterapia" aria-label={`${p.nombre}, ${pesos(p.precioCentavos)}`} style={en([300 + i * 270, 2268, 34, 200], [236, 2236 + i * 122, 30, 130])}>
+              <Link key={n} href={`/producto/${p.slug}`} className="p rotulo t-aromaterapia" aria-label={`${n[0].toUpperCase() + n.slice(1)} ${pesos(p.precioCentavos)}, ${p.nombre}`} style={en([300 + i * 270, 2268, 34, 200], [236, 2236 + i * 122, 30, 130])}>
                 <b>{n[0].toUpperCase() + n.slice(1)}</b> <span>{pesos(p.precioCentavos)}</span>
               </Link>
             )
@@ -113,7 +113,7 @@ export function Portada({ productos, envio }: { productos: ProductoVista[]; envi
           {cbd.map((p, i) => {
             const mg = p.nombre.match(/(\d+)\s*mg/i)?.[1]
             return mg && (
-              <Link key={p.id} href={`/producto/${p.slug}`} className="p mg" aria-label={`${p.nombre}, ${pesos(p.precioCentavos)}`} style={en([450, 2722 + i * 58, 48, 330], [22, 2980 + i * 84, 32, 160])}>
+              <Link key={p.id} href={`/producto/${p.slug}`} className="p mg" aria-label={`${mg} mg ${pesos(p.precioCentavos)}, ${p.nombre}`} style={en([450, 2722 + i * 58, 48, 330], [22, 2980 + i * 84, 32, 160])}>
                 <span>{mg} mg</span> <span>{pesos(p.precioCentavos)}</span>
               </Link>
             )

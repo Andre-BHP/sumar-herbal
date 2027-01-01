@@ -18,7 +18,7 @@ html:not([data-baja]):is([data-linea='microdosis'], [data-linea='aromaterapia'])
 html:not(.oscuro, [data-baja]):has(.catalogo[data-linea='cbd']) .barra { color: #120e18; }
 
 /* Tira de prueba: cada franja dice cuántos productos deja; entre más, más cargada. */
-.tira { display: flex; align-items: flex-start; overflow-x: auto; scrollbar-width: none; margin-top: 0.4rem; padding: 0.5rem var(--canal) 0.9rem; }
+.tira { min-height: 8.6rem; display: flex; align-items: flex-start; overflow-x: auto; scrollbar-width: none; margin-top: 0.4rem; padding: 0.5rem var(--canal) 0.9rem; }
 .tira button { flex: 1 0 auto; max-width: 20rem; min-width: 6rem; min-height: 5.4rem; display: grid; align-content: space-between; justify-items: start; gap: 0.3rem; padding: 0.55rem 0.8rem 0.45rem; text-align: left; font-weight: 700; line-height: 1.12; color: var(--sobre); background: url('/img/sol2/pie-m.webp') 30% 96% / 340% 900% no-repeat, color-mix(in srgb, var(--c) var(--k), var(--papel)); background-blend-mode: multiply; clip-path: polygon(0 0, 100% 1.5%, 99.6% 98%, 0 100%); }
 .tira button:nth-child(even) { translate: 0 4px; } .tira button:nth-child(3n) { min-height: 5.7rem; }
 .tira button[data-clara] { color: var(--tinta); background-blend-mode: normal; background: color-mix(in srgb, var(--c) var(--k), var(--papel)); }
@@ -50,7 +50,7 @@ html:not(.oscuro, [data-baja]):has(.catalogo[data-linea='cbd']) .barra { color: 
 .pieza:hover .impresion { translate: 0 -4px; }
 .pieza h3 { margin-top: 0.55rem; font: 400 max(1.125rem, calc(min(var(--z), var(--cabe)) * var(--u))) / 0.98 var(--f-titulo); letter-spacing: -0.04em; text-wrap: balance; overflow-wrap: normal; }
 .pieza h3 small { display: block; font: 620 1.0625rem/1.2 var(--f-texto); letter-spacing: 0; }
-.pieza h3 a { display: block; padding-block: 0.1em; text-decoration: none; }
+.pieza h3 a { position: relative; display: block; padding-block: 0.1em; text-decoration: none; } .pieza h3 a::after { content: ""; position: absolute; inset: 50% 0 auto; height: max(100%, 3rem); translate: 0 -50%; }
 .pieza h3 a:hover { text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.12em; }
 .senas { display: flex; flex-wrap: wrap; gap: 0 0.7rem; margin: 0.15rem 0 0.5rem; line-height: 1.25; font-size: 1.0625rem; } .senas b { font-weight: 800; font-size: 1.2em; line-height: 1; }
 .pieza .agregador { display: inline-flex; }
@@ -68,7 +68,7 @@ html:not(.oscuro, [data-baja]):has(.catalogo[data-linea='cbd']) .barra { color: 
 .ayuda .n { font: 400 clamp(2.4rem, 5cqw, 4.4rem) / 1 var(--f-titulo); } .ayuda nav { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem clamp(1.2rem, 3cqw, 3rem); margin-top: 1.6rem; } .ayuda nav .n { display: inline-flex; align-items: center; min-height: 3rem; font-size: clamp(1.9rem, 3.6cqw, 3.2rem); text-decoration: none; } .ayuda nav a:hover { text-decoration: underline; text-decoration-thickness: 0.05em; }
 
 @media (min-width: 56.25rem) {
-  .tira { padding-top: 1rem; } .tira button { min-height: 7.6rem; padding: 0.8rem 1rem 0.6rem; font-size: 1.1875rem; } .tira button:nth-child(3n) { min-height: 7.9rem; } .tira button[aria-pressed='true'] { min-height: 9.2rem; } .tira button[aria-pressed='true']:first-child { min-height: 8.6rem; } .tira b { font-size: 3.4rem; }
+  .tira { min-height: 11.4rem; padding-top: 1rem; } .tira button { min-height: 7.6rem; padding: 0.8rem 1rem 0.6rem; font-size: 1.1875rem; } .tira button:nth-child(3n) { min-height: 7.9rem; } .tira button[aria-pressed='true'] { min-height: 9.2rem; } .tira button[aria-pressed='true']:first-child { min-height: 8.6rem; } .tira b { font-size: 3.4rem; }
   .estante { --u: calc(100cqw / 1440); }
   .estante:not([data-muro]) { --gx: 2.4rem; row-gap: 4rem; }
   .estante:not([data-muro]) .pieza { --z: clamp(34, var(--dz), 54); --cabe: clamp(12, var(--ds), 24) * 24 / var(--l); flex: clamp(12, var(--ds), 24) 1 calc(clamp(12, var(--ds), 24) * 13 * var(--u)); max-width: calc(clamp(12, var(--ds), 24) * 18 * var(--u)); }
@@ -79,10 +79,14 @@ html:not(.oscuro, [data-baja]):has(.catalogo[data-linea='cbd']) .barra { color: 
 }
 @media (max-width: 19.9rem) {
   .tira { flex-wrap: wrap; } .estante.estante { display: grid; grid-template-columns: minmax(0, 1fr); padding-inline: var(--canal); } .estante.estante .pieza { grid-column: 1; margin-top: 0; max-width: none; } .estante.estante .pieza > :not(.vitrina) { margin-inline: 0; } .pieza h3 { font-size: 1.5rem; } .vitrina { max-width: 11rem; }
-  .ayuda .n, .nada .n { font-size: 1.7rem; white-space: normal; } .herramientas > * { flex: 1 1 100%; min-width: 0; } .mas-filtros { white-space: normal; }
+  .ayuda { grid-template-columns: minmax(0, 1fr); } .ayuda .n, .nada .n { font-size: 1.7rem; white-space: normal; overflow-wrap: anywhere; }
+  html body:has(.catalogo) .barra.barra, .catalogo > .cabeza.cabeza { color: var(--tinta) !important; } .herramientas > * { flex: 1 1 100%; min-width: 0; } .mas-filtros { white-space: normal; }
 }
 
 /* Al entrar directo a una línea, antes de que arranque React ya solo están sus productos: nada brinca ni se pide de más. */
+/* Al entrar directo a una línea, la tira y el muro cambian de orden cuando React lee la dirección: mientras, ocupan su lugar sin verse. */
+html[data-linea]:not([data-linea='todos']) :is(.tira, .estante) { visibility: hidden; animation: aparece 0s 4s forwards; }
+@keyframes aparece { to { visibility: visible; } }
 html[data-linea='microdosis'] .estante > :not(.l-microdosis),
 html[data-linea='tinturas'] .estante > :not(.l-tinturas),
 html[data-linea='cuidado'] .estante > :not(.l-cuidado),

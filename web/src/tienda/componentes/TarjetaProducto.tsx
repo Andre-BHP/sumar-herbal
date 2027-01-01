@@ -1,6 +1,6 @@
 'use client'
 /** Un producto en el muro de impresiones: su hoja, su nombre, su precio y agregarlo sin salir de ahí. */
-import Link from 'next/link'
+import Link from './Enlace'
 import { useRef, type CSSProperties, type RefObject } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
 import { Impresion } from '@/sol/Impresion'

@@ -40,7 +40,7 @@
 }
 
 /* Comprar: la misma hoja acompaña los tres pasos y cada uno la revela más. En celular cambia de lugar: por la orilla, arriba y abierta. */
-.compra-pagina { display: grid; gap: 0 1.2rem; padding-bottom: 2rem; align-items: start; }
+.compra-pagina { overflow-x: clip; display: grid; gap: 0 1.2rem; padding-bottom: 2rem; align-items: start; }
 .rejilla { display: contents; }
 .compra-pagina > .hoja-pedido { grid-area: hoja; } .compra-pagina header { grid-area: cabeza; padding: 1.2rem var(--canal) 0; } .compra-pagina .principal { grid-area: forma; padding: 1.6rem var(--canal) 0; min-width: 0; } .compra-pagina .resumen { grid-area: resumen; padding: 3rem var(--canal) 0; }
 .compra-pagina h1 { font-size: clamp(3.4rem, 15vw, 4.6rem); line-height: 0.95; }

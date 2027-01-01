@@ -73,6 +73,7 @@ html:not([data-baja]) body:has(.producto [style*='--letra-hoja:#120e18']) .barra
   .retazos { padding-top: calc(130 * var(--u)); } .retazos h2 { font-size: calc(54 * var(--u)); } .retazos ul { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.4rem; } .retazos .impresion { max-height: calc(380 * var(--u)); } .retazos b { font-size: calc(30 * var(--u)); }
 }
 @media (max-width: 19.9rem) {
+  html body:has(.producto) .barra.barra { color: var(--tinta) !important; }
   .lamina-producto { display: grid; gap: 1rem; } .lamina-producto h1 .n, .uso > p, .contenido h2, .producto section h2, .retazos b { font-size: 1.7rem; } .lamina-producto > .pigmento { bottom: -1rem; } .giro { height: 15rem; position: relative; } .giro-foto { width: 11rem; top: 0; left: 1rem; } .producto .solo-d { display: none; } .retazos ul { grid-template-columns: 1fr; } .sombra { position: relative; } .compra .precio { font-size: 2rem; } .p.compra { display: grid; }
 }
 /* Lo pequeño que cae sobre la planta lleva su propio pigmento debajo */

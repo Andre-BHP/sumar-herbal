@@ -9,7 +9,6 @@ import { Pie } from '@/tienda/componentes/Pie'
 import { TemaProvider } from '@/tienda/componentes/Tema'
 import { SITIO } from '@/tienda/datos'
 import '@/sol/sol.css'
-import '@/sol/brochas.css'
 import '@/sol/escena.css'
 import '@/sol/catalogo.css'
 import '@/sol/producto.css'
@@ -29,8 +28,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#eef0ed', width: 'device-width', initialScale: 1, viewportFit: 'cover', colorScheme: 'light dark' }
 
 // Antes de pintar: tema guardado o el del equipo, sin parpadeo.
-// También: data-baja mientras la página no está hasta arriba (la barra deja de ser transparente).
-const ANTES = `(function(){var h=document.documentElement,f=function(){h.toggleAttribute("data-baja",scrollY>8)};addEventListener("scroll",f,{passive:true});f()})();try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}`
+// También: data-baja mientras la página no está hasta arriba (la barra deja de ser transparente) y data-anda desde el primer gesto.
+const ANTES = `(function(){var h=document.documentElement,f=function(){h.toggleAttribute("data-baja",scrollY>8);scrollY>0&&g()},g=function(){h.setAttribute("data-anda","")};addEventListener("scroll",f,{passive:true});["touchstart","wheel","keydown"].forEach(function(e){addEventListener(e,g,{passive:true,once:true})});f()})();try{var t=localStorage.getItem("sumar-tema");if(t==="oscuro"||(t!=="claro"&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("oscuro")}catch(e){}`
 
 export default function Raiz({ children }: { children: ReactNode }) {
   return (

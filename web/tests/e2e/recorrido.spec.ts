@@ -23,7 +23,7 @@ test('lo que se toca o escribe antes de que arranque la página no se pierde', a
 
 test('portada: cada línea dice un precio y lleva a sus productos', async ({ page }) => {
   await page.goto('/')
-  const lineas = page.locator('main a[href*="linea="]')
+  const lineas = page.locator('main .rotulo[href*="linea="]')
   await expect(lineas).toHaveCount(5)
   for (const l of await lineas.all()) await expect(l).toContainText(/\$\d/)
   await lineas.filter({ hasText: 'Tinturas' }).click()
