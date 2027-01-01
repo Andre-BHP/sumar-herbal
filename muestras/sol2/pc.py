@@ -80,10 +80,10 @@ def pr_e():
     p=Pag('pr_e',1440,3680,1,41,'');t=p.t;p.cab()
     t(60,128,18,'<u>Productos</u> / <u>Microdosis</u>',c='papel');t(56,168,64,'Microdosis','n',et='span',c='papel');t(44,226,290,'Relax','n',et='h1',c='papel',st='letter-spacing:-.05em;')
     t(62,520,22,CAT['microdosis-relax']['descripcion'],c='papel',w=420);t(58,636,84,'$200','n',c='papel');t(292,664,18,'En existencia','f',c='papel');cuenta(p,60,744,1);p.boton(262,744,'Agregar a la bolsa','var(--papel)','tinta',z=20);t(60,824,18,'<u>Pregunta por WhatsApp</u>',c='papel')
-    giro(p,650,-70,800,(640,80,800,860),(690,780),(690,780))
+    giro(p,650,-70,800,(640,80,800,860),(690,780),(655,780))
     t(60,1010,84,'La etiqueta, de cerca','n',et='h2',w=470);t(64,1196,21,'Sumar. Suplemento alimenticio herbal. Relax, microdosis. Contenido neto: 30 ml.',w=360)
     t(820,1640,120,'10 gotitas antes de dormir.','n',et='h2',c='papel',w=560);t(60,1640,30,'Cómo se usa','n',c='papel')
-    t(60,2290,84,'30 ml','n',et='h2');t(64,2380,21,'Contenido neto: lo que cabe en dos cucharadas soperas. La toma son 10 gotitas.',w=280)
+    t(60,2290,84,'30 ml','n',et='h2');t(64,2380,21,'Contenido neto. La toma son 10 gotitas antes de dormir.',w=280)
     t(1000,2270,54,'Qué cuidar','n',et='h2');t(1002,2336,21,LEY,w=380);t(1002,2470,21,MED,w=380)
     t(60,2860,54,'Envío','n',et='h2');t(62,2924,22,'$150 a todo México. Gratis desde $1,500: con este frasco llevas $200.',w=340);t(62,3026,19,'Te avisamos por correo cuando se prepara y cuando sale, con tu guía.',w=330)
     t(520,2860,54,'Otras Microdosis','n',et='h2')
@@ -101,20 +101,20 @@ def ppr_e(h):
     # de día a noche, diez gotas que se revelan
     for i,(x,y) in enumerate(G10(1)): h.gotas_L(x,y,30)
     h.pig(tono('aro',.16,'cui'),h.pol([(-120,1590),(1600,1570),(1600,2190),(-120,2200)]),1.,'mojado',5,g=3,charco=.5,deg=(0,0,1200,0,.55,1.45));h.nuevo()
-    # dos cucharadas
-    h.tapa('cuch',600,2790,540,-8,(0,2));h.tapa('cuch',736,2800,540,8,(0,2));h.pig(tono('mic',.2,'cui'),h.eli(676,2510,280,290,8),.95,'mojado',7,g=20,charco=.9,amp=.8);h.nuevo();h.frasco('microdosis-relax',430,2580,300,-9)
+    # el frasco entero y la sombra que dejó
+    h.huella('microdosis-relax',745,2500,500,7,2);h.pig(tono('mic',.2,'cui'),h.eli(676,2510,280,290,8),.95,'mojado',7,g=20,charco=.9,amp=.8);h.nuevo();h.frasco('microdosis-relax',520,2520,470,-6)
     for i,sl in enumerate(OTR[:5]): x,y=OX[i];rt(h,sl,x-4,y,OW[i],OA[i],(-1.6,1.4,-1.2,0,1.5)[i],i,6)
     h.tapa('flor',1000,3740,460,0,(0,7));h.pig(tono('mic',.35,'cui'),h.pol([(-120,3400),(700,3385),(1600,3410),(1600,3820),(-120,3820)]),1.3,'mojado',9,g=2,charco=.7,amp=.6);h.nuevo()
 def G10(e): return [(104+i*66,1772+290*math.sin(i/9*1.5)) for i in range(10)] if e else [(40+i*34.5,1952+120*math.sin(i/9*1.5)) for i in range(10)]
 def pr_m():
     p=Pag('pr_m',390,4400,2,42);t=p.t;p.cab()
     t(18,72,26,'Microdosis','n',et='span',c='papel');t(12,92,112,'Relax','n',et='h1',c='papel',st='letter-spacing:-.05em;')
-    giro(p,-28,136,446,(0,190,390,500),(20,592),(186,192))
+    giro(p,-28,136,446,(0,190,390,500),(20,592),(318,486))
     t(18,700,52,'$200','n',c='papel');t(160,722,16,'En existencia','f',c='papel');cuenta(p,18,764,1);p.boton(190,764,'Agregar','var(--papel)','tinta',z=19,w=182)
     t(20,880,19,CAT['microdosis-relax']['descripcion'],w=340);t(20,972,17,'<u>Pregunta por WhatsApp</u>','f')
     t(20,1050,46,'La etiqueta,<br>de cerca','n',et='h2');t(20,1470,18,'Sumar. Suplemento alimenticio herbal. Relax, microdosis. Contenido neto: 30 ml.',w=340)
     t(20,1640,22,'Cómo se usa','n',c='papel');t(18,1672,68,'10 gotitas antes de dormir.','n',et='h2',c='papel',w=350)
-    t(20,2220,70,'30 ml','n',et='h2');t(22,2294,17,'Contenido neto: lo que cabe en dos cucharadas soperas. La toma son 10 gotitas.',w=200)
+    t(20,2220,70,'30 ml','n',et='h2');t(22,2294,17,'Contenido neto. La toma son 10 gotitas antes de dormir.',w=200)
     t(20,2760,40,'Qué cuidar','n',et='h2');t(20,2808,18,LEY,w=340);t(20,2926,18,MED,w=340)
     t(20,3060,40,'Envío','n',et='h2');t(20,3108,18,'$150 a todo México. Gratis desde $1,500: con este frasco llevas $200.',w=340);t(20,3190,17,'Te avisamos por correo cuando se prepara y cuando sale, con tu guía.',w=340)
     t(20,3310,40,'Otras Microdosis','n',et='h2')
@@ -127,7 +127,7 @@ def ppr_m(h):
     q=Lam(372,290,h.S,77);q.pig(tono('mic',.35,'cui'),q.rec(-99,-99,500,500),.42,'mojado',1,g=8,charco=.7);q.frasco('microdosis-relax',186,30,620,0);h.retazo(q,195,1300,-1.8,[(5,0),(371,6),(367,289),(0,283)],6)
     for x,y in G10(0): h.gotas_L(x,y,15)
     h.pig(tono('aro',.16,'cui'),h.pol([(-60,1600),(450,1590),(450,2160),(-60,2170)]),1.,'mojado',5,g=3,charco=.5,amp=.4,deg=(0,1600,0,2150,.9,1.5));h.nuevo()
-    h.tapa('cuch',232,2690,318,-8,(0,1));h.tapa('cuch',300,2696,318,8,(0,1));h.pig(tono('mic',.2,'cui'),h.eli(266,2540,122,172,4),.95,'mojado',7,g=20,charco=.9,amp=.35);h.nuevo();h.frasco('microdosis-relax',84,2560,210,-8)
+    h.huella('microdosis-relax',300,2540,280,7,1.2);h.pig(tono('mic',.2,'cui'),h.eli(266,2540,122,172,4),.95,'mojado',7,g=20,charco=.9,amp=.35);h.nuevo();h.frasco('microdosis-relax',150,2560,262,-6)
     for i,sl in enumerate(OTR[:4]): x,y=OM4[i];rt(h,sl,x-4,y,166,220,(-2.4,1.8,1.6,-2)[i],i,4)
     h.tapa('flor',300,4460,330,0,(0,5));h.pig(tono('mic',.35,'cui'),h.pol([(-60,4110),(450,4100),(450,4460),(-60,4460)]),1.3,'mojado',9,g=2,charco=.7,amp=.4);h.nuevo()
 # ------------------------------------------------------------------ Bolsa: cada producto deja su sombra en la misma hoja
@@ -142,18 +142,18 @@ def hoja_pedido(h,L,x,y,W,H,rev=1.,sem=0,o=(60,2,60,2)):
     for f in range(filas):
         g=L[f*k:(f+1)*k];s_=sum(an[f*k:(f+1)*k]);X=x
         for i,(sl,c) in enumerate(g):
-            w=W*an[f*k+i]/s_;Y=y+f*A;co=CL[CAT[sl]['linea']];j=f*k+i;hf=min(A*.72,w*1.9);h.L[:]=1
+            w=W*an[f*k+i]/s_;Y=y+f*A;co=CL[CAT[sl]['linea']];j=f*k+i;hf=min(A*.72,w*(1.9 if c==1 else 1.42));h.L[:]=1
             if sl!='unguento-analgesico-cbd': pass
-            h.tapa(PL[co],X+w*(.2 if i%2 else .8),Y+A*1.02,A*.9,(-14,12,-8,16)[j%4],(0,A/60))
-            for u in range(min(c,3)): h.huella(sl,X+w*(.5 if c==1 else .32+.36*u)-hf*.05,Y+A*.54-hf*.02,hf,(-7,5,-4,8)[(j+u)%4],hf/160)
+            h.tapa(R[sl]['partes'][0][0] if sl in R else PL[co],X+w*(.2 if i%2 else .8),Y+A*1.02,A*.9,(-14,12,-8,16)[j%4],(0,A/60))
+            for u in range(min(c,3)): h.huella(sl,X+w*(.5 if c==1 else .33+.34*u)-hf*.05,Y+A*.54-hf*.02,hf,(-7,5,-4,8)[(j+u)%4],hf/160)
             d=.55+.6*rev;l_=o[0] if i==0 else 14;r_=o[2] if i==len(g)-1 else 14;t_=o[1] if f==0 else 12;b_=o[3] if f==filas-1 else 12
             h.pig(co,h.pol([(X-l_,Y-t_),(X+w+r_,Y-t_),(X+w+r_,Y+A+b_),(X-l_,Y+A+b_)]),d,'mojado',sem+j,g=84,charco=.7,amp=.22 if h.W/h.S<700 else .42)
-            for u in range(min(c,3)): h.frasco(sl,X+w*(.5 if c==1 else .32+.36*u)+hf*.03,Y+A*.54+hf*.02,hf,(-7,5,-4,8)[(j+u)%4])
+            for u in range(min(c,3)): h.frasco(sl,X+w*(.5 if c==1 else .33+.34*u)+hf*.03,Y+A*.54+hf*.02,hf,(-7,5,-4,8)[(j+u)%4])
             X+=w
     h.L[:]=1
 def suma(L): return sum(prec(s)*q for s,q in L)
 def renglon(p,sl,q,x,y,w,ch=0):
-    t=p.t;v=prec(sl)*q;z=24 if ch else 32;t(x,y,z,CAT[sl]['nombre'].replace('Microdosis ','').replace(' Full Spectrum 100mg',' 100 mg').replace(' & CBD','').replace('Analgésico ','').replace(' de Coco (stick 40g)',' stick'),'n',et='h3');t(x+w-(74 if ch else 96),y-1,z,pes(v),'n',st=f'width:{74 if ch else 96}px;text-align:right;')
+    t=p.t;v=prec(sl)*q;z=21 if ch else 30;t(x,y+(2 if ch else 3),17 if ch else 24,CAT[sl]['nombre'],'n',et='h3');t(x+w-(74 if ch else 96),y-1,z,pes(v),'n',st=f'width:{74 if ch else 96}px;text-align:right;')
     cuenta(p,x-4,y+(30 if ch else 44),q,'tinta',1);t(x+150,y+(40 if ch else 54),17,'<u>Quitar</u>','f');(t(x+230,y+(41 if ch else 55),16,f'{pes(prec(sl))} cada uno') if q>1 else 0)
 def regla(p,x,y,w,v,ch=0):
     """cuánto falta para el envío gratis: la franja se revela hasta donde vas"""
@@ -165,13 +165,13 @@ def bo_e():
     t(880,112,92,'Tu bolsa','n',et='h1')
     for i,(s,q) in enumerate(LIN3): renglon(p,s,q,884,226+i*122,500)
     regla(p,884,606,500,v);t(884,742,20,'Subtotal<br>Envío',st='line-height:1.6;');t(1284,742,20,f'{pes(v)}<br>$150','f',st='width:100px;text-align:right;line-height:1.6;');t(884,826,54,f'{pes(v+150)}','n');p.boton(1100,818,'Ir a pagar','var(--tinta)',z=21,w=284,h=64);t(886,886,16,'Total con envío');return p
-def pbo_e(h): hoja_pedido(h,LIN3,-30,112,850,900,.72,80,(60,0,0,60));pregla(h,884,606,500,suma(LIN3))
+def pbo_e(h): hoja_pedido(h,LIN3,0,112,820,900,.72,80,(60,0,0,60));pregla(h,884,606,500,suma(LIN3))
 def bolsa_m(nom,L,H,hl):
     p=Pag(nom,390,H,2,52+len(L));t=p.t;n=sum(q for _,q in L);p.cab('tinta',n);v=suma(L);t(18,70,54,'Tu bolsa','n',et='h1');y=134+hl+26
     for i,(s,q) in enumerate(L): renglon(p,s,q,20,y+i*92,350,1)
     y+=len(L)*92+8;regla(p,20,y,350,v,1);e=0 if v>=1500 else 150;t(20,y+100,17,'Subtotal<br>Envío',st='line-height:1.5;');t(270,y+100,17,f'{pes(v)}<br>{pes(e) if e else "Gratis"}','f',st='width:100px;text-align:right;line-height:1.5;');t(20,y+166,40,pes(v+e),'n');t(22,y+204,16,'Total con envío');p.boton(170,y+160,'Ir a pagar','var(--tinta)',z=19,w=200,h=60);p.yr=y;p.L=L;p.hl=hl;return p
 def pbolsa_m(p):
-    def f(h): hoja_pedido(h,p.L,-20,142,430,p.hl-8,.72,80);pregla(h,20,p.yr,350,suma(p.L),1)
+    def f(h): hoja_pedido(h,p.L,0,142,390,p.hl-8,.72,80);pregla(h,20,p.yr,350,suma(p.L),1)
     return f
 def bo_0():
     p=Pag('bo_0',390,844,2,58);t=p.t;p.cab('tinta',0);t(18,70,54,'Tu bolsa','n',et='h1');t(20,420,38,'Papel sin revelar','n',et='h2');t(20,468,18,'Lo que agregues deja aquí su sombra.',w=300);p.boton(20,540,'Ver los 28 productos','var(--tinta)',z=18,w=350);t(20,630,18,'<u>Digestión</u> &nbsp; <u>Descanso y calma</u> &nbsp; <u>Defensas</u><br><u>Energía</u> &nbsp; <u>Cuidado diario</u>','f',st='line-height:2.6;');return p
@@ -200,7 +200,7 @@ def pg_e():
     t(60,776,32,'PayPal','n',et='h2');p.crudo('<div class="pago azul" style="left:60px;top:824px;width:760px">PayPal</div>')
     t(60,920,24,'Qué pasa después','n',et='h2');[t(60+i*258,956,17,d,w=240) for i,d in enumerate(('Te llega la confirmación a tu correo.','Preparamos tu pedido y te avisamos.','Sale con guía, para que lo sigas.'))]
     resumen(p,900,840,480);t(898,986,46,'$1,180','n');t(1080,1000,17,'Total con envío');return p
-def ppg_e(h): ppasos(h,300,122,520,62,2);hoja_pedido(h,LIN3,896,104,600,690,1.,80,(0,0,60,0))
+def ppg_e(h): ppasos(h,300,122,520,62,2);hoja_pedido(h,LIN3,896,104,544,690,1.,80,(0,0,60,0))
 def pg_m():
     p=Pag('pg_m',390,1460,2,62);t=p.t;p.cab('tinta',4);t(18,256,54,'Pago','n',et='h1');pasos(p,20,326,350,2,1);t(20,390,17,'Apartamos tus productos por 15 minutos.')
     t(20,441,23,'Google Pay, Apple Pay o tarjeta','n',et='h2');p.crudo('<div class="pago oscuro" style="left:20px;top:480px;width:168px">Google Pay</div><div class="pago oscuro" style="left:202px;top:480px;width:168px">Apple Pay</div>')
@@ -208,7 +208,7 @@ def pg_m():
     p.boton(20,772,'Falta el código de seguridad','#c9ccc8','tinta',z=18,w=350,h=60);t(20,844,16,'Nunca vemos ni guardamos los datos de tu tarjeta.',w=340)
     t(20,906,25,'PayPal','n',et='h2');p.crudo('<div class="pago azul" style="left:20px;top:944px;width:350px">PayPal</div>')
     resumen(p,20,1030,350,1);t(20,1176,44,'$1,180','n');t(170,1192,16,'Total con envío');t(20,1250,25,'Qué pasa después','n',et='h2');t(20,1286,17,'Te llega la confirmación a tu correo.<br>Preparamos tu pedido y te avisamos.<br>Sale con guía, para que lo sigas.',st='line-height:1.7;');return p
-def ppg_m(h): hoja_pedido(h,LIN3,-20,58,430,176,1.,80);ppasos(h,20,322,350,46,2)
+def ppg_m(h): hoja_pedido(h,LIN3,0,58,390,176,1.,80);ppasos(h,20,322,350,46,2)
 def da_m():                                            # el pedido baja por la orilla: una sola tira, todavía sin revelar del todo
     p=Pag('da_m',390,1000,2,63);t=p.t;p.cab('tinta',4);t(96,92,58,'Datos','n',et='h1');pasos(p,98,176,276,0,1);t(98,244,17,'Puedes comprar sin cuenta. Te mandamos la confirmación a tu correo.',w=276);t(98,324,17,'<u>¿Ya tienes cuenta? Entra</u>','f')
     campo(p,98,380,276,'Nombre completo','Ana López','','bien');campo(p,98,482,276,'Correo','ana@correo','Le falta el final, como .com','mal');campo(p,98,614,276,'Teléfono (10 dígitos)','','Solo para avisarte de tu entrega.','foco');p.boton(98,752,'Continuar al envío','var(--tinta)',z=19,w=276,h=60);t(98,842,17,'4 productos, $1,180 con envío','f');return p

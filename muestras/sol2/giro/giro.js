@@ -1,7 +1,9 @@
-// El frasco que se toma con la mano. Esto es lo único que baja con la página: la imagen ya está puesta y el 3D se pide al primer toque.
+// El frasco que se toma con la mano. Con la página baja solo esto y la imagen. El 3D se adelanta cuando la página ya cargó, el frasco está a la vista y no se pidió ahorrar datos; si no, al primer toque.
 // <div class="giro" data-slug="..."> <img class="giro-foto"> <button class="giro-abre">Gíralo</button> ... </div>
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches
-const puede = () => { if (navigator.connection?.saveData || new URLSearchParams(location.search).has('sin3d')) return false; try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); const ok = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok } catch { return false } }
+const ahorra = () => !!navigator.connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches || /2g/.test(navigator.connection?.effectiveType || '')
+let sabe; const puede = () => sabe ??= prueba3d()
+const prueba3d = () => { if (navigator.connection?.saveData || new URLSearchParams(location.search).has('sin3d')) return false; try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); const ok = !!g; g?.getExtension('WEBGL_lose_context')?.loseContext(); return ok } catch { return false } }
 
 // Sin 3D (ahorro de datos, equipo que no puede o falla): la misma imagen, que se acerca y se recorre de lado.
 function lupa(caja, foto) {
@@ -49,6 +51,10 @@ export function prepara(caja) {
     if (k) { k(); e.preventDefault() }
   })
   addEventListener('pagehide', () => v?.cierra())
+  // adelanta la descarga sin abrir el 3D
+  const adelanta = async () => { if (pidiendo || ahorra() || !puede()) return; try { await (await import('./visor.js')).baja(); caja.dataset.listo = '' } catch { /* se pide al tocar */ } }
+  const mira = () => new IntersectionObserver((l, o) => { if (!l.some(e => e.isIntersecting)) return; o.disconnect(); (window.requestIdleCallback || (f => setTimeout(f, 300)))(adelanta, { timeout: 2500 }) }, { threshold: 0.4 }).observe(foto)
+  document.readyState === 'complete' ? mira() : addEventListener('load', mira, { once: true })
   estado('cerrado'); return { pide, cierra, get visor() { return v } }
 }
 if (typeof document !== 'undefined') window.giros = [...document.querySelectorAll('.giro')].map(prepara)

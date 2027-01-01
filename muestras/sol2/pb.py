@@ -15,13 +15,19 @@ def tallo_(h,P,cols,r=4.5):
     for i in range(len(cols)): a,b=int(i*n/len(cols)),int((i+1)*n/len(cols))+1;h.pig(cols[i],h.cur([(x,y,r) for x,y in q[a:b+1]],r),1.,'mojado',30+i,amp=.03,charco=.1,cerda=0)
 def rt(h,sl,x,y,w,a,g,i,al=5): q=Lam(w,a,h.S,140+i);imprime(q,R[sl],w,a,sem=i+1,slug=sl);h.retazo(q,x,y,g,[(4,0),(w-1,5),(w-5,a-1),(0,a-6)],al)
 def senal(p,W,L): p.crudo(f'<svg style="position:absolute;left:0;top:0;width:{W}px;height:{p.H}px;pointer-events:none" fill="none" stroke="#93291f" stroke-width="2">'+''.join(f'<path d="M{a} {b}L{c} {d}"/><circle cx="{c}" cy="{d}" r="3.5" fill="#93291f" stroke="none"/>' for a,b,c,d in L)+'</svg>')
+M_E=[('microdosis-hipertension',60,1166,190,222,-1.6),('microdosis-diabetes',266,1180,152,172,1.8),('microdosis-colitis',434,1164,196,218,-1),('microdosis-gastritis',650,1176,170,182,1.4),('calculos-biliares',838,1166,150,236,-1.4),('depuracion-de-higado',1002,1172,196,206,1.2),('propoleo-natural',1212,1184,172,190,-1.6),
+ ('microdosis-artritis',60,1470,178,200,1.4),('microdosis-relax',256,1462,204,206,-1.2),('varices-circulacion',478,1474,190,196,1.4),('vias-respiratorias',686,1462,166,216,-1),('ciclo-menstrual',870,1478,180,190,1.6),('revitasex',1072,1462,290,196,0)]
+M_M=[('microdosis-hipertension',20,1008,122,152,-1.4),('microdosis-diabetes',154,1020,98,118,1.6),('microdosis-colitis',262,1006,112,142,-1),('vias-respiratorias',20,1222,118,148,1),('calculos-biliares',152,1216,100,160,-1.4),('microdosis-gastritis',264,1228,108,128,1.4),('depuracion-de-higado',20,1436,118,132,-1.2),('varices-circulacion',150,1432,110,144,1),('microdosis-artritis',272,1440,100,134,-1.4),('microdosis-relax',20,1640,124,130,1.2),('ciclo-menstrual',156,1646,98,124,-1.4),('propoleo-natural',266,1638,106,136,1),('revitasex',172,1832,200,136,0)]
+def nombres(p,M,z):
+    for n,x,y,w,a,g in M: p.t(x+2,y+a+10,z,CATN[n].replace('Microdosis ','').replace('Varices / ','Varices /<br>').replace('Depuración de ','Depuración<br>de ').replace(' Bil','<br>Bil').replace('Vías ','Vías<br>').replace('Ciclo ','Ciclo<br>').replace(' Natural','<br>Natural'),'n',et='h3',st='line-height:.95;')
+CATN={q['slug']:q['nombre'] for q in (lambda D:D if isinstance(D,list) else D['productos'])(json.load(open('../../web/src/demo/catalogo.json',encoding='utf-8')))}
 def escritorio_b():
     p=Pag('pb_e',1440,6330,1,21);t=p.t;p.cab('tinta')
     t(44,330,240,'Herbolaria','n',et='h1',st='letter-spacing:-.05em;');t(560,556,92,'de Zapopan','n')
-    linea(p,60,120,46,'Cuidado personal','5 productos, desde $120','cui');linea(p,640,108,66,'CBD','2 productos, desde $450','tinta');linea(p,960,150,52,'Tinturas','4 productos, desde $350','tin')
-    linea(p,330,664,44,'Aromaterapia','4 productos, $180','aro');linea(p,800,672,62,'Microdosis','13 productos, desde $190','mic')
-    p.boton(600,804,'Ver los 28 productos','var(--tinta)');t(330,812,18,'De $120 a $950.<br>Envío gratis desde $1,500.')
-    t(60,966,176,'Microdosis','n',c='mic',et='h2');t(984,980,20,'Trece fórmulas en gotero de 30 ml.<br>De $190 a $230.',w=190);p.boton(984,1092,'Ver las 13','var(--mic)')
+    linea(p,60,120,46,'Cuidado personal','5 productos,<br>desde $120','cui');linea(p,640,108,66,'CBD','2 productos,<br>desde $450','tinta');linea(p,960,150,52,'Tinturas','4 productos, desde $350','tin')
+    linea(p,436,664,44,'Aromaterapia','4 productos, $180','aro');linea(p,800,672,62,'Microdosis','13 productos, desde $190','mic')
+    p.boton(624,804,'Ver los 28 productos','var(--tinta)');t(372,812,18,'De $120 a $950.<br>Envío gratis desde $1,500.')
+    t(60,966,176,'Microdosis','n',c='mic',et='h2');t(984,980,20,'Trece fórmulas en gotero de 30 ml.<br>De $190 a $230.',w=190);p.boton(984,1080,'Ver las 13','var(--mic)');nombres(p,M_E,25)
     t(330,1858,150,'Aromaterapia','n',c='aro',et='h2')
     for i,n in enumerate(('Canela','Lavanda','Menta','Romero')): t(300+i*270,2280,34,n,'n',c='aro');t(300+i*270,2318,20,'$180','f')
     t(56,2440,300,'CBD','n',et='h2');t(76,2726,21,'Cannabidiol Full Spectrum en gotero.',w=330);t(450,2722,48,'100 mg<br>1000 mg','n',st='line-height:1.15;');t(660,2722,48,'$450<br>$950','n',st='line-height:1.15;')
@@ -43,11 +49,10 @@ def gotas(h,k=1.):
         r=next(q['r'] for q in h.R if q['t']==n);e=z*.17;[h.gota(c,r[2]+e*1.6+j*e*2.35,y+z*.50,e,1.05,i*7+j) for j,c in enumerate(LIN[n])]
 def pinta_b(h):
     c=h.contra
-    c('cui','bug1',-20,-30,860,118,1.1,(0,2),anc=(.03,.96));c('cbd','can1',850,420,470,8,1.15,(0,0));c('tin','hel2',1500,520,980,-62,1.05,(0,4));c(tono('aro',0),'lav1',196,1010,860,6,1.15,(0,0),frente=1);c('aro','lav3',60,1000,640,-9,.75,(1,6));c('mic','magu',1180,1030,620,-4,1.1,(0,3));c('tin','hel1',905,640,420,-24,.95,frente=1)
-    h.frasco('desodorante-de-coco-roll-on-60g',492,238,170,-9);h.frasco('cannabidiol-full-spectrum-100mg',888,190,230,6);h.frasco('antioxidante-13-1',1330,215,290,-8);h.frasco('aromazen-lavanda-cbd',130,745,330,-6);h.delante();h.frasco('microdosis-relax',1330,770,640,5)
-    tallo_(h,[(1290,1010),(1400,1180),(1408,1650),(900,1760),(60,1830),(40,2380),(760,2400),(985,2620),(960,3380),(1380,3470),(1412,4240),(1424,4700),(1418,5480),(1390,5690),(1200,5712),(20,5712)],['mic','mic','aro','aro','cbd','cbd','cui','tin','tin','tin','mic','mic'])
-    M=[('microdosis-hipertension',150,1330,220,300,-5),('microdosis-diabetes',345,1290,200,230,3),('microdosis-colitis',545,1340,240,280,-2),('microdosis-gastritis',770,1290,230,240,2),('calculos-biliares',965,1345,190,290,-4),('depuracion-de-higado',1175,1300,260,250,3),('propoleo-natural',1330,1420,200,230,-3),('microdosis-artritis',240,1590,210,270,4),('microdosis-relax',440,1570,230,220,-3),('varices-circulacion',655,1590,210,250,5),('vias-respiratorias',850,1590,190,280,-2),('ciclo-menstrual',1035,1580,220,240,3),('revitasex',1230,1620,230,210,-4)]
-    for i,m in reversed(list(enumerate(M))): rt(h,*m,i)
+    c('cui','bug1',-20,-30,860,118,1.1,(0,2),anc=(.03,.96));c('cbd','can1',850,420,470,8,1.15,(0,0));c('tin','hel2',1500,520,980,-62,1.05,(0,4));c(tono('aro',0),'lav1',196,1010,1018,18,1.15,(0,0),frente=1);c('aro','lav3',60,1000,640,-9,.75,(1,6));c('mic','magu',1180,1030,620,-4,1.1,(0,3));c('tin','hel1',905,640,420,-24,.95)
+    h.frasco('desodorante-de-coco-roll-on-60g',566,238,170,-9);h.frasco('cannabidiol-full-spectrum-100mg',888,190,230,6);h.frasco('antioxidante-13-1',1330,215,290,-8);h.frasco('aromazen-lavanda-cbd',130,745,330,-6);h.delante();h.frasco('microdosis-relax',1330,770,640,5)
+    tallo_(h,[(1290,1010),(1404,1180),(1414,1690),(900,1785),(60,1842),(40,2380),(760,2400),(985,2620),(960,3380),(1380,3470),(1412,4240),(1424,4700),(1418,5480),(1390,5690),(1200,5712),(20,5712)],['mic','mic','aro','aro','cbd','cbd','cui','tin','tin','tin','mic','mic'])
+    for i,(n,x,y,w,a,g) in enumerate(M_E): rt(h,n,x+w/2,y+a/2,w,a,g,i)
     c('aro','lav2',160,2170,1240,86,1.15,(0,0),frente=1);c('aro','lav3',1420,2250,760,-80,.55,(3,9))
     for i,(sl,x,y,a,g) in enumerate((('aromazen-canela-cbd',370,2150,300,74),('aromazen-lavanda-cbd',645,2130,290,-82),('aromazen-menta-cbd',905,2160,300,80),('aromazen-romero-cbd',1180,2140,300,-72))): h.frasco(sl,x,y,a,g)
     h.tapa('can2',1230,3300,820,-6,(0,6));h.pig('cbd',h.pol([(1040,2420),(1420,2410),(1400,3380),(1060,3360)]),.95,'mojado',7,g=88,charco=.8,amp=.8);h.nuevo();h.frasco('cannabidiol-full-spectrum-1000mg',1160,2620,470,-5);h.frasco('cannabidiol-full-spectrum-100mg',1310,3080,430,7)
@@ -60,11 +65,11 @@ def pinta_b(h):
     h.tapa('lav2',1500,6420,900,-52,(0,4));h.tapa('lav3',200,6500,700,40,(3,9));h.pig('aro',h.pol([(-120,5960),(700,5940),(1600,5970),(1600,6500),(-120,6500)]),1.25,'mojado',15,g=2,charco=.7,amp=.7);h.nuevo()
 OM=[('Digestión',20,4320,52),('Descanso y calma',20,4386,35),('Defensas',20,4444,40),('Energía',20,4500,40),('Cuidado diario',20,4556,40),('Circulación',20,4612,32),('Articulaciones',20,4660,32),('Vitalidad',20,4708,32),('Equilibrio metabólico',20,4756,26),('Bienestar femenino',20,4800,26),('Bienestar general',20,4844,26)]
 def celular_b():
-    p=Pag('pb_m',390,6190,2,22);t=p.t;p.cab('tinta')
+    p=Pag('pb_m',390,6440,2,22);t=p.t;p.cab('tinta')
     t(9,296,74,'Herbolaria','n',et='h1',st='letter-spacing:-.05em;');t(150,366,42,'de Zapopan','n')
-    linea(p,20,78,27,'Cuidado<br>personal','','cui');t(21,134,16,'desde $120','f');linea(p,158,80,36,'CBD','desde $450','tinta');linea(p,264,236,30,'Tinturas','desde $350','tin');linea(p,128,440,33,'Aromaterapia','4 por $180 cada uno' if 0 else '$180','aro');linea(p,20,640,38,'Microdosis','desde $190','mic')
+    linea(p,20,78,27,'Cuidado<br>personal','','cui');t(21,134,16,'desde $120','f');linea(p,158,80,36,'CBD','desde $450','tinta');linea(p,264,236,30,'Tinturas','desde $350','tin');linea(p,164,436,32,'Aromaterapia','4 por $180 cada uno' if 0 else '$180','aro');linea(p,20,640,38,'Microdosis','desde $190','mic')
     p.boton(20,756,'Ver los 28 productos','var(--tinta)',z=18,w=350)
-    t(18,870,70,'Microdosis','n',c='mic',et='h2');t(22,946,17,'Trece fórmulas en gotero de 30 ml.<br>De $190 a $230.');p.boton(22,1720,'Ver las 13','var(--mic)',z=18)
+    t(18,870,70,'Microdosis','n',c='mic',et='h2');t(22,946,17,'Trece fórmulas en gotero de 30 ml.<br>De $190 a $230.');p.boton(20,1862,'Ver las 13','var(--mic)',z=18,w=136);nombres(p,M_M,19);p.dy=250
     t(16,1856,55,'Aromaterapia','n',c='aro',et='h2')
     for i,n in enumerate(('Canela','Lavanda','Menta','Romero')): t(236,1992+i*122,30,n,'n',c='aro');t(238,2024+i*122,17,'$180','f')
     t(14,2520,150,'CBD','n',et='h2');t(22,2660,17,'Cannabidiol<br>Full Spectrum');t(22,2730,32,'100 mg','n');t(22,2764,32,'$450','n');t(22,2826,32,'1000 mg','n');t(22,2860,32,'$950','n');p.boton(22,2920,'Ver CBD','var(--tinta)',z=18)
@@ -80,11 +85,11 @@ def celular_b():
     t(20,6078,16,'Este producto no es un medicamento. El consumo de este producto es responsabilidad de quien lo recomienda y de quien lo usa.',c='papel',w=350);return p
 def pinta_bm(h):
     c=h.contra
-    c('cui','bug1',-24,20,420,128,1.1,(0,1),anc=(.03,.96));c('cbd','can1',250,330,280,8,1.15);c('tin','hel2',430,420,440,-52,1.05,(0,3));c('aro','lav1',92,650,370,3,1.15,frente=1);c('mic','magu',290,850,330,-6,1.1,(0,2));c('tin','hel1',268,366,136,-32,.95,frente=1)
+    c('cui','bug1',-24,20,420,128,1.1,(0,1),anc=(.03,.96));c('cbd','can1',250,330,280,8,1.15);c('tin','hel2',430,420,440,-52,1.05,(0,3));c('aro','lav1',84,650,510,8,1.15,frente=1);c('mic','magu',290,850,330,-6,1.1,(0,2));c('tin','hel1',268,366,136,-32,.95)
     h.frasco('desodorante-de-coco-roll-on-60g',104,222,96,-9);h.frasco('cannabidiol-full-spectrum-100mg',266,170,140,6);h.frasco('antioxidante-13-1',350,170,130,-8);h.frasco('aromazen-lavanda-cbd',62,520,200,-6);h.delante();h.frasco('microdosis-relax',300,612,270,5)
-    tallo_(h,[(376,820),(380,1000),(10,1780),(376,1830),(378,2480),(385,3060),(384,3400),(380,3520),(378,4180),(376,4900),(384,5500),(300,5588),(80,5590),(36,5680),(36,5880)],['mic','mic','aro','aro','cbd','cui','tin','tin','mic','mic'],2.6)
-    M=[('microdosis-hipertension',90,1106,150,200,-5),('microdosis-diabetes',208,1080,126,150,3),('microdosis-colitis',318,1120,150,180,-3),('microdosis-gastritis',68,1270,130,150,3),('calculos-biliares',196,1250,120,190,-4),('depuracion-de-higado',314,1280,156,160,3),('propoleo-natural',80,1410,140,140,-3),('microdosis-artritis',206,1420,118,170,4),('microdosis-relax',318,1430,140,150,-4),('varices-circulacion',84,1560,146,160,3),('vias-respiratorias',208,1580,112,170,-2),('ciclo-menstrual',320,1580,140,150,3),('revitasex',290,1720,180,130,-3)]
-    for i,m in reversed(list(enumerate(M))): rt(h,*m,i,3)
+    tallo_(h,[(376,820),(385,1000),(385,1940),(340,2010),(14,2040),(120,2076),(377,2084),(378,2730),(385,3310),(384,3650),(380,3770),(378,4430),(376,5150),(384,5750),(300,5838),(80,5840),(36,5930),(36,6130)],['mic','mic','aro','aro','cbd','cui','tin','tin','mic','mic'],2.6)
+    for i,(n,x,y,w,a,g) in enumerate(M_M): rt(h,n,x+w/2,y+a/2,w,a,g,i,3)
+    h=Baja(h,250);c=h.contra
     c('aro','lav2',120,2480,566,2,1.15,frente=1)
     for i,(sl,a,g) in enumerate((('aromazen-canela-cbd',190,78),('aromazen-lavanda-cbd',186,-84),('aromazen-menta-cbd',190,82),('aromazen-romero-cbd',186,-76))): h.frasco(sl,118,2022+i*122,a,g)
     h.tapa('can2',290,3010,430,-6,(0,4));h.pig('cbd',h.pol([(196,2650),(450,2640),(450,3080),(204,3090)]),.95,'mojado',7,g=88,charco=.8,amp=.4);h.nuevo();h.frasco('cannabidiol-full-spectrum-1000mg',256,2800,270,-5);h.frasco('cannabidiol-full-spectrum-100mg',336,2930,240,7)

@@ -7,6 +7,7 @@ const LOGO = new URL('../../web/public/img/marca/logo-192.webp', document.baseUR
 const rutas = window.GIRO_RUTAS || {}
 const carga = (() => { let p; return () => p ||= Promise.all([(async () => { const i = new Image(); i.src = rutas.logo || LOGO; await i.decode(); return i })(), (async () => { const f = new FontFace('Archivo Etiqueta', `url(${rutas.letra || LETRA})`, { weight: '100 900', stretch: '62% 125%' }); document.fonts.add(await f.load()) })()]) })()
 
+export const baja = () => carga()
 export async function abre(caja, foto, { quieto = false, escala } = {}) {
   const p = PRODUCTOS.find(x => x.slug === caja.dataset.slug), [logo] = await carga()
   const cv = document.createElement('canvas'); cv.className = 'giro-lienzo'; cv.setAttribute('aria-hidden', 'true')

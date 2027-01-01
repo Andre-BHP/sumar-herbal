@@ -8,7 +8,7 @@ def escritorio():
     t(704,284,106,'de Zapopan','n',c='papel')
     linea(p,356,340,44,'Aromaterapia','4 productos, $180',w=270);p.boton(356,452,'Ver los 28 productos','var(--papel)','tinta');t(358,522,18,'De $120 a $950.<br>Envío gratis desde $1,500.',c='papel',w=230)
     linea(p,1040,108,50,'Cuidado<br>personal','',c='papel');t(1042,208,19,'5 productos,<br>desde $120','f',c='papel')
-    linea(p,1092,462,78,'CBD','2 productos, desde $450',c='noche');linea(p,880,652,56,'Microdosis','13 productos, desde $190');linea(p,1010,800,56,'Tinturas','4 productos, desde $350')
+    linea(p,1092,468,78,'CBD','2 productos,<br>desde $450',c='noche');linea(p,880,652,56,'Microdosis','13 productos, desde $190');linea(p,1010,800,56,'Tinturas','4 productos, desde $350')
     # Aromaterapia, alta y angosta
     t(556,1062,130,'Aroma&shy;terapia','n',c='aro',w=560,et='h2',st='hyphens:manual;');t(562,1334,19,'Roll-on de 5 ml para llevar en la bolsa. $180 cada uno.','',w=300)
     for i,n in enumerate(('Canela','Lavanda','Menta','Romero')): t(562,1404+i*48,30,f'<u>{n}</u>','n',c='aro')
@@ -20,7 +20,7 @@ def escritorio():
     t(60,3156,90,'Cuidado personal','n',c='cui',et='h2')
     for x,y,n,d in ((86,3680,'Desodorante roll-on','$130'),(398,3790,'Desodorante stick','$120'),(664,3680,'Crema corporal','$220'),(928,3800,'Ungüento CBD','$280'),(1190,3700,'Lubrisex','$160')): t(x,y,18,n,'f');t(x,y+23,30,d,'n')
     # Tinturas, casi vacía
-    t(840,4240,128,'Tinturas','n',c='tin',et='h2');t(846,4372,20,'Cuatro fórmulas de 13+1.<br>$350 y $380.','',w=280);p.boton(846,4448,'Ver tinturas','var(--tin)','papel')
+    t(750,4146,158,'Tinturas','n',c='tin',et='h2');t(760,4310,20,'Cuatro fórmulas de 13+1.<br>$350 y $380.','',w=280);p.boton(760,4394,'Ver tinturas','var(--tin)','papel')
     # objetivos: una tira; más sol = más productos
     t(60,4660,76,'¿Qué buscas?','n',et='h2')
     for i,(n,k) in enumerate(OBJ): x,y,w,a=OX[i];c='papel' if k>1 else 'tinta';t(x+18,y+16,26 if k>2 else 21,n,'f',c=c,w=w-24,st='line-height:1.12;');t(x+18,y+a-(92 if k>2 else 66),84 if k>2 else 56,str(k),'n',c=c)
@@ -66,7 +66,7 @@ def pinta_e(h):
         else: q.pig(A,q.eli(w*.5,a*.56,w*.62,a*.34),1.,'mojado',2,cerda=.1)
         q.frasco(sl,w*.52,a*(.55 if f!=3 else .52),a*(.74 if f!=3 else .44),(5,-6,4,0,8)[f]);h.retazo(q,x,y,g,[(5,0),(w-1,7),(w-6,a-2),(0,a-9)],6)
     # ---- Tinturas, casi vacía
-    h.contra('tin','hel2',430,4700,720,-12,1.1,(0,0));h.frasco('antioxidante-13-1',610,4390,250,0)
+    h.contra('tin','hel2',330,4640,860,-10,1.1,(0,0));h.frasco('antioxidante-13-1',560,4310,520,5)
     # ---- objetivos
     h.tapa('rom1',30,4880,1420,91,(0,4));h.tapa('lav2',1420,5080,1200,-86,(2,8))
     for i,(n,k) in enumerate(OBJ): x,y,w,a=OX[i];h.pig(tono('aro',.10,'cui'),h.rec(x,y+(i%2)*4,x+w+.8,y+a+(i%3)*4),{5:1.35,3:.98,2:.80,1:.13}[k],'corte',12,g=90,charco=.12)

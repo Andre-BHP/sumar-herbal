@@ -15,3 +15,5 @@ html{overflow-x:hidden}.n:not([style*="width"]){white-space:nowrap}
 @media(prefers-reduced-motion:no-preference){.giro[data-estado=cerrado] .giro-foto{animation:mece .9s .7s ease-in-out 1}@keyframes mece{30%{transform:rotate(-2.4deg)}65%{transform:rotate(1.5deg)}}}
 .m .giro-abre{padding:26px 0 0;min-width:60px}.m .giro-abre::before{top:0;left:10px}.giro-lienzo{-webkit-mask:linear-gradient(#0000,#000 5%,#000 95%,#0000);mask:linear-gradient(#0000,#000 5%,#000 95%,#0000)}
 .giro-mando{background:var(--tinta);clip-path:polygon(0 3%,99% 0,100% 97%,1% 100%)}.giro[data-modo=imagen]{overflow:clip}.giro-foto{transition:rotate .12s}
+
+.m .giro-mando{flex-direction:column;gap:0}.m .giro-mando button{padding:0 6px}

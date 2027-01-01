@@ -1,12 +1,23 @@
 # Página de muestra: el texto es HTML y la lámina se pinta debajo sabiendo dónde cayó cada renglón.
 from recetas import *
 import subprocess,html
+class Baja:                                            # pinta lo que sigue d px más abajo
+    def __init__(s,h,d): s.h,s.d=h,d
+    def __getattr__(s,n):
+        f=getattr(s.h,n);d=s.d
+        if n in('tapa','prensada','frasco','retazo'): return lambda q,x,y,*a,**k: f(q,x,y+d,*a,**k)
+        if n=='contra': return lambda c,q,x,y,*a,**k: f(c,q,x,y+d,*a,**k)
+        if n=='gota': return lambda c,x,y,*a,**k: f(c,x,y+d,*a,**k)
+        if n=='pol': return lambda P: f([(x,y+d) for x,y in P])
+        return f
 class Pag:
+    dy=0
     def __init__(s,n,W,H,S=1,sem=1,extra=''): s.n,s.W,s.H,s.S,s.sem,s.t_,s.extra=n,W,H,S,sem,[],extra
     def t(s,x,y,z,txt,k='',w=None,c='tinta',calma=1,et='p',st=''):
         """x,y esquina de arriba; z cuerpo. k: clases (n = título, f = fuerte). calma 0 deja pasar la huella"""
+        y+=s.dy;z=z+2 if s.W>700 and 'n' not in k.split() and z<=21 else z   # en computadora, lectura de 18 px o más
         s.t_.append(f'<{et} class="q {k} c-{c}" data-c="{c}" data-q="{calma}" style="left:{x}px;top:{y}px;font-size:{z}px;{f"width:{w}px;" if w else ""}{st}">{txt}</{et}>')
-    def boton(s,x,y,txt,col='var(--aqui)',c='papel',z=19,w=None,k=0,h=56): s.t_.append(f'<a class="btn k{k}" style="left:{x}px;top:{y}px;font-size:{z}px;height:{h}px;background:{col};color:var(--{c});{f"width:{w}px;" if w else ""}"><span>{txt}</span></a>')
+    def boton(s,x,y,txt,col='var(--aqui)',c='papel',z=19,w=None,k=0,h=56): y+=s.dy;s.t_.append(f'<a class="btn k{k}" style="left:{x}px;top:{y}px;font-size:{z}px;height:{h}px;background:{col};color:var(--{c});{f"width:{w}px;" if w else ""}"><span>{txt}</span></a>')
     def crudo(s,h): s.t_.append(h)
     def cab(s,c='papel',bolsa=0):
         if s.W>700: s.crudo(f'<img class="logo" src="../../web/public/img/marca/{LOGO}" style="left:44px;top:16px;width:52px">');s.t(108,26,25,'Sumar Herbal','n',c=c,calma=1);[s.t(x,30,18,a,'f',c=c) for x,a in((1010,'Productos'),(1120,'Rastrear'),(1218,'Mi cuenta'),(1326,f'Bolsa {bolsa}'))]
@@ -31,7 +42,7 @@ class Pag:
         os.remove(f)if 0 else None
     def arma(s,fondo=True):
         f=f'f/{s.n}.webp';g=f'f/{s.n}_d.webp'
-        open(f'{s.n}.html','w',encoding='utf-8').write(f'''<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=preload as=font type=font/woff2 crossorigin href=../../web/public/fuentes/shippori-800.woff2><link rel=preload as=font type=font/woff2 crossorigin href=../../web/public/fuentes/sofia-sans.woff2><link rel=stylesheet href=base.css><style>body{{position:relative;width:{s.W}px;height:{s.H}px;overflow:hidden;}}.lam{{position:absolute;left:0;width:100%;pointer-events:none}}{s.extra}</style><body class="{'m' if s.W<700 else 'e'}">{s.tiras(f) if fondo else ''}{"".join(s.t_)}{s.tiras(g) if fondo and os.path.exists(g) else ''}{TRAMOS}''')
+        open(f'{s.n}.html','w',encoding='utf-8').write(f'''<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=preload as=font type=font/woff2 crossorigin href=../../web/public/fuentes/shippori-800.woff2><link rel=preload as=font type=font/woff2 crossorigin href=../../web/public/fuentes/sofia-sans.woff2><style>{open('base.css',encoding='utf-8').read()}</style><style>body{{position:relative;width:{s.W}px;height:{s.H}px;overflow:hidden;}}.lam{{position:absolute;left:0;width:100%;pointer-events:none}}{s.extra}</style><body class="{'m' if s.W<700 else 'e'}">{s.tiras(f) if fondo else ''}{"".join(s.t_)}{s.tiras(g) if fondo and os.path.exists(g) else ''}{TRAMOS}''')
     def hazlo(s,pinta,q=68,**kw):
         s.arma(False);R=json.loads(subprocess.run(['node','rect.mjs',s.n+'.html',str(s.W)],capture_output=True,text=True,encoding='utf-8').stdout);h=Lam(s.W,s.H,s.S,s.sem,**kw);h.R=R
         h.calla([r['r'] for r in R if r['q']=='1']);pinta(h);o=h.fin(f'f/{s.n}.webp',q);g=f'f/{s.n}_d.webp';s.parte(f'f/{s.n}.webp',(np.clip(o,0,1)**(1/2.2)*255).astype(np.uint8)[:,:,:3],q)
