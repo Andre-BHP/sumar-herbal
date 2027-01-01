@@ -8,16 +8,16 @@ def escritorio():
     t(704,284,106,'de Zapopan','n',c='papel')
     linea(p,356,340,44,'Aromaterapia','4 productos, $180',w=270);p.boton(356,452,'Ver los 28 productos','var(--papel)','tinta');t(358,522,18,'De $120 a $950.<br>Envío gratis desde $1,500.',c='papel',w=230)
     linea(p,1040,108,50,'Cuidado<br>personal','',c='papel');t(1042,208,19,'5 productos,<br>desde $120','f',c='papel')
-    linea(p,1130,458,78,'CBD','2 productos, desde $450',c='noche');linea(p,880,652,56,'Microdosis','13 productos, desde $190');linea(p,1010,800,56,'Tinturas','4 productos, desde $350')
+    linea(p,1092,462,78,'CBD','2 productos, desde $450',c='noche');linea(p,880,652,56,'Microdosis','13 productos, desde $190');linea(p,1010,800,56,'Tinturas','4 productos, desde $350')
     # Aromaterapia, alta y angosta
-    t(556,1010,140,'Aroma&shy;terapia','n',c='aro',w=560,et='h2',st='hyphens:manual;');t(562,1290,19,'Roll-on de 5 ml para llevar en la bolsa. $180 cada uno.','',w=300)
-    for i,n in enumerate(('Canela','Lavanda','Menta','Romero')): t(562,1372+i*48,30,f'<u>{n}</u>','n',c='aro')
+    t(556,1062,130,'Aroma&shy;terapia','n',c='aro',w=560,et='h2',st='hyphens:manual;');t(562,1334,19,'Roll-on de 5 ml para llevar en la bolsa. $180 cada uno.','',w=300)
+    for i,n in enumerate(('Canela','Lavanda','Menta','Romero')): t(562,1404+i*48,30,f'<u>{n}</u>','n',c='aro')
     # Microdosis, acostada
     t(566,1700,160,'Microdosis','n',c='papel',et='h2');t(990,1900,20,'Trece fórmulas en gotero de 30 ml.<br>De $190 a $230.','',c='papel',w=340);p.boton(990,1976,'Ver las 13','var(--papel)','tinta')
     # CBD, frasco de cerca
     t(60,2430,330,'CBD','n',c='noche',et='h2');t(72,2770,22,'Cannabidiol Full Spectrum en gotero.','',c='noche',w=330);t(72,2850,54,'100 mg<br>1000 mg','n',c='noche',st='line-height:1.12;');t(330,2850,54,'$450<br>$950','n',c='noche',st='line-height:1.12;');p.boton(72,2996,'Ver CBD','var(--tinta)','papel')
     # Cuidado personal, retazos
-    t(60,3150,100,'Cuidado personal','n',c='cui',et='h2')
+    t(60,3156,90,'Cuidado personal','n',c='cui',et='h2')
     for x,y,n,d in ((86,3680,'Desodorante roll-on','$130'),(398,3790,'Desodorante stick','$120'),(664,3680,'Crema corporal','$220'),(928,3800,'Ungüento CBD','$280'),(1190,3700,'Lubrisex','$160')): t(x,y,18,n,'f');t(x,y+23,30,d,'n')
     # Tinturas, casi vacía
     t(840,4240,128,'Tinturas','n',c='tin',et='h2');t(846,4372,20,'Cuatro fórmulas de 13+1.<br>$350 y $380.','',w=280);p.boton(846,4448,'Ver tinturas','var(--tin)','papel')
@@ -43,8 +43,8 @@ def pinta_e(h):
     h.tapa('lav1',300,2080,1050,-5,(0,3));h.tapa('lav3',150,2060,900,7,(2,9));h.tapa('lav1',420,1500,420,16,(8,18))
     h.pig('aro',h.uni(h.pol([(-120,-120),(655,-120),(640,500),(520,1060),(-120,1060)]),h.pol([(-120,700),(520,900),(440,2060),(-120,2110)])),1.12,'mojado',1,g=86,charco=.9)
     h.pig('cui',h.pol([(612,-140),(1600,-140),(1600,470),(560,470)]),1.12,'mojado',2,g=4,charco=.8)
-    h.pig('cbd',h.pol([(970,400),(1600,390),(1600,800),(1240,790)]),.95,'mojado',3,g=20,charco=.6,amp=.8)
-    h.pig('mic',h.pol([(590,390),(985,410),(1262,770),(1030,1020),(500,1000)]),1.05,'mojado',4,g=95,charco=.8,amp=.9)
+    h.pig('cbd',h.pol([(972,400),(1600,390),(1600,800),(972,800)]),.95,'mojado',3,g=20,charco=.6,amp=.8)
+    h.pig('mic',h.uni(h.pol([(590,390),(985,410),(1010,1020),(500,1000)]),h.pol([(900,616),(1236,620),(1256,800),(1010,1020),(900,960)])),1.05,'mojado',4,g=95,charco=.8,amp=.9)
     h.pig('tin',h.pol([(960,750),(1600,760),(1600,1010),(960,1030)]),1.1,'mojado',5,g=-6,charco=.7,amp=.8)
     h.nuevo()
     h.frasco('microdosis-relax',740,730,400,-5);h.frasco('cannabidiol-full-spectrum-100mg',1345,600,330,11);h.frasco('desodorante-de-coco-roll-on-60g',1330,230,250,-9);h.frasco('revitalizador-13-1',1350,892,250,72)
@@ -54,7 +54,7 @@ def pinta_e(h):
     h.tapa('pen2',420,2130,1250,76,(0,5));h.tapa('pen1',1560,1660,760,-82,(6,14))
     h.pig('mic',h.pol([(500,1630),(1600,1600),(1600,2090),(980,2110),(470,2150)]),1.05,'mojado',6,g=3,charco=.9);h.nuevo()
     h.frasco('microdosis-colitis',690,2000,330,82);h.frasco('propoleo-natural',905,2070,300,-74)
-    h.frasco('vias-respiratorias',545,1900,240,20);h.prensada('pen3',1440,2120,620,-16,14,'#2c120e');h.delante()
+    h.frasco('vias-respiratorias',545,1900,240,20);h.prensada('pen3',1530,2150,600,-10,14,'#2c120e');h.delante()
     # ---- CBD de cerca
     h.tapa('can2',900,3060,760,-24,(0,8));h.pig('cbd',h.pol([(-120,2250),(1010,2200),(1600,2170),(1600,3010),(700,3110),(-120,3110)]),.92,'mojado',7,g=-3,charco=.9);h.nuevo();h.frasco('cannabidiol-full-spectrum-1000mg',1090,2760,1060,9);h.prensada('can1',1480,3080,560,-34,20,'#2b2410',b=(0,2))
     # ---- retazos
@@ -79,7 +79,7 @@ def pinta_e(h):
 def celular():
     p=Pag('pa_m',390,6480,2,12);t=p.t;p.cab()
     t(12,62,71,'Herbolaria','n',c='papel',et='h1');t(136,128,44,'de Zapopan','n',c='papel')
-    linea(p,152,196,33,'Aromaterapia','desde $180');linea(p,212,288,28,'Cuidado<br>personal','');t(214,346,16,'desde $120','f',c='papel');linea(p,22,480,33,'Microdosis','desde $190');linea(p,222,476,40,'CBD','desde $450',c='noche');linea(p,214,640,32,'Tinturas','desde $350')
+    linea(p,152,196,33,'Aromaterapia','desde $180');linea(p,212,288,28,'Cuidado<br>personal','');t(214,346,16,'desde $120','f',c='papel');linea(p,22,480,33,'Microdosis','desde $190');linea(p,232,498,40,'CBD','desde $450',c='noche');linea(p,214,640,32,'Tinturas','desde $350')
     p.boton(20,772,'Ver los 28 productos','var(--papel)','tinta',z=18,w=350)
     t(24,866,76,'Aroma&shy;terapia','n',c='papel',et='h2',w=280,st='hyphens:manual;')
     for i,n in enumerate(('Canela','Lavanda','Menta','Romero')): t(24,1040+i*50,28,f'<u>{n}</u>','n',c='papel')
@@ -103,7 +103,7 @@ def pinta_m(h):
     h.tapa('lav2',-10,800,900,33,(0,5));h.tapa('bug1',400,250,390,-190,(1,6),anc=(.03,.96));h.tapa('magu',110,800,250,0,(0,5));h.tapa('can1',330,660,240,10,(1,5));h.tapa('hel1',410,860,300,-46,(1,4))
     h.tapa('lav1',300,1500,700,-4,(0,3));h.tapa('lav3',210,1490,560,-16,(3,9))
     h.pig('aro',h.uni(h.pol([(-60,-60),(450,-60),(450,268),(-60,300)]),h.pol([(-60,200),(212,200),(180,462),(-60,474)])),1.12,'mojado',1,g=80,charco=.8,amp=.5)
-    h.pig('cui',h.pol([(190,260),(450,240),(450,470),(180,480)]),1.12,'mojado',2,g=4,charco=.8,amp=.4)
+    h.pig('cui',h.pol([(190,260),(450,240),(450,452),(180,460)]),1.12,'mojado',2,g=4,charco=.8,amp=.4)
     h.pig('mic',h.pol([(-60,430),(196,440),(212,780),(-60,790)]),1.05,'mojado',4,g=95,charco=.8,amp=.4)
     h.pig('cbd',h.pol([(186,430),(450,425),(450,640),(192,650)]),.95,'mojado',3,g=20,charco=.6,amp=.4)
     h.pig('tin',h.pol([(190,615),(450,610),(450,850),(180,840)]),1.1,'mojado',5,g=-6,charco=.7,amp=.4)

@@ -11,14 +11,31 @@ class Pag:
     def cab(s,c='papel',bolsa=0):
         if s.W>700: s.crudo(f'<img class="logo" src="../../web/public/img/marca/{LOGO}" style="left:44px;top:16px;width:52px">');s.t(108,26,25,'Sumar Herbal','n',c=c,calma=1);[s.t(x,30,18,a,'f',c=c) for x,a in((1010,'Productos'),(1120,'Rastrear'),(1218,'Mi cuenta'),(1326,f'Bolsa {bolsa}'))]
         else: s.crudo(f'<img class="logo" src="../../web/public/img/marca/{LOGO}" style="left:14px;top:10px;width:40px">');s.t(62,18,20,'Sumar Herbal','n',c=c);s.t(254,20,17,'Menú','f',c=c);s.t(318,20,17,f'Bolsa {bolsa}','f',c=c)
+    def tiras(s,f):
+        """la lámina en tramos: el primero llega con la página, los demás al acercarse"""
+        import glob;o=[]
+        for g in sorted(glob.glob(f[:-5]+'-*.webp')):
+            i=int(g[-6]);a,b=s.corte[i],s.corte[i+1];o.append(f'<img class=lam src="{g.replace(chr(92),"/")}" alt="" style="top:{a}px;height:{b-a}px" {"fetchpriority=high" if i==0 else "loading=lazy decoding=async"}>')
+        return ''.join(o)
+    def parte(s,f,a,q):
+        import glob
+        for g in glob.glob(f[:-5]+'-*.webp'): os.remove(g)
+        ch=s.W<700;s.corte=[0]
+        while s.corte[-1]<s.H: n=(880 if ch else 960) if s.corte[-1]==0 else (1700 if ch else 1400);s.corte.append(s.H if s.H-s.corte[-1]-n<500 else s.corte[-1]+n)
+        T=0
+        for i in range(len(s.corte)-1):
+            z=a[int(s.corte[i]*s.S):int(s.corte[i+1]*s.S)]
+            if z.shape[2]==4 and z[:,:,3].max()<4: continue
+            n=f'{f[:-5]}-{i}.webp';Image.fromarray(z).save(n,quality=q,method=6);T+=os.path.getsize(n);print('  tramo',i,os.path.getsize(n)//1024,'KB',flush=True)
+        os.remove(f)if 0 else None
     def arma(s,fondo=True):
         f=f'f/{s.n}.webp';g=f'f/{s.n}_d.webp'
-        open(f'{s.n}.html','w',encoding='utf-8').write(f'''<!doctype html><html lang=es><meta charset=utf-8><link rel=stylesheet href=base.css><style>body{{position:relative;width:{s.W}px;height:{s.H}px;overflow:hidden;background:{f"url({f}) 0 0/100% auto" if fondo else ""}}}.frente{{position:absolute;inset:0;background:url({g}) 0 0/100% auto;pointer-events:none}}{s.extra}</style><body class="{'m' if s.W<700 else 'e'}">{"".join(s.t_)}{'<div class=frente></div>' if fondo and os.path.exists(g) else ''}''')
+        open(f'{s.n}.html','w',encoding='utf-8').write(f'''<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=base.css><style>body{{position:relative;width:{s.W}px;height:{s.H}px;overflow:hidden;}}.lam{{position:absolute;left:0;width:100%;pointer-events:none}}{s.extra}</style><body class="{'m' if s.W<700 else 'e'}">{s.tiras(f) if fondo else ''}{"".join(s.t_)}{s.tiras(g) if fondo and os.path.exists(g) else ''}''')
     def hazlo(s,pinta,q=68,**kw):
         s.arma(False);R=json.loads(subprocess.run(['node','rect.mjs',s.n+'.html',str(s.W)],capture_output=True,text=True,encoding='utf-8').stdout);h=Lam(s.W,s.H,s.S,s.sem,**kw);h.R=R
-        h.calla([r['r'] for r in R if r['q']=='1']);pinta(h);o=h.fin(f'f/{s.n}.webp',q);g=f'f/{s.n}_d.webp'
+        h.calla([r['r'] for r in R if r['q']=='1']);pinta(h);o=h.fin(f'f/{s.n}.webp',q);g=f'f/{s.n}_d.webp';s.parte(f'f/{s.n}.webp',(np.clip(o,0,1)**(1/2.2)*255).astype(np.uint8)[:,:,:3],q)
         if h.mf is not None:
-            y=np.where(h.mf.any(1))[0][-1]+1;a=np.dstack([np.clip(o,0,1)**(1/2.2),h.mf]);Image.fromarray((a*255).astype(np.uint8),'RGBA').save(g,quality=q,method=4);print('frente',os.path.getsize(g)//1024,'KB')
+            y=np.where(h.mf.any(1))[0][-1]+1;a=np.dstack([np.clip(o,0,1)**(1/2.2),h.mf]);Image.fromarray((a*255).astype(np.uint8),'RGBA').save(g,quality=q,method=4);s.parte(g,(a*255).astype(np.uint8),q);print('frente',os.path.getsize(g)//1024,'KB')
         elif os.path.exists(g): os.remove(g)
         s.arma();mal=[]
         for r in R:

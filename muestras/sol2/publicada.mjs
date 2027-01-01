@@ -1,0 +1,5 @@
+import { createRequire } from 'node:module'; import path from 'node:path'; import { spawn } from 'node:child_process'
+const { chromium } = createRequire(path.resolve('../../web/package.json'))('@playwright/test'), dir = process.argv[2], sv = spawn('node', ['../../web/scripts/medir/servir.mjs', dir, '4104'], { stdio: 'inherit' }); await new Promise(r => setTimeout(r, 1500))
+const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+for (const [t, v] of [['e', { viewport: { width: 1440, height: 900 } }], ['m', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }]]) { const c = await b.newContext(v), p = await c.newPage(); for (const [n, u] of [['portada', ''], ['linea', 'catalogo?linea=Microdosis'], ['producto', 'producto/microdosis-relax']]) { const r = await p.goto('http://localhost:4104/sumar-herbal/' + u); await p.waitForTimeout(9000); await p.screenshot({ path: `f/pub_${n}_${t}.png` }); console.log(n, t, r.status()) } await c.close() }
+await b.close(); sv.kill()

@@ -1,0 +1,10 @@
+// Peso, llegada, saltos y cuadros de las páginas de muestra, celular lento (390, CPU 4x, 1.6 Mb/s, 150 ms). node mide.mjs
+import { createRequire } from 'node:module'; import path from 'node:path'; import { sirve } from './giro/sirve.mjs'
+const { chromium } = createRequire(path.resolve('../../web/package.json'))('@playwright/test'), s = await sirve(4174), b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--ignore-gpu-blocklist'] })
+for (const n of ['pa_m', 'pb_m', 'li_m', 'pr_m', 'bo_m', 'pg_m']) { const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }), p = await c.newPage(), d = await c.newCDPSession(p); let B = 0; await d.send('Network.enable'); d.on('Network.loadingFinished', e => B += e.encodedDataLength)
+  await d.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await d.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 2e5, uploadThroughput: 93750 })
+  await p.addInitScript(() => { window.__l = 0; window.__c = 0; new PerformanceObserver(l => l.getEntries().forEach(e => __l = e.startTime)).observe({ type: 'largest-contentful-paint', buffered: true }); new PerformanceObserver(l => l.getEntries().forEach(e => __c += e.value)).observe({ type: 'layout-shift', buffered: true }) })
+  await p.goto(`http://127.0.0.1:4174/muestras/sol2/${n}.html`, { waitUntil: 'load' }); await p.waitForTimeout(1500); const abre = B, m = await p.evaluate(() => [__l, __c])
+  const f = await p.evaluate(async () => { const T = [], H = document.body.scrollHeight - innerHeight; let y = 0; await new Promise(r => { const g = t => { T.push(t); scrollTo(0, y += 22); y < H && T.length < 400 ? requestAnimationFrame(g) : r() }; requestAnimationFrame(g) }); return 1000 * (T.length - 1) / (T.at(-1) - T[0]) }); await p.waitForTimeout(800)
+  console.log(n, 'abre', Math.round(abre / 1024), 'KB', 'recorrida', Math.round(B / 1024), 'KB', 'lo principal', (m[0] / 1000).toFixed(2), 's', 'saltos', m[1].toFixed(3), 'cuadros', f.toFixed(0)); await c.close() }
+await b.close(); s.close()
