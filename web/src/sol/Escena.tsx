@@ -45,12 +45,14 @@ export function Arte({ hoja, frente = false }: { hoja: string; frente?: boolean 
 const pide = (hoja: string) =>
   `(function(){var e=matchMedia("(min-width:56.25rem)").matches,o=document.documentElement.classList.contains("oscuro")?"-o":"",l=${JSON.stringify(Object.fromEntries((['e', 'm'] as const).map((k) => [k, (HOJAS[`${hoja}_${k}`]?.t ?? []).filter((t) => t.y < 500).map((t) => pub(`/img/sol2/${t.f}`))])))};var h=document.documentElement,n=0,s=function(){n&&--n||h.removeAttribute("data-revela")};try{if(!sessionStorage.getItem("sumar-"+"${hoja}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("sumar-"+"${hoja}",1);h.setAttribute("data-revela","");setTimeout(function(){n=0;s()},2500)}}catch(x){}n=l[e?"e":"m"].length;l[e?"e":"m"].forEach(function(f){var k=document.createElement("link");k.rel="preload";k.as="image";k.href=f+o+".webp";k.fetchPriority="high";k.onload=k.onerror=s;document.head.appendChild(k)})})()`
 
+/** Alto de la lámina en cada pantalla. */
+export const altos = (hoja: string) => ({ '--alto-d': HOJAS[`${hoja}_e`]?.h ?? 900, '--alto-m': HOJAS[`${hoja}_m`]?.h ?? 844 }) as CSSProperties
+
 export function Escena({ hoja, className = '', children, ...resto }: { hoja: string; className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
-  const e = HOJAS[`${hoja}_e`], m = HOJAS[`${hoja}_m`]
   return (
     <div className={`escena ${className}`} {...resto}>
       <script dangerouslySetInnerHTML={{ __html: pide(hoja) }} />
-      <div className="hoja" style={{ '--alto-d': e?.h ?? 900, '--alto-m': m?.h ?? 844 } as CSSProperties}>
+      <div className="hoja" style={altos(hoja)}>
         <Arte hoja={hoja} />
         {children}
         <Arte hoja={hoja} frente />

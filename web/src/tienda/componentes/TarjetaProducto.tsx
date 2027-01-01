@@ -1,9 +1,10 @@
 'use client'
-/** Tarjeta de producto: el frasco sobre el pigmento de su línea. Con el producto en la bolsa, queda su huella en el papel. */
+/** Un producto en el muro de impresiones: su hoja, su nombre, su precio y agregarlo sin salir de ahí. */
 import Link from 'next/link'
-import { useRef, type RefObject } from 'react'
+import { useRef, type CSSProperties, type RefObject } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
-import { Lamina } from '@/sol/Lamina'
+import { Impresion } from '@/sol/Impresion'
+import { sitio } from '@/sol/lineas'
 import { frasco, revelar, tinte } from '@/sol/vestir'
 import { pesos, whatsapp } from '../datos'
 import { useCarrito } from '../carrito'
@@ -72,23 +73,27 @@ export function Agregador({
   )
 }
 
-export function TarjetaProducto({ p, lugar = 0 }: { p: ProductoVista; lugar?: number }) {
+/** Un producto en el muro. `turno`: su lugar en la lista; con `fijo` usa su sitio diseñado y sin él fluye con sus vecinos. */
+export function TarjetaProducto({ p, turno, fijo }: { p: ProductoVista; turno: number; fijo: boolean }) {
   const vitrina = useRef<HTMLAnchorElement>(null)
   const lleva = useCarrito().lineas.some((l) => l.productoId === p.id)
+  const [[dc, ds, dt, dz], [mc, ms, mt, mz]] = sitio(p.slug, turno)
+  // «Microdosis» y «Aromazen» ya lo dice la línea: el nombre propio va grande y nunca se parte una palabra (--l, la más larga).
+  const [, antes, nombre] = p.nombre.match(/^(Microdosis|Aromazen|Cannabidiol)? ?(.+)$/i)!
+  const l = Math.max(4, ...nombre.split(/[ -]/).map((x) => x.length))
+  const v = { '--l': l, '--dc': dc, '--ds': ds, '--dt': dt, '--dz': dz, '--mc': mc, '--ms': ms, '--mt': mt, '--mz': mz, '--g': `${(turno % 3) - 1}deg` }
   return (
-    <article className={`pieza ${tinte(p.linea)}`} data-slug={p.slug} data-lleva={lleva || undefined}>
-      <Link ref={vitrina} className="vitrina" href={`/producto/${p.slug}`} aria-label={`Ver ${p.nombre}`}>
-        <Lamina p={p} mancha={`tarjeta-${lugar % 6}`} lugar={lugar} sizes="(max-width: 640px) 17vw, 8rem" />
+    <article className={`pieza ${tinte(p.linea)}`} data-slug={p.slug} data-lleva={lleva || undefined} data-agotado={!p.disponible || undefined} data-di={dc === 1 || undefined} data-mi={mc === 1 || undefined} style={v as CSSProperties}>
+      <Link ref={vitrina} className="vitrina" href={`/producto/${p.slug}`} aria-label={`Ver ${p.nombre}`} tabIndex={-1}>
+        <Impresion slug={p.slug} foto={p.foto} pronto={fijo && turno === 0} sizes={`(min-width: 56.25rem) ${Math.round(ds / 0.72)}vw, ${Math.round(ms / 0.39)}vw`} />
       </Link>
-      <div className="abajo">
-        <h3>
-          <Link href={`/producto/${p.slug}`}>{p.nombre}</Link>
-        </h3>
-        <div className="fila">
-          <span className="precio">{pesos(p.precioCentavos)}</span>
-          <Agregador p={p} origen={vitrina} />
-        </div>
-      </div>
+      <h3>
+<Link href={`/producto/${p.slug}`}>{antes && !fijo && <><small>{antes}</small> </>}{nombre}</Link>
+      </h3>
+      <p className="senas">
+        <b>{pesos(p.precioCentavos)}</b> {p.objetivo && <span>{p.objetivo}</span>}
+      </p>
+      <Agregador p={p} origen={vitrina} />
     </article>
   )
 }

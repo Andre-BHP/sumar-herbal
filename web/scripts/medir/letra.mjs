@@ -19,10 +19,10 @@ for (const ruta of rutas.split(',')) for (const w of anchos.split(',').map(Numbe
     for (let n; (n = r.nextNode()); ) {
       if (!n.data.trim()) continue
       const e = n.parentElement, s = getComputedStyle(e)
-      if (/SCRIPT|STYLE|NOSCRIPT|TEMPLATE/.test(e.tagName) || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('[disabled],[aria-hidden=true],.saltar')) continue
+      if (/SCRIPT|STYLE|NOSCRIPT|TEMPLATE/.test(e.tagName) || !e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('[disabled],[aria-hidden=true],.salto,.oculto')) continue
       const g = document.createRange(); g.selectNodeContents(n)
       const px = parseFloat(s.fontSize), grande = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700)
-      for (const q of g.getClientRects()) if (q.width > 3 && q.height > 3) l.push({ t: n.data.trim().slice(0, 40), x: q.x + scrollX, y: q.y + scrollY, w: q.width, h: q.height, c: rgb(s.color), min: grande ? 3 : 4.5 })
+      for (const q of g.getClientRects()) if (q.width > 3 && q.height > 3) l.push({ t: n.data.trim().slice(0, 40), x: q.x + scrollX, y: q.y + scrollY + q.height * 0.2, w: q.width, h: q.height * 0.56, c: rgb(s.color), min: grande ? 3 : 4.5 })
     }
     return l
   })

@@ -31,13 +31,9 @@ html.oscuro .tramo > i { background-image: var(--o); }
 .rotulo:hover b, .n a:hover, .mg:hover { text-decoration: underline; text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
 .mg { display: flex; flex-direction: column; font: 400 calc(var(--z) * var(--u)) / 1.1 var(--f-titulo); letter-spacing: -0.04em; text-decoration: none; }
 
-/* Botón: pigmento cortado a tijera. Toma el color de donde está. */
-.btn { --b: var(--fondo, var(--tinta)); display: var(--mv, inline-flex); align-items: center; justify-content: center; min-height: max(3rem, var(--mh, 3.5rem)); padding: 0.4rem 1.2rem; background: var(--b); color: var(--encima, var(--papel)); font-weight: 750; line-height: 1.15; text-align: center; text-decoration: none; clip-path: polygon(0 5%, 99% 0, 100% 94%, 1.5% 100%); }
-.p.btn { padding-inline: 0; white-space: nowrap; }
-.l-microdosis .btn, .l-cuidado .btn, .l-tinturas .btn { --b: var(--fondo, var(--c)); color: var(--encima, var(--letra)); }
-.btn:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
-.btn:active { clip-path: polygon(1% 10%, 98% 5%, 99% 89%, 2.5% 95%); }
-.btn:focus-visible { clip-path: none; }
+/* Botones puestos en la lámina */
+.p.btn { display: var(--mv, inline-flex); min-height: max(3rem, var(--mh, 3.5rem)); padding-inline: 0; white-space: nowrap; }
+.l-microdosis > .btn, .l-cuidado > .btn, .l-tinturas > .btn { --fondo: var(--c); --encima: var(--letra); }
 
 /* Copia pegada en el papel: la impresión de un producto */
 .copia { z-index: 1; }
@@ -66,7 +62,7 @@ html.oscuro .tramo > i { background-image: var(--o); }
   .solo-m, .estrecho { display: none; } .ancho { display: inline; } .solo-d { display: block; }
   h2.n[style*='mw'] { white-space: nowrap; } h2.n[style*='dw'] { white-space: normal; }
   .rotulo > span { font-size: max(1rem, calc(20 * var(--u))); }
-  .btn { display: var(--dv, inline-flex); min-height: max(3rem, var(--dh, 3.5rem)); }
+  .p.btn { display: var(--dv, inline-flex); min-height: max(3rem, var(--dh, 3.5rem)); }
   .copia img { height: var(--da); rotate: var(--dr); }
   .mg { flex-direction: row; gap: calc(54 * var(--u)); } .mg span:first-child { min-width: 3.25em; }
   .p.objetivos { display: flex; gap: 0 calc(64 * var(--u)); } .objetivos li { --t: 38; } .objetivos [data-n='2'] { --t: 50; } .objetivos [data-n='3'] { --t: 70; } .objetivos [data-n='4'], .objetivos [data-n='5'] { --t: 92; }
