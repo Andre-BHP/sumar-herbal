@@ -11,19 +11,18 @@ export function Etiqueta({ p, habitual }: { p: DetallePedido; habitual: string }
       </p>
       <p className={s.para}>Para</p>
       <p className={s.nombre}>{p.cliente}</p>
-      <p className={s.direccion}>
+      <p>
         {p.calle}
         <br />
-        Col. {p.colonia}, C.P. {p.cp}
-        <br />
-        {p.ciudad}, {p.estadoEnvio}
-        {p.referencias && (
-          <>
-            <br />
-            Referencias: {p.referencias}
-          </>
-        )}
+        Col. {p.colonia}
       </p>
+      <p className={s.postal}>
+        <b>{p.cp}</b>
+        <span>
+          {p.ciudad}, {p.estadoEnvio}
+        </span>
+      </p>
+      {p.referencias && <p>Referencias: {p.referencias}</p>}
       <p>Tel. {telefono(p.telefono)}</p>
       <p className={s.pie}>
         <span className={s.mono}>{p.folio}</span>

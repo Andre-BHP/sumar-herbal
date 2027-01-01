@@ -62,7 +62,7 @@ function pinta(donde: string | undefined, id: string | undefined, p: URLSearchPa
   const pagina = Number(p.get('pagina'))
   switch (donde) {
     case undefined:
-      return <Hoy d={b.datosHoy()} habitual={b.paqueteriaHabitual()} ahora={b.hora()} />
+      return <Hoy d={b.datosHoy()} habitual={b.paqueteriaHabitual()} ahora={b.hora()} rol={b.YO.rol} />
     case 'pedidos': {
       if (id) {
         const x = b.detallePedido(Number(id))

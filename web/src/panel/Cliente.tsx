@@ -3,8 +3,12 @@ import Link from 'next/link'
 import { Copia } from './cliente/Pedido'
 import { enlaceTel, fecha, numero, pesos, saludo, telefono } from './formato'
 import { Icono } from './Icono'
+import { Impreso } from './Impreso'
 import { Estado, Frasco, Hace } from './piezas'
 import type { DetalleCliente } from './tipos'
+
+/** Igual que en la cuenta del cliente: la impresión se revela conforme avanza el pedido. */
+const REVELADO: Record<string, number> = { pendiente: 0.3, pagado: 0.5, preparando: 0.7, enviado: 0.85, entregado: 1 }
 
 export function Cliente({ c, ahora }: { c: DetalleCliente; ahora: string }) {
   return (
@@ -43,6 +47,7 @@ export function Cliente({ c, ahora }: { c: DetalleCliente; ahora: string }) {
           <ul>
             {c.compras.map((p) => (
               <li key={p.id}>
+                <Impreso de={p.articulos} rev={REVELADO[p.estado] ?? 0.15} />
                 <span className="dos">
                   <Link href={`/panel/pedidos/${p.id}`}>{p.folio}</Link>
                   <Hace iso={p.creado} ahora={ahora} />

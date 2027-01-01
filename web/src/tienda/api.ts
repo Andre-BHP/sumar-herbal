@@ -1,6 +1,8 @@
 /** Llamadas del navegador a /api/tienda. */
 import type { Cotizacion } from '@/comercio/tipos'
+import { pesosACentavos } from '@/comercio/reglas'
 import type { VistaPedido } from '@/servicios/vistas'
+import type { Agregable } from './carrito'
 
 export class ErrorApi extends Error {
   constructor(public estado: number, mensaje: string) {
@@ -42,6 +44,12 @@ export const api = {
   guardarDirecciones: (id: number, direcciones: unknown[]) => pedir(`/api/usuarios/${id}`, { method: 'PATCH', body: JSON.stringify({ direcciones }) }),
   envio: () => pedir<{ costo: number; gratisDesde: number | null }>('/api/globals/envio'),
   misPedidos: () => pedir<VistaPedido[]>('/api/tienda/mis-pedidos'),
+  /** Lo que la tienda vende hoy de estos productos: precio y existencias actuales. */
+  productos: async (ids: number[]): Promise<Agregable[]> => {
+    const q = new URLSearchParams({ 'where[id][in]': ids.join(','), 'where[ventaEnLinea][equals]': 'true', 'where[activo][equals]': 'true', depth: '1', limit: '50' })
+    const { docs } = await pedir<{ docs: { id: number; slug: string; nombre: string; precio: number; stock: number; foto?: { url?: string; sizes?: { chica?: { url?: string } } } | null }[] }>(`/api/productos?${q}`)
+    return docs.map((p) => ({ id: p.id, slug: p.slug, nombre: p.nombre, precioCentavos: pesosACentavos(p.precio), stock: p.stock, foto: p.foto?.url ? { chica: p.foto.sizes?.chica?.url ?? p.foto.url } : null }))
+  },
   yo: () => pedir<{ user: { id: number; nombre: string; email: string; rol: string; telefono?: string; direcciones?: { alias?: string | null; predeterminada?: boolean | null; calle: string; colonia: string; ciudad: string; estado: string; cp: string; referencias?: string | null }[] | null } | null }>('/api/usuarios/me'),
   entrar: (email: string, password: string) => post<{ user: { nombre: string; rol: string } }>('/api/usuarios/login', { email, password }),
   salir: () => post('/api/usuarios/logout', {}),

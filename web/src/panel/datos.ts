@@ -27,7 +27,7 @@ export const lista = (e: readonly EstadoOrden[]) => sql.raw(e.map((x) => `'${x}'
 /** Texto de búsqueda para comparar con `sin_acentos`, sin que % ni _ sirvan de comodín. */
 export const con = (q: string) => `%${q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[%_\\]/g, '\\$&')}%`
 
-const ARTICULOS = sql`LEFT JOIN LATERAL (
+export const ARTICULOS = sql`LEFT JOIN LATERAL (
   SELECT json_agg(json_build_object('id', i.producto_id, 'nombre', i.nombre, 'cantidad', i.cantidad, 'linea', pr.linea, 'foto', m.sizes_chica_filename, 'precio', i.precio_unitario_centavos) ORDER BY i._order) AS items, SUM(i.cantidad) AS piezas
   FROM pedidos_items i LEFT JOIN productos pr ON pr.id = i.producto_id LEFT JOIN medios m ON m.id = pr.foto_id
   WHERE i._parent_id = p.id) it ON true`
@@ -36,7 +36,7 @@ const COLUMNAS = sql`p.id, p.folio, p.estado, p.cliente_nombre, p.cliente_telefo
 const desde = (f: Fila) =>
   iso(f.estado === 'entregado' ? f.entregado_en : f.estado === 'enviado' ? f.enviado_en : f.estado === 'pagado' || f.estado === 'preparando' ? f.pagado_en : f.estado === 'pendiente' ? f.created_at : f.updated_at) || iso(f.created_at)
 
-const articulo = (i: Fila): Articulo => ({ id: n(i.id), nombre: i.nombre, cantidad: n(i.cantidad), linea: i.linea ?? '', foto: foto(i.foto) })
+export const articulo = (i: Fila): Articulo => ({ id: n(i.id), nombre: i.nombre, cantidad: n(i.cantidad), linea: i.linea ?? '', foto: foto(i.foto) })
 const fila = (f: Fila): FilaPedido => ({
   id: n(f.id), folio: f.folio, estado: f.estado, cliente: f.cliente_nombre, telefono: f.cliente_telefono, ciudad: f.envio_ciudad, estadoEnvio: f.envio_estado,
   totalCentavos: n(f.total_centavos), desde: desde(f), creado: iso(f.created_at), piezas: n(f.piezas), articulos: ((f.items ?? []) as Fila[]).map(articulo),
@@ -71,7 +71,7 @@ export async function datosHoy(payload: Payload, op: { movimientos: boolean; aho
             WHERE pagado_en > r.ya - interval '63 days' AND pagado_en <= r.ya AND estado IN (${v}))
       SELECT
         COALESCE(SUM(c) FILTER (WHERE b.l::date = r.l::date), 0) AS hoy_c, COUNT(*) FILTER (WHERE b.l::date = r.l::date) AS hoy_n,
-        COALESCE(SUM(c) FILTER (WHERE b.l::date = r.l::date - 7 AND b.l <= r.l - interval '7 days'), 0) AS hoy_a,
+        COALESCE(SUM(c) FILTER (WHERE b.l::date = r.l::date - 1 AND b.l <= r.l - interval '1 day'), 0) AS hoy_a,
         COALESCE(SUM(c) FILTER (WHERE b.l > r.l - interval '7 days'), 0) AS sem_c, COUNT(*) FILTER (WHERE b.l > r.l - interval '7 days') AS sem_n,
         COALESCE(SUM(c) FILTER (WHERE b.l > r.l - interval '14 days' AND b.l <= r.l - interval '7 days'), 0) AS sem_a,
         COALESCE(SUM(c) FILTER (WHERE date_trunc('month', b.l) = date_trunc('month', r.l)), 0) AS mes_c,

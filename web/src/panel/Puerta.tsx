@@ -1,16 +1,14 @@
-/** La pantalla de entrada: la repisa de la tienda de un lado y el acceso del otro. */
+/** La pantalla de entrada: una hoja revelada con tres productos y, del otro lado, el acceso. */
 import type { ReactNode } from 'react'
+import { HojaPedido } from '@/sol/HojaPedido'
+import '@/sol/hoja.css'
 import { pub } from '@/tienda/ruta'
+
+const TRES = ['aromazen-lavanda-cbd', 'microdosis-relax', 'crema-corporal-humectante-250g'].map((slug) => ({ slug, cantidad: 1 }))
 
 export const Puerta = ({ children }: { children: ReactNode }) => (
   <main className="entrada">
-    <div className="muro" aria-hidden="true">
-      <div className="repisa">
-        <img src={pub('/img/patio/microdosis-relax.webp')} alt="" />
-        <img src={pub('/img/patio/crema-corporal-humectante-250g.webp')} alt="" />
-        <img src={pub('/img/patio/aromazen-lavanda-cbd.webp')} alt="" />
-      </div>
-    </div>
+    <HojaPedido lineas={TRES} clase="muro" />
     <div className="puerta">
       <img className="logo" src={pub('/img/marca/logo-192.webp')} alt="" width={72} height={72} />
       <h1>

@@ -166,7 +166,7 @@ export interface PaginaClientes extends Pagina<ClienteFila> {
 export interface DetalleCliente extends ClienteFila {
   email: string
   desde: string
-  compras: { id: number; folio: string; estado: EstadoOrden; totalCentavos: number; creado: string }[]
+  compras: { id: number; folio: string; estado: EstadoOrden; totalCentavos: number; creado: string; articulos: Articulo[] }[]
   lleva: { id: number; nombre: string; linea: string; foto: string | null; piezas: number }[]
 }
 

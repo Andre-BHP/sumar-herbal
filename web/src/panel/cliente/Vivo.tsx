@@ -9,7 +9,7 @@ import type { EstadoOrden } from '@/comercio/tipos'
 import { Fallo, pedir, renovar } from '../api'
 import { ESTADO } from '../formato'
 import { Icono } from '../Icono'
-import { Planta } from '../Planta'
+import { HojaVacia } from '@/sol/HojaPedido'
 import type { FilaPedido } from '../tipos'
 
 const Acceso = lazy(() => import('./Acceso'))
@@ -273,7 +273,7 @@ export const Anuncia = () => null
 export function NoCargo({ reset }: { error: Error; reset: () => void }) {
   return (
     <div className="vacio" role="alert">
-      <Planta />
+      <HojaVacia />
       <h1>Esta pantalla no cargó</h1>
       <p>Puede ser la conexión o que el servidor esté reiniciando. Tus pedidos están guardados.</p>
       <button type="button" className="b principal" onClick={() => { reset(); location.reload() }}>

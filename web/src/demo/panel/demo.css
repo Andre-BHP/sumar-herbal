@@ -1,1 +1,2 @@
-.de-muestra{margin:0 0 1.25rem;padding:.6rem .9rem;border-radius:.6rem;background:var(--papel2);color:var(--tinta);font-size:.95rem}
+.de-muestra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 2rem;margin-bottom:2rem;padding:.35rem 1rem;background:var(--papel2)}
+.de-muestra div{display:flex;flex-wrap:wrap;gap:0 1.25rem}.de-muestra button{min-height:3rem;font-weight:660;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:.3em}.de-muestra button[aria-pressed=true]{text-decoration-thickness:5px;text-decoration-color:var(--c)}

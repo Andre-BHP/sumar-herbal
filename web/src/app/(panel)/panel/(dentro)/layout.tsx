@@ -30,7 +30,7 @@ async function Adentro({ children }: { children: ReactNode }) {
         Saltar al contenido
       </a>
       <Vivo>
-        <div className="panel">
+        <div className={`panel rol-${p.rol}`}>
           <Navega principales={principales} otros={otros} nombre={p.nombre} rol={ETIQUETA_ROL[p.rol]} avanzado={p.rol === 'admin'} />
           <main id="contenido" tabIndex={-1}>
             {children}

@@ -35,6 +35,11 @@ const ABC = [...'ABCDEFGHJKLMNPQRSTUVWXYZ23456789']
 const VENDIDOS: EstadoOrden[] = ['pagado', 'preparando', 'enviado', 'entregado']
 
 export const YO = { id: 1, nombre: 'Dueña de muestra', rol: 'admin' as Rol }
+/** En la demostración se puede ver el panel como lo ve cada rol. */
+export const verComo = (rol: Rol) => {
+  YO.rol = rol
+  cambio()
+}
 const POR = ['Dueña de muestra (Administración)', 'Ventas de muestra (Ventas)', 'Almacén de muestra (Almacén)']
 
 type Producto = Omit<FichaProducto, 'falta' | 'version'> & { posicion: number; version: string }
@@ -175,7 +180,7 @@ export function datosHoy(): DatosHoy {
   return {
     porPreparar: { total: estan('pagado').length, filas: viejos(estan('pagado')).slice(0, 6).map(enPedido) },
     porEnviar: { total: estan('preparando').length, filas: viejos(estan('preparando')).slice(0, 6).map(enPedido) },
-    hoy: periodo(inicioDia, ahora, inicioDia - 7 * D, ahora - 7 * D),
+    hoy: periodo(inicioDia, ahora, inicioDia - D, ahora - D),
     semana: periodo(ahora - 7 * D, ahora, ahora - 14 * D, ahora - 7 * D),
     mes: periodo(mes, ahora, antes, antes + (ahora - mes)),
     dias: Array.from({ length: 91 }, (_, k) => {
@@ -240,7 +245,7 @@ export function detalleCliente(clave: string): DetalleCliente | null {
   const lleva = new Map<number, Articulo>()
   for (const p of l) if (VENDIDOS.includes(p.estado)) for (const a of p.articulos) lleva.set(a.id, { ...a, cantidad: (lleva.get(a.id)?.cantidad ?? 0) + a.cantidad })
   return {
-    ...c, desde: l.at(-1)!.creado, compras: l.map((p) => ({ id: p.id, folio: p.folio, estado: p.estado, totalCentavos: p.totalCentavos, creado: p.creado })),
+    ...c, desde: l.at(-1)!.creado, compras: l.map((p) => ({ id: p.id, folio: p.folio, estado: p.estado, totalCentavos: p.totalCentavos, creado: p.creado, articulos: p.articulos })),
     lleva: [...lleva.values()].sort((a, b) => b.cantidad - a.cantidad).slice(0, 5).map((a) => ({ id: a.id, nombre: a.nombre, linea: a.linea, foto: a.foto, piezas: a.cantidad })),
   }
 }

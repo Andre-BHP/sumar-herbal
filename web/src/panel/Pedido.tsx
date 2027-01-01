@@ -4,6 +4,7 @@ import type { Rol } from '../payload/permisos'
 import { Copia, CopiaDireccion, Cuando, Deshacer, EstadoVivo, Sigue } from './cliente/Pedido'
 import { enlaceTel, enlaceWhats, PASO, pesos, telefono } from './formato'
 import { Icono } from './Icono'
+import { Impreso } from './Impreso'
 import { Frasco } from './piezas'
 import type { DetallePedido } from './tipos'
 import { pub } from '@/tienda/ruta'
@@ -25,6 +26,8 @@ export function Pedido({ p, rol, habitual }: { p: DetallePedido; rol: Rol; habit
           <Cuando iso={p.creado} />
         </p>
       </header>
+
+      <Impreso de={p.articulos} max={6} />
 
       <div className="pedido-izq">
         <Sigue p={p} habitual={habitual} />

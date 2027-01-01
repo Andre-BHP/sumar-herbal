@@ -11,8 +11,8 @@ export function Marco({ children }: { children: ReactNode }) {
     <>
       <script dangerouslySetInnerHTML={{ __html: ANTES }} />
       <script dangerouslySetInnerHTML={{ __html: PRONTO }} />
-      <link rel="preload" href={pub('/fuentes/archivo.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
-      <link rel="preload" href={pub('/fuentes/young-serif-400.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href={pub('/fuentes/sofia-sans.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
+      <link rel="preload" href={pub('/fuentes/shippori-800.woff2')} as="font" type="font/woff2" crossOrigin="anonymous" />
       {children}
     </>
   )

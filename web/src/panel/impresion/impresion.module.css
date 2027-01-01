@@ -1,8 +1,8 @@
-@font-face { font-family: Archivo; font-weight: 100 900; src: url('/fuentes/archivo.woff2') format('woff2'); }
-@font-face { font-family: 'Young Serif'; font-weight: 400; src: url('/fuentes/young-serif-400.woff2') format('woff2'); }
+@font-face { font-family: Sofia; font-weight: 100 900; src: url('/fuentes/sofia-sans.woff2') format('woff2'); }
+@font-face { font-family: Shippori; font-weight: 400 900; src: url('/fuentes/shippori-800.woff2') format('woff2'); }
 .hoja {
-  font-family: Archivo, 'Segoe UI', sans-serif;
-  color: #34101c;
+  font-family: Sofia, 'Segoe UI', sans-serif;
+  color: #1f1b29;
   background: #fff;
   max-width: 720px;
   margin: 0 auto;
@@ -19,17 +19,18 @@
 .boton {
   font: inherit;
   font-weight: 600;
-  min-height: 44px;
+  min-height: 52px;
   padding: 0 22px;
   border: 0;
-  border-radius: 99px;
-  background: #ffc933;
-  color: #3b0a10;
+  clip-path: polygon(0 5%, 99% 0, 100% 94%, 1.5% 100%);
+  background: #1f1b29;
+  color: #fbf7ee;
   cursor: pointer;
 }
 
 .boton:focus-visible {
-  outline: 2px solid #34101c;
+  clip-path: none;
+  outline: 3px solid #1f1b29;
   outline-offset: 2px;
 }
 
@@ -37,17 +38,17 @@
   display: flex;
   gap: 16px;
   align-items: center;
-  border-bottom: 2px solid #34101c;
+  border-bottom: 2px solid #1f1b29;
   padding-bottom: 16px;
 }
 
 .cabeza p {
   margin: 4px 0 0;
-  color: #6f4e55;
+  color: #4b4656;
 }
 
 .titulo {
-  font-family: 'Young Serif', Georgia, serif;
+  font-family: Shippori, Georgia, serif;
   font-weight: 400;
   font-size: 1.75rem;
   margin: 0;
@@ -62,7 +63,7 @@
 
 .datos dt {
   font-size: 0.8125rem;
-  color: #6f4e55;
+  color: #4b4656;
 }
 
 .datos dd {
@@ -88,7 +89,7 @@
 .tabla th,
 .tabla td {
   padding: 8px 4px;
-  border-bottom: 1px solid #e6d6cc;
+  border-bottom: 1px solid #cbcdcd;
   text-align: left;
 }
 
@@ -105,53 +106,73 @@
 .total th,
 .total td {
   font-weight: 700;
-  border-top: 2px solid #34101c;
+  border-top: 2px solid #1f1b29;
 }
 
 .nota {
   margin-top: 32px;
   font-size: 0.8125rem;
-  color: #6f4e55;
+  color: #4b4656;
 }
 
 .etiqueta {
-  border: 2px dashed #34101c;
-  border-radius: 8px;
+  display: grid;
+  gap: 14px;
+  border: 3px solid #1f1b29;
   padding: 24px;
-  max-width: 560px;
-  font-size: 1.125rem;
+  max-width: 640px;
+  font-size: 1.25rem;
+  line-height: 1.3;
 }
 
-.remite {
-  font-size: 0.875rem;
-  margin: 0 0 16px;
-}
-
-.para {
-  font-size: 0.875rem;
-  color: #6f4e55;
+.etiqueta p {
   margin: 0;
 }
 
-.nombre {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 4px 0 8px;
+.etiqueta .remite {
+  font-size: 1rem;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #1f1b29;
 }
 
-.direccion {
-  margin: 0 0 8px;
+.para {
+  color: #4b4656;
+}
+
+/* El nombre y el código postal se leen de pie y a un metro. */
+.nombre {
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  overflow-wrap: break-word;
+}
+
+.postal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 20px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.postal b {
+  font-size: clamp(4.5rem, 20vw, 8rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
 }
 
 .pie {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 8px;
-  border-top: 1px solid #34101c;
+  gap: 8px 20px;
+  border-top: 3px solid #1f1b29;
   padding-top: 12px;
-  margin: 16px 0 0;
-  font-size: 0.9375rem;
+  font-weight: 650;
 }
 
 /* En pantalla las etiquetas van una debajo de otra; en papel, una por hoja. */

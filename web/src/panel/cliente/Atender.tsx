@@ -2,26 +2,19 @@
 /** La lista de lo que hay que atender en Hoy: el pedido que sigue, los demás por preparar y los que ya se pueden enviar. */
 import Link from 'next/link'
 import { useState } from 'react'
-import { hace, numero, pesos, resumenArticulos, tarde } from '../formato'
-import { Frascos, mini, pared, Vacio } from '../piezas'
+import { numero, pesos, resumenArticulos } from '../formato'
+import { Impreso } from '../Impreso'
+import { Vacio } from '../piezas'
 import type { FilaPedido } from '../tipos'
 import { Enviar } from './Enviar'
+import { Espera } from './Espera'
 import { useVivo } from './Vivo'
-
-const Espera = ({ p, ahora }: { p: FilaPedido; ahora: string }) => (
-  <time className={tarde(p.desde, ahora) ? 'espera larga' : 'espera'} dateTime={p.desde}>
-    Pagado {hace(p.desde, ahora)}
-  </time>
-)
 
 function Siguiente({ p, ahora }: { p: FilaPedido; ahora: string }) {
   const { cambiar } = useVivo()
-  const muestra = p.articulos.slice(0, 4)
   return (
     <article className="siguiente" key={p.id}>
-      <div className={`vitrina ${pared(p.articulos[0]?.linea ?? '')} v${muestra.length}`} aria-hidden="true">
-        {muestra.map((a) => a.foto && <img key={a.id} src={mini(a.foto, 256)} alt="" width={128} height={160} fetchPriority="high" />)}
-      </div>
+      <Impreso de={p.articulos} />
       <div className="siguiente-datos">
         <h2>
           <Link href={`/panel/pedidos/${p.id}`}>{p.cliente}</Link>
@@ -39,7 +32,7 @@ function Siguiente({ p, ahora }: { p: FilaPedido; ahora: string }) {
         </ul>
         <p className="pieza-datos">
           <span className="monto">{pesos(p.totalCentavos)}</span>
-          <Espera p={p} ahora={ahora} />
+          <Espera desde={p.desde} ahora={ahora} />
           <span className="folio">{p.folio}</span>
         </p>
         <div className="botones">
@@ -61,7 +54,7 @@ function Renglon({ p, ahora, habitual }: { p: FilaPedido; ahora: string; habitua
   const enviar = ver(p) === 'preparando'
   return (
     <li className="renglon">
-      <Frascos de={p.articulos} />
+      <Impreso de={p.articulos} max={3} />
       <div className="renglon-datos">
         <Link href={`/panel/pedidos/${p.id}`}>{p.cliente}</Link>
         <span className="lleva-corto">{resumenArticulos(p.articulos)}</span>
@@ -70,7 +63,7 @@ function Renglon({ p, ahora, habitual }: { p: FilaPedido; ahora: string; habitua
         </span>
       </div>
       <span className="monto">{pesos(p.totalCentavos)}</span>
-      <Espera p={p} ahora={ahora} />
+      <Espera desde={p.desde} ahora={ahora} />
       {enviar ? (
         <button type="button" className="b linea" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
           {abierto ? 'Cerrar' : 'Poner guía'}

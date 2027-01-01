@@ -2,8 +2,9 @@
 import type { ReactNode } from 'react'
 import type { EstadoOrden } from '../comercio/tipos'
 import { DEMO } from '../tienda/ruta'
+import { HojaVacia } from '@/sol/HojaPedido'
+import '@/sol/hoja.css'
 import { ESTADO, fecha, hace } from './formato'
-import { Planta } from './Planta'
 import type { Articulo } from './tipos'
 
 const PARED: Record<string, string> = { Microdosis: 'micro', Tinturas: 'tint', CBD: 'cbd', Aromaterapia: 'aroma', 'Cuidado personal': 'cuida' }
@@ -44,7 +45,7 @@ export const Hace = ({ iso, ahora }: { iso: string; ahora: string }) => (
 export function Vacio({ titulo, children, accion }: { titulo: string; children: ReactNode; accion?: ReactNode }) {
   return (
     <div className="vacio">
-      <Planta />
+      <HojaVacia />
       <h2>{titulo}</h2>
       <p>{children}</p>
       {accion}

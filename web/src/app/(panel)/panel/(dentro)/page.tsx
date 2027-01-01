@@ -10,7 +10,7 @@ async function Contenido() {
   const { payload, persona } = await enPanel('/panel')
   const ahora = new Date()
   const [d, habitual] = await Promise.all([datosHoy(payload, { ahora, movimientos: permite(persona, 'bitacora') }), paqueteriaHabitual(payload)])
-  return <Hoy d={d} habitual={habitual} ahora={ahora.toISOString()} />
+  return <Hoy d={d} habitual={habitual} ahora={ahora.toISOString()} rol={persona.rol} />
 }
 
 export default function PaginaHoy() {

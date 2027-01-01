@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Tab, TabList, TabPanel, Tabs } from 'react-aria-components'
 import type { VistaPedido } from '@/servicios/vistas'
 import { api, ErrorApi, recordarPedido } from '../api'
+import { useCarrito } from '../carrito'
 import { ESTADOS, fecha, pesos } from '../datos'
 import { HojaPedido, HojaVacia, slugDe } from '@/sol/HojaPedido'
 import { Impresion } from '@/sol/Impresion'
@@ -26,6 +27,23 @@ export function Cuenta() {
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [pedidos, setPedidos] = useState<VistaPedido[] | null>(null)
+
+  const { agregar, abrir } = useCarrito()
+  const [otraVez, setOtraVez] = useState<{ folio: string; dice: string } | null>(null)
+
+  /** Vuelve a poner en la bolsa lo de un pedido, con el precio y las existencias de hoy. */
+  const repetir = async (p: VistaPedido) => {
+    setOtraVez({ folio: p.folio, dice: '' })
+    try {
+      const hay = new Map((await api.productos(p.items.map((i) => i.productoId))).map((x) => [x.id, x]))
+      const van = p.items.filter((i) => (hay.get(i.productoId)?.stock ?? 0) > 0), no = p.items.filter((i) => !van.includes(i))
+      for (const i of van) agregar(hay.get(i.productoId)!, i.cantidad)
+      setOtraVez(no.length ? { folio: p.folio, dice: `${van.length ? 'Lo demás ya está en tu bolsa. ' : ''}Por ahora no hay ${no.map((i) => i.nombre).join(', ')}.` } : null)
+      if (van.length) abrir(true)
+    } catch {
+      setOtraVez({ folio: p.folio, dice: 'No se pudo agregar. Revisa tu conexión e intenta de nuevo.' })
+    }
+  }
 
   const cargar = async () => {
     const { user } = await api.yo().catch(() => ({ user: null }))
@@ -95,6 +113,12 @@ export function Cuenta() {
                     <span>{fecha(p.creadoEn)}</span>
                     <span>{p.folio}</span>
                   </Link>
+                  {p.estado !== 'pendiente' && (
+                    <button type="button" className="boton-texto" aria-describedby={otraVez?.folio === p.folio ? 'otra-vez' : undefined} onClick={() => repetir(p)}>
+                      Volver a comprar<span className="oculto"> lo del pedido {p.folio}</span>
+                    </button>
+                  )}
+                  {otraVez?.folio === p.folio && otraVez.dice && <p id="otra-vez" className="nota-chica" role="status">{otraVez.dice}</p>}
                 </li>
               ))}
             </ul>

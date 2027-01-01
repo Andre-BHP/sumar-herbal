@@ -3,7 +3,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { LINEAS } from '../comercio/tipos'
 import { VENDIDOS } from '../servicios/tablero'
-import { con, correr, foto, iso, lista, n, POR_PAGINA } from './datos'
+import { ARTICULOS, articulo, con, correr, foto, iso, lista, n, POR_PAGINA } from './datos'
 import type { ClienteFila, DetalleCliente, FichaProducto, FilaProducto, FiltroProductos, PaginaClientes, PaginaProductos, ResultadosBusqueda } from './tipos'
 
 const VACIO = (c: string) => sql.raw(`coalesce(btrim(p.${c}), '') = ''`)
@@ -81,13 +81,13 @@ export async function detalleCliente(payload: Payload, clave: string): Promise<D
   const [f] = await correr(payload, sql`SELECT x.* FROM ${PERSONAS} x WHERE x.correo = (SELECT lower(${m[1] === 'c' ? sql`email` : sql`cliente_email`}) FROM ${m[1] === 'c' ? sql`usuarios` : sql`pedidos`} WHERE id = ${Number(m[2])} ${m[1] === 'c' ? sql`AND rol = 'cliente'` : sql``})`)
   if (!f) return null
   const [ped, gusta] = await Promise.all([
-    correr(payload, sql`SELECT id, folio, estado, total_centavos, created_at FROM pedidos WHERE lower(cliente_email) = ${f.correo} ORDER BY created_at DESC, id DESC LIMIT 50`),
+    correr(payload, sql`SELECT p.id, p.folio, p.estado, p.total_centavos, p.created_at, it.items FROM pedidos p ${ARTICULOS} WHERE lower(p.cliente_email) = ${f.correo} ORDER BY p.created_at DESC, p.id DESC LIMIT 50`),
     correr(payload, sql`SELECT i.producto_id AS id, MAX(i.nombre) AS nombre, MAX(pr.linea::text) AS linea, MAX(m.sizes_chica_filename) AS foto, SUM(i.cantidad) AS piezas FROM pedidos_items i JOIN pedidos p ON p.id = i._parent_id LEFT JOIN productos pr ON pr.id = i.producto_id LEFT JOIN medios m ON m.id = pr.foto_id
       WHERE lower(p.cliente_email) = ${f.correo} AND p.estado IN (${lista(VENDIDOS)}) GROUP BY i.producto_id ORDER BY piezas DESC, id LIMIT 5`),
   ])
   return {
     ...persona(f), email: f.correo, desde: iso(f.alta ?? ped.at(-1)?.created_at),
-    compras: ped.map((p) => ({ id: n(p.id), folio: p.folio, estado: p.estado, totalCentavos: n(p.total_centavos), creado: iso(p.created_at) })),
+    compras: ped.map((p) => ({ id: n(p.id), folio: p.folio, estado: p.estado, totalCentavos: n(p.total_centavos), creado: iso(p.created_at), articulos: ((p.items ?? []) as Record<string, any>[]).map(articulo) })),
     lleva: gusta.map((g) => ({ id: n(g.id), nombre: g.nombre, linea: g.linea ?? '', foto: foto(g.foto), piezas: n(g.piezas) })),
   }
 }
