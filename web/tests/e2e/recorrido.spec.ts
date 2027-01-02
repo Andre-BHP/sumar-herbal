@@ -50,6 +50,13 @@ test('comprar como invitado, pagar y rastrear', async ({ page }) => {
   await tarjeta.getByRole('button', { name: /Agregar Microdosis Relax/ }).click()
   await page.getByRole('button', { name: /Abrir bolsa, 1 producto\b/ }).click()
   await expect(page.getByRole('dialog')).toContainText('Microdosis Relax')
+  // La hoja del pedido se dibuja: la franja mide y el frasco cabe en ella.
+  const franja = page.getByRole('dialog').locator('.franja').first()
+  await expect(franja).toBeVisible()
+  await expect.poll(async () => {
+    const [f, i] = [await franja.boundingBox(), await franja.locator('.pieza-hoja img').first().boundingBox()]
+    return !!f && !!i && f.height > 60 && i.height > 40 && i.height < f.height * 1.3
+  }).toBe(true)
   await page.getByRole('button', { name: 'Continuar al pago' }).click()
 
   await expect(page).toHaveURL(/\/checkout/)
