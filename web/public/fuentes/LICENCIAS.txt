@@ -4,3 +4,4 @@ Fuentes bajo SIL Open Font License 1.1 (https://openfontlicense.org):
 - Geist Mono. Copyright 2024 The Geist Project Authors (github.com/vercel/geist-font)
 - Shippori Mincho B1. Copyright 2021 The Shippori Mincho Project Authors (github.com/fontdasu/ShipporiMincho)
 - Sofia Sans. Copyright 2019 The Sofia Sans Project Authors (github.com/lettersoup/Sofia-Sans)
+- Archivo (etiqueta.woff2 es un recorte). Copyright 2020 The Archivo Project Authors (github.com/Omnibus-Type/Archivo)

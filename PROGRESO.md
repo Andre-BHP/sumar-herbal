@@ -28,8 +28,8 @@ Rama local `impresion-de-sol`, sin subir ni publicar. Notas: `muestras/sol2/NOTA
 - [x] 74 pruebas unitarias, 37 de integración y 68 recorridos en verde. Nuevas comprobaciones: que la hoja del pedido se dibuje y axe en el paso de pago.
 - [x] Contraste sobre el pigmento real sin faltas, claro y oscuro. Panel de 320 a 1920 px y al 200 % sin texto cortado (la lista de Pedidos se desliza dentro de su tabla).
 - [x] Versión estática de Pages compilada y recorrida en local: 39 pantallas de tienda y panel, una compra y un pedido completo.
-- [x] Lighthouse de celular, versión estática en local: portada 97, catálogo 99, producto 98; LCP 2.5, 1.8 y 2.2 s (la publicada hoy: 99, 99 y 100; LCP 1.8, 2.0 y 1.7 s).
-- [ ] **Versión con servidor (la de Railway): Lighthouse 90, 90 y 85, LCP de 3.2 a 3.8 s. No llega a 95 ni a 2.5 s.** La estática aplaza el arranque del código y la de servidor no.
+- [x] Lighthouse de celular, versión estática en local: portada 99, catálogo 99, producto 99; LCP 2.0, 1.8 y 2.2 s (la publicada hoy: 99, 99 y 100; LCP 1.8, 2.0 y 1.7 s).
+- [ ] **Versión con servidor (la de Railway): Lighthouse 90, 90 y 85, LCP de 3.2 a 3.8 s (producto repetido ya aligerado: 89 y 3.5 s). No llega a 95 ni a 2.5 s.** La estática aplaza el arranque del código y la de servidor no.
 - [ ] Sin probar: teléfono real, pagos reales y los cinco segundos con otras personas.
 - Para que André decida (no está hecho): armar cajas, guardar la impresión, suscripciones y surtir frasco por frasco.
 
@@ -37,11 +37,15 @@ Contra la publicada hoy, celular simulado con CPU 4x, mediana de 3 (la publicada
 
 | | Publicada | Nueva |
 |---|---|---|
-| Portada: al abrir, recorrida | 365 KB, 1514 KB | 366 KB, 735 KB |
-| Portada: cuadros por segundo, toque | 49, 128 ms | 57, 128 ms |
-| Línea: recorrida, brincos, toque | 791 KB, 0.238, 272 ms | 729 KB, 0.000, 160 ms |
-| Producto: al abrir, recorrida | 422 KB, 564 KB | **601 KB, 870 KB (peor)** |
-| Producto: toque (meta 200 ms) | 304 ms | **344 ms (peor)** |
+| Portada: al abrir, recorrida | 364 KB, 1509 KB | 366 KB, 619 KB |
+| Portada: cuadros por segundo, toque | 57, 120 ms | 60, 40 ms |
+| Línea: recorrida, brincos, toque | 791 KB, 0.238, 176 ms | 614 KB, 0.000, 104 ms |
+| Producto: al abrir | 422 KB | 355 KB (antes de aligerar, 601) |
+| Producto: recorrida | 564 KB | **650 KB (peor; antes 870). Incluye unos 190 KB del frasco 3D** |
+| Producto: cuadros por segundo | 56 | **53 (peor)** |
+| Producto: toque (meta 200 ms) | 248 ms | 160 ms (antes 344) |
+
+Cómo se aligeró: la letra de la etiqueta 3D lleva solo lo que usa (82 a 29 KB; las 28 etiquetas comparadas, iguales), el 3D baja cuando el frasco lleva 5 s a la vista, se le acerca el ratón o se toca, los enlaces del pie ya no bajan el panel, y la bolsa se arma en el cuadro siguiente al toque (de 320 a 56 ms).
 
 ## Impresión de sol, segunda vuelta (2026-12-31)
 

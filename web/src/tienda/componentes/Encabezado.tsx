@@ -1,6 +1,7 @@
 'use client'
 /** Barra de la tienda: marca, enlaces, tema y bolsa. En celular los enlaces van en el menú. */
 import Link from 'next/link'
+import Enlace from './Enlace'
 import { usePathname } from 'next/navigation'
 import { useCarrito } from '../carrito'
 import { BotonTema, useTema } from './Tema'
@@ -28,12 +29,12 @@ export function Encabezado() {
         <Link href="/catalogo" aria-current={ruta.startsWith('/catalogo') ? 'page' : undefined}>
           Productos
         </Link>
-        <Link href="/rastrear" aria-current={ruta.startsWith('/rastrear') ? 'page' : undefined}>
+        <Enlace href="/rastrear" aria-current={ruta.startsWith('/rastrear') ? 'page' : undefined}>
           Rastrear
-        </Link>
-        <Link href="/cuenta" aria-current={ruta.startsWith('/cuenta') ? 'page' : undefined}>
+        </Enlace>
+        <Enlace href="/cuenta" aria-current={ruta.startsWith('/cuenta') ? 'page' : undefined}>
           Mi cuenta
-        </Link>
+        </Enlace>
       </div>
       <button
         type="button"

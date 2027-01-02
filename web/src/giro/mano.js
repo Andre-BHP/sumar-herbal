@@ -1,4 +1,4 @@
-// El frasco que se toma con la mano. Con la página baja solo esto y la imagen. El 3D se adelanta cuando la página ya cargó, el frasco está a la vista y no se pidió ahorrar datos; si no, al primer toque.
+// El frasco que se toma con la mano. Con la página baja solo esto y la imagen. El 3D se adelanta cuando la página ya cargó, el frasco lleva un rato a la vista (o se le acerca el ratón) y no se pidió ahorrar datos; si no, al primer toque.
 // <div class="giro" data-slug="..."> <img class="giro-foto"> <button class="giro-abre">Gíralo</button> ... </div>
 const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 const ahorra = () => !!navigator.connection?.saveData || matchMedia('(prefers-reduced-data: reduce)').matches || /2g/.test(navigator.connection?.effectiveType || '')
@@ -55,7 +55,9 @@ export function prepara(caja) {
   const alSalir = () => v?.cierra(); addEventListener('pagehide', alSalir)
   // adelanta la descarga sin abrir el 3D
   const adelanta = async () => { if (pidiendo || ahorra() || !puede()) return; try { await (await import('./visor.js')).baja(); caja.dataset.listo = '' } catch { /* se pide al tocar */ } }
-  const mira = () => new IntersectionObserver((l, o) => { if (!l.some(e => e.isIntersecting)) return; o.disconnect(); (window.requestIdleCallback || (f => setTimeout(f, 300)))(adelanta, { timeout: 2500 }) }, { threshold: 0.4 }).observe(foto)
+  // quien pasa de largo no lo paga: hace falta quedarse viendo el frasco o acercarle la mano
+  let espera = 0, ojo = null; const ya = () => { clearTimeout(espera); ojo?.disconnect(); if (!fuera) (window.requestIdleCallback || (f => setTimeout(f, 300)))(adelanta, { timeout: 2500 }) }
+  const mira = () => { if (fuera) return; caja.addEventListener('pointerenter', ya, { once: true }); ojo = new IntersectionObserver(l => { clearTimeout(espera); if (l.at(-1).isIntersecting) espera = setTimeout(ya, 5000) }, { threshold: 0.4 }); ojo.observe(foto) }
   document.readyState === 'complete' ? mira() : addEventListener('load', mira, { once: true })
-  estado('cerrado'); return { pide, cierra, suelta() { fuera = true; v?.cierra(); v = null; removeEventListener('pagehide', alSalir) }, get visor() { return v } }
+  estado('cerrado'); return { pide, cierra, suelta() { fuera = true; clearTimeout(espera); ojo?.disconnect(); removeEventListener('load', mira); v?.cierra(); v = null; removeEventListener('pagehide', alSalir) }, get visor() { return v } }
 }

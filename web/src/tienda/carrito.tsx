@@ -1,6 +1,6 @@
 'use client'
 /** Carrito en el navegador. Los precios aquí solo son para mostrar: el servidor recalcula todo. */
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { ProductoVista } from '@/servicios/catalogo'
 
 export interface LineaCarrito {
@@ -36,7 +36,9 @@ const Contexto = createContext<Ctx | null>(null)
 
 export function CarritoProvider({ children }: { children: ReactNode }) {
   const [lineas, setLineas] = useState<LineaCarrito[]>([])
-  const [abierto, abrir] = useState(false)
+  const [abierto, ponAbierto] = useState(false)
+  // El toque contesta en el cuadro siguiente y la bolsa se arma después; cerrar es inmediato.
+  const abrir = useCallback((v: boolean) => (v ? requestAnimationFrame(() => setTimeout(() => startTransition(() => ponAbierto(true)))) : ponAbierto(false)), [])
   const [listo, setListo] = useState(false)
 
   useEffect(() => {
@@ -91,7 +93,7 @@ export function CarritoProvider({ children }: { children: ReactNode }) {
       vaciar: () => setLineas([]),
       paraApi: () => lineas.map((l) => ({ productoId: l.productoId, cantidad: l.cantidad })),
     }),
-    [lineas, abierto, agregar, cambiar, quitar],
+    [lineas, abierto, abrir, agregar, cambiar, quitar],
   )
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>
 }

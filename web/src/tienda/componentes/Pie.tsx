@@ -1,4 +1,4 @@
-import Link from 'next/link'
+import Enlace from './Enlace'
 import { CORREO, INSTAGRAM, LEYENDA, WHATSAPP } from '../datos'
 import { Temas } from './Tema'
 import { DEMO, PAGOS } from '../ruta'
@@ -32,11 +32,11 @@ export function Pie() {
           <ul>
             <li>Zapopan, Jalisco</li>
             <li>
-              <Link href="/nosotros#donde">Puntos de venta y bazares</Link>
+              <Enlace href="/nosotros#donde">Puntos de venta y bazares</Enlace>
             </li>
             <li>Envíos a todo México</li>
             <li>
-              <Link href="/nosotros">Quiénes somos</Link>
+              <Enlace href="/nosotros">Quiénes somos</Enlace>
             </li>
           </ul>
         </div>
@@ -44,22 +44,22 @@ export function Pie() {
           <h2>Compra</h2>
           <ul>
             <li>
-              <Link href="/catalogo">Todos los productos</Link>
+              <Enlace href="/catalogo">Todos los productos</Enlace>
             </li>
             <li>
-              <Link href="/rastrear">Rastrear pedido</Link>
+              <Enlace href="/rastrear">Rastrear pedido</Enlace>
             </li>
             <li>
-              <Link href="/cuenta">Mi cuenta</Link>
+              <Enlace href="/cuenta">Mi cuenta</Enlace>
             </li>
             <li>
-              <Link href="/legal/envios">Envíos y devoluciones</Link>
+              <Enlace href="/legal/envios">Envíos y devoluciones</Enlace>
             </li>
             <li>
-              <Link href="/legal/privacidad">Aviso de privacidad</Link>
+              <Enlace href="/legal/privacidad">Aviso de privacidad</Enlace>
             </li>
             <li>
-              <Link href="/legal/terminos">Términos y condiciones</Link>
+              <Enlace href="/legal/terminos">Términos y condiciones</Enlace>
             </li>
           </ul>
         </div>
@@ -74,7 +74,7 @@ export function Pie() {
         {DEMO && (
           <>
             {' '}
-            <Link href="/panel">Panel de la tienda</Link>
+            <Enlace href="/panel">Panel de la tienda</Enlace>
           </>
         )}
       </p>

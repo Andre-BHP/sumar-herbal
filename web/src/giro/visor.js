@@ -4,8 +4,8 @@ import { frasco, materiales, etiqueta } from '@/patio/frascos.js'
 import { PRODUCTOS } from '@/patio/datos.js'
 import { pub } from '@/tienda/ruta'
 const FRENTE = 0.16, TOPE = 1.13                       // sin foto de la parte de atrás el giro se detiene a 65 grados
-const LOGO = pub('/img/marca/logo-192.webp'), LETRA = pub('/fuentes/archivo-var.woff2')
-const carga = (() => { let p; return () => p ||= Promise.all([(async () => { const i = new Image(); i.src = LOGO; await i.decode(); return i })(), (async () => { const f = new FontFace('Archivo Etiqueta', `url(${LETRA})`, { weight: '100 900', stretch: '62% 125%' }); document.fonts.add(await f.load()) })()]) })()
+const LOGO = pub('/img/marca/logo-192.webp'), LETRA = pub('/fuentes/etiqueta.woff2')
+const carga = (() => { let p; return () => p ||= Promise.all([(async () => { const i = new Image(); i.src = LOGO; await i.decode(); return i })(), (async () => { const f = new FontFace('Archivo Etiqueta', `url(${LETRA})`, { weight: '300 900', stretch: '75% 100%' }); document.fonts.add(await f.load()) })()]) })()
 
 export const baja = () => carga()
 export async function abre(caja, foto, { quieto = false, escala } = {}) {

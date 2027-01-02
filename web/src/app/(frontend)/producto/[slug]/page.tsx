@@ -16,6 +16,7 @@ import HOJAS from '@/sol/hojas.json'
 import { hayImpresion, Impresion } from '@/sol/Impresion'
 import { frasco, LINEAS_SOL, tinte, variables } from '@/sol/vestir'
 import { CompraProducto } from '@/tienda/componentes/CompraProducto'
+import Enlace from '@/tienda/componentes/Enlace'
 import { LEYENDA, pesos, SITIO } from '@/tienda/datos'
 import { pub } from '@/tienda/ruta'
 
@@ -122,9 +123,9 @@ export default async function PaginaProducto({ params }: Props) {
             {otras.length > 0 && (
               <nav className="presentaciones" aria-label="Presentaciones">
                 {otras.map((o) => (
-                  <Link key={o.id} href={`/producto/${o.slug}`} aria-current={o.id === p.id ? 'page' : undefined}>
+                  <Enlace key={o.id} href={`/producto/${o.slug}`} aria-current={o.id === p.id ? 'page' : undefined}>
                     {o.presentacion || o.nombre}, {pesos(o.precioCentavos)}
-                  </Link>
+                  </Enlace>
                 ))}
               </nav>
             )}
@@ -181,11 +182,11 @@ export default async function PaginaProducto({ params }: Props) {
           <ul>
             {lista.map((r) => (
               <li key={r.id} className={tinte(r.linea)}>
-                <Link href={`/producto/${r.slug}`}>
+                <Enlace href={`/producto/${r.slug}`}>
                   <Impresion slug={r.slug} foto={r.foto} sizes="(min-width: 56.25rem) 20vw, 45vw" />
                   <b className="n">{r.nombre}</b>
                   <span>{pesos(r.precioCentavos)}</span>
-                </Link>
+                </Enlace>
               </li>
             ))}
           </ul>
