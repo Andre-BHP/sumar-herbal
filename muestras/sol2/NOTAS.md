@@ -54,3 +54,13 @@ Hipertensión, Diabetes, Relax, Colitis, Gastritis, Artritis, Cálculos Biliares
 
 ## Para que André decida (no está hecho)
 Armar cajas, guardar la impresión, suscripciones y surtir frasco por frasco.
+
+## Panel (`web/src/panel`, 2027-01-01)
+Papel frío, tinta y los cinco pigmentos; fuera la crema, la cenefa de azulejo y las tarjetas. Cada rol tiene su pigmento (administración morado, ventas rosa, almacén verde azulado) y su propio Hoy:
+- **Administración:** el pedido que sigue ocupa la hoja; ventas de hoy contra ayer a la misma hora en dos franjas; los frascos que se acaban, con el pigmento bajando según las existencias.
+- **Ventas** (`Turnos.tsx`): una conversación por pedido. Lo que pidió y pagó la persona a la izquierda; lo que toca, a la derecha. Abre con la que más lleva esperando.
+- **Almacén** (`Surtido.tsx`): qué juntar, sumado de los pedidos en pantalla, con la cantidad como lo más grande; luego cada caja, las etiquetas y lo que se acaba.
+- **Cliente:** en la ficha del panel y en su cuenta, cada compra es una impresión que se revela con el pedido. «Volver a comprar» usa el precio y las existencias de hoy.
+- `Espera.tsx`: la franja se alarga y pasa de amarillo a rojo en tres días, siempre con «Pagado hace…».
+- Etiqueta de envío: nombre y código postal se leen a un metro.
+- En la demostración se puede cambiar de rol.
