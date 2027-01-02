@@ -20,7 +20,7 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Impresión de sol, segunda vuelta: tienda y panel (2027-01-01)
 
-Rama local `impresion-de-sol`, sin subir ni publicar. Notas: `muestras/sol2/NOTAS.md`. Capturas a 360 y 1440: `capturas/sol2_tienda_*.png`, `capturas/sol2_panel_*.png` y `capturas/backend/`.
+Rama local `impresion-de-sol`, sin subir ni publicar. Notas: `muestras/sol2/NOTAS.md`. Hoja de todo: `capturas/sol2_hoja.png`. Capturas a 360 y 1440: `capturas/sol2_tienda_*.png`, `capturas/sol2_panel_*.png` y `capturas/backend/`.
 
 - [x] Tienda con la portada B, Contraprueba: portada, línea, producto, bolsa, datos, envío, pago simulado, gracias, rastreo, cuenta, Nosotros, legales, 404, agotado y sin internet.
 - [x] Panel: un Hoy distinto para administración, ventas y almacén; ventas contra ayer a la misma hora; cuánto lleva esperando cada pedido, siempre con palabra; etiqueta de envío que se lee a un metro.
@@ -32,6 +32,16 @@ Rama local `impresion-de-sol`, sin subir ni publicar. Notas: `muestras/sol2/NOTA
 - [ ] **Versión con servidor (la de Railway): Lighthouse 90, 90 y 85, LCP de 3.2 a 3.8 s. No llega a 95 ni a 2.5 s.** La estática aplaza el arranque del código y la de servidor no.
 - [ ] Sin probar: teléfono real, pagos reales y los cinco segundos con otras personas.
 - Para que André decida (no está hecho): armar cajas, guardar la impresión, suscripciones y surtir frasco por frasco.
+
+Contra la publicada hoy, celular simulado con CPU 4x, mediana de 3 (la publicada por internet, la nueva en local; la computadora tenía otros trabajos):
+
+| | Publicada | Nueva |
+|---|---|---|
+| Portada: al abrir, recorrida | 365 KB, 1514 KB | 366 KB, 735 KB |
+| Portada: cuadros por segundo, toque | 49, 128 ms | 57, 128 ms |
+| Línea: recorrida, brincos, toque | 791 KB, 0.238, 272 ms | 729 KB, 0.000, 160 ms |
+| Producto: al abrir, recorrida | 422 KB, 564 KB | **601 KB, 870 KB (peor)** |
+| Producto: toque (meta 200 ms) | 304 ms | **344 ms (peor)** |
 
 ## Impresión de sol, segunda vuelta (2026-12-31)
 
