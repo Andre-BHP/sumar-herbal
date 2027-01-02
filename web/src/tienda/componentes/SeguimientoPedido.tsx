@@ -10,6 +10,8 @@ import { colorDe, HojaPedido, HojaVacia, slugDe } from '@/sol/HojaPedido'
 import { Plancha } from '@/sol/Plancha'
 import { rutaPedido } from '../ruta'
 
+/** Un paso que ya quedó atrás no se lee como si faltara. */
+const CUMPLIDO: Record<string, string> = { pendiente: 'Pedido recibido', preparando: 'Preparado' }
 const PASOS = ['pendiente', 'pagado', 'preparando', 'enviado', 'entregado'] as const
 const CERRADOS = ['cancelado', 'reembolsado']
 
@@ -111,7 +113,7 @@ export function SeguimientoPedido({ folio }: { folio?: string }) {
         const cuando = [...(p.historial ?? [])].reverse().find((h) => h.a === e)?.fecha
         return (
           <li key={e} data-hecho={indice >= i || undefined} aria-current={indice === i ? 'step' : undefined}>
-            <b>{ESTADOS[e]}</b>
+            <b>{(indice > i && CUMPLIDO[e]) || ESTADOS[e]}</b>
             <span>{cuando && indice >= i ? fecha(cuando) : 'Falta'}</span>
           </li>
         )

@@ -78,6 +78,8 @@ test('comprar como invitado, pagar y rastrear', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/pedido\/SH-/)
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Tu pago llegó')
+  await expect(page.locator('.momentos')).toContainText('Pedido recibido')
+  await expect(page.locator('.momentos')).not.toContainText('Pendiente de pago')
   const folio = page.url().split('/pedido/')[1]
   await sinDesborde(page)
 

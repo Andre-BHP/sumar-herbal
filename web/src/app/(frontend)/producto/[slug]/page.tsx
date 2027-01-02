@@ -155,7 +155,7 @@ export default async function PaginaProducto({ params }: Props) {
               {retrato && (
                 <span className="sombra" aria-hidden="true">
                   <i style={variables({ '--fr': `url("${retrato.src}")`, '--r': `${retrato.w} / ${retrato.h}` })} />
-                  <img src={retrato.src} srcSet={retrato.srcSet} sizes="14rem" width={retrato.w} height={retrato.h} alt="" loading="lazy" decoding="async" />
+                  <img src={retrato.src} srcSet={retrato.srcSet} sizes="(min-width: 56.25rem) 14rem, 6.3rem" width={retrato.w} height={retrato.h} alt="" loading="lazy" decoding="async" />
                 </span>
               )}
             </section>
@@ -183,7 +183,7 @@ export default async function PaginaProducto({ params }: Props) {
             {lista.map((r) => (
               <li key={r.id} className={tinte(r.linea)}>
                 <Enlace href={`/producto/${r.slug}`}>
-                  <Impresion slug={r.slug} foto={r.foto} sizes="(min-width: 56.25rem) 20vw, 45vw" />
+                  <Impresion slug={r.slug} foto={r.foto} sizes="(min-width: 56.25rem) 20vw, 43vw" />
                   <b className="n">{r.nombre}</b>
                   <span>{pesos(r.precioCentavos)}</span>
                 </Enlace>

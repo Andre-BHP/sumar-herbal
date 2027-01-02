@@ -41,11 +41,13 @@ Contra la publicada hoy, celular simulado con CPU 4x, mediana de 3 (la publicada
 | Portada: cuadros por segundo, toque | 57, 120 ms | 60, 40 ms |
 | Línea: recorrida, brincos, toque | 791 KB, 0.238, 176 ms | 614 KB, 0.000, 104 ms |
 | Producto: al abrir | 422 KB | 355 KB (antes de aligerar, 601) |
-| Producto: recorrida | 564 KB | **650 KB (peor; antes 870). Incluye unos 190 KB del frasco 3D** |
-| Producto: cuadros por segundo | 56 | **53 (peor)** |
-| Producto: toque (meta 200 ms) | 248 ms | 160 ms (antes 344) |
+| Producto: recorrida con el frasco 3D abierto | 564 KB | **584 KB (peor; antes 870). El 3D pesa unos 190 KB; quien no toca el frasco no los baja al pasar** |
+| Producto: cuadros por segundo | 58 | 60 |
+| Producto: toque (meta 200 ms) | 200 ms | 96 ms (antes 344) |
 
 Cómo se aligeró: la letra de la etiqueta 3D lleva solo lo que usa (82 a 29 KB; las 28 etiquetas comparadas, iguales), el 3D baja cuando el frasco lleva 5 s a la vista, se le acerca el ratón o se toca, los enlaces del pie ya no bajan el panel, y la bolsa se arma en el cuadro siguiente al toque (de 320 a 56 ms).
+
+Segundo repaso (2027-01-02): los relacionados y el frasco chico bajaban una imagen del doble de lo que se ve; deslizar el dedo sobre el frasco ya no enciende el 3D (se abre al tocarlo o jalarlo de lado), y después de un toque rápido ya no se queda dibujando sin parar. En computadora, recorrida 667 contra 564 KB. En los pasos del pedido, lo ya cumplido dice «Pedido recibido» y «Preparado».
 
 ## Impresión de sol, segunda vuelta (2026-12-31)
 

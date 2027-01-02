@@ -29,11 +29,14 @@ export function prepara(caja) {
     if (e.target.closest('button') && !e.target.closest('.giro-abre')) return
     dedos.set(e.pointerId, e); caja.setPointerCapture?.(e.pointerId); toque = { x: e.clientX, y: e.clientY, t: e.timeStamp, movio: false }
     if (dedos.size === 2) { const [a, b] = [...dedos.values()]; separa = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }
-    await pide(); v?.toma?.()
+    // con el dedo, deslizar la página también empieza aquí: se abre al soltar sin mover, o al jalar de lado
+    if (e.pointerType !== 'touch' || v || dedos.size > 1) toma()
   })
+  const toma = async () => { await pide(); if (dedos.size) v?.toma?.() }
   caja.addEventListener('pointermove', e => {
     const a = dedos.get(e.pointerId); if (!a) return
     if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 8) toque.movio = true
+    if (!pidiendo && toque?.movio && Math.abs(e.clientX - toque.x) > Math.abs(e.clientY - toque.y)) toma()
     dedos.set(e.pointerId, e)
     if (!v) { pend += (e.clientX - a.clientX) / foto.clientWidth * 2.1; if (!quieto) foto.style.rotate = `${Math.max(-3, Math.min(3, pend * 4))}deg`; return } // mientras baja, la imagen ya contesta
     if (dedos.size === 2) { const [p, q] = [...dedos.values()], d = Math.hypot(p.clientX - q.clientX, p.clientY - q.clientY); if (separa) v.acerca(d / separa); separa = d }
@@ -41,7 +44,7 @@ export function prepara(caja) {
   })
   const fin = e => {
     if (!dedos.delete(e.pointerId)) return
-    separa = 0; v?.suelta()
+    separa = 0; v?.suelta(); if (e.type === 'pointerup' && !pidiendo && !toque?.movio) pide()
     if (e.type === 'pointerup' && toque && !toque.movio && e.timeStamp - toque.t < 300) { if (e.timeStamp - ultimo < 320) { v?.cambia(); ultimo = 0 } else ultimo = e.timeStamp }
   }
   caja.addEventListener('pointerup', fin); caja.addEventListener('pointercancel', fin)

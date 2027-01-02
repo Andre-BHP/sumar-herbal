@@ -17,7 +17,7 @@ export function Impresion({ slug, foto, sizes, pronto = false, agotado = false }
   const [w, h, g] = D[slug], u = pub(`/img/sol2/i/${slug}`)
   return (
     <span className="impresion" style={{ '--r': `${w} / ${h}` } as CSSProperties}>
-      <img src={`${u}${agotado ? '-s' : ''}.webp`} srcSet={agotado ? undefined : `${u}.webp ${w}w, ${u}-g.webp ${g}w`} sizes={sizes} width={w} height={h} alt="" loading={pronto ? 'eager' : 'lazy'} fetchPriority={pronto ? 'high' : undefined} decoding="async" />
+      <img src={`${u}${agotado ? '-s' : ''}.webp`} srcSet={agotado ? undefined : `${u}.webp ${w}w, ${w < 340 && g > 420 ? `${u}-m.webp 352w, ` : ''}${u}-g.webp ${g}w`} sizes={sizes} width={w} height={h} alt="" loading={pronto ? 'eager' : 'lazy'} fetchPriority={pronto ? 'high' : undefined} decoding="async" />
     </span>
   )
 }
