@@ -20,7 +20,7 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 
 ## Impresión de sol, segunda vuelta: tienda y panel (2027-01-01)
 
-Rama local `impresion-de-sol`, sin subir ni publicar. Notas: `muestras/sol2/NOTAS.md`. Hoja de todo: `capturas/sol2_hoja.png`. Capturas a 360 y 1440: `capturas/sol2_tienda_*.png`, `capturas/sol2_panel_*.png` y `capturas/backend/`.
+**Publicada en Pages el 2027-01-02** (`fbb42a2`, con el sí de André). Comprobada en vivo: 39 pantallas de tienda y panel con axe en cero, 28 páginas a 360 y 1440 en claro y oscuro sin errores, sin 404 y sin desborde, una compra de prueba completa y el frasco que se gira. Lighthouse de celular en vivo: portada 99, catálogo 93, producto 93; LCP 1.7, 1.6 y 1.7 s. La computadora iba a la mitad de su velocidad (en local, con velocidad normal: 99, 100 y 99); falta repetirlo con la máquina libre. Notas: `muestras/sol2/NOTAS.md`. Hoja de todo: `capturas/sol2_hoja.png`. Capturas a 360 y 1440: `capturas/sol2_tienda_*.png`, `capturas/sol2_panel_*.png` y `capturas/backend/`.
 
 - [x] Tienda con la portada B, Contraprueba: portada, línea, producto, bolsa, datos, envío, pago simulado, gracias, rastreo, cuenta, Nosotros, legales, 404, agotado y sin internet.
 - [x] Panel: un Hoy distinto para administración, ventas y almacén; ventas contra ayer a la misma hora; cuánto lleva esperando cada pedido, siempre con palabra; etiqueta de envío que se lee a un metro.

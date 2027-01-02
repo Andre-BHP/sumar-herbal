@@ -13,7 +13,7 @@ Avance, mediciones y pendientes: [`PROGRESO.md`](PROGRESO.md). Despliegue: [`DES
 ## Qué tiene
 
 **Tienda**
-- Portada «El patio»: cinco patios en 3D (three.js), uno por línea, con los frascos de cada producto. El recorrido se hace con el scroll; cada producto se puede girar y ver de cerca.
+- Portada «Contraprueba»: las cinco líneas impresas con plantas y pigmento, cada una con su precio. En cada producto, el frasco se gira en 3D con el dedo o el ratón.
 - Catálogo con búsqueda sin acentos y filtros por línea; ficha de producto con descripción, presentación, ingredientes y modo de uso.
 - Bolsa, cupones, envío con costo fijo y envío gratis desde cierto monto (editable en el panel).
 - Pago con PayPal (Orders v2) y con Stripe (tarjeta, Google Pay, Apple Pay y OXXO). Los totales siempre se recalculan en el servidor y el stock se aparta mientras se paga.
@@ -35,15 +35,17 @@ Avance, mediciones y pendientes: [`PROGRESO.md`](PROGRESO.md). Despliegue: [`DES
 |---|---|
 | `web/` | La aplicación: Next.js 16 con Payload CMS 3 y PostgreSQL, en TypeScript |
 | `web/src/app/` | Páginas de la tienda, rutas de la API (`(tienda)/api`), panel y Payload |
-| `web/src/patio/` | Portada «El patio»: escena 3D, frascos, plantas, fondos y cambio de tema |
+| `web/src/sol/` | Diseño de la tienda: portada, impresiones de cada producto, hoja del pedido y estilos |
+| `web/src/giro/` | El frasco que se gira en 3D |
+| `web/src/patio/` | Portada anterior «El patio», guardada; de aquí salen los frascos 3D |
 | `web/src/comercio/` | Reglas de negocio puras: cotización, cupones, envío, estados del pedido |
 | `web/src/servicios/` | Catálogo, pagos, correos, exportación a Excel |
 | `web/src/demo/` | Piezas que reemplazan al servidor en la versión estática de GitHub Pages |
-| `web/scripts/` | Carga de productos, generación de imágenes del patio y armado de la demostración |
+| `web/scripts/` | Carga de productos, mediciones y armado de la demostración |
 | `web/tests/` | Pruebas unitarias, de integración y de recorrido (Playwright) |
 | `datos/` | Inventario de productos (`productos.csv`) |
 | `fotos/` | Fotos originales de producto y sus versiones procesadas |
-| `muestras/` | Muestra D, fuente del diseño «El patio» (`muestras/_fuente/patio/`) |
+| `muestras/` | Muestras de diseño y los programas que generan las impresiones (`muestras/sol2/`) |
 | `archivo/muestras/` | Propuestas de diseño A, B y C (no se publican) |
 | `capturas/` | Capturas de la tienda publicada, del backend y mediciones de rendimiento |
 | `docs/adr/` | Decisiones de arquitectura |
@@ -51,7 +53,7 @@ Avance, mediciones y pendientes: [`PROGRESO.md`](PROGRESO.md). Despliegue: [`DES
 
 ## Correr en local
 
-Requisitos: Node 24 y Python 3 con Pillow (solo para regenerar imágenes del patio).
+Requisitos: Node 24 y Python 3 con Pillow (solo para regenerar imágenes).
 
 ```bash
 cd web
@@ -98,11 +100,11 @@ Las llaves de PayPal, Stripe, Resend y R2 viven solo en `web/.env` en local y en
 
 ## Herramientas y créditos
 
-- **three.js** (MIT, Copyright © 2010-2026 three.js authors): la escena de los patios.
+- **three.js** (MIT, Copyright © 2010-2026 three.js authors): los frascos en 3D.
 - Con licencia MIT: Next.js, React, Payload CMS, ExcelJS, Resend, Stripe, Zod y node-postgres.
 - Con licencia Apache 2.0: sharp, React Aria Components y el botón de PayPal (`@paypal/react-paypal-js`).
 - **PostgreSQL** (licencia PostgreSQL).
-- **Tipografías** con licencia SIL Open Font License 1.1, autoalojadas: Young Serif, Archivo, Sansita Swashed.
+- **Tipografías** con licencia SIL Open Font License 1.1, autoalojadas: Shippori Mincho B1, Sofia Sans y Archivo.
 - **iroFactory**, por RemiH06 (MIT): https://github.com/RemiH06/iroFactory. La luz entre hojas del catálogo y del pie toma la idea de `iro-012`. El dibujo y el código son propios.
 - **React Bits**, por David Haz (MIT + Commons Clause): https://reactbits.dev. Las curvas de nivel del catálogo (*Topography*), el semitono de los frascos (*Halftone Reveal*) y las letras que se vuelven trazo (*Tech Text*) toman sus ideas y se escribieron desde cero. No se copia ni se redistribuye código de React Bits.
 - **Memoires**: el cambio de tema con mancha de tinta se adaptó como una gota de extracto.
