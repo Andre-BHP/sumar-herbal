@@ -73,6 +73,7 @@ function pagar(folio: string) {
 const sinEmail = ({ email: _e, ...v }: VistaPedido & { email: string }): VistaPedido => v
 
 export const api = {
+  productos: async (ids: number[]) => espera(CATALOGO_DEMO.filter((p) => ids.includes(p.id) && p.ventaEnLinea), 150),
   cotizar: async (lineas: DatosPedidoNav['lineas'], extras: { estado?: string; cupon?: string; email?: string } = {}) => espera(calcular(lineas, extras), 150),
   crearPedido: async (d: DatosPedidoNav): Promise<VistaPedido> => {
     const c = calcular(d.lineas, { estado: d.envio.estado, cupon: d.cupon })

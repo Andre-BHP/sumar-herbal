@@ -73,6 +73,7 @@ test('comprar como invitado, pagar y rastrear', async ({ page }) => {
   const pagar = page.locator('[data-prueba="pagar-simulado"]')
   await expect(pagar).toBeVisible()
   await expect(pagar).toContainText(/Pagar \$\d/)
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
   await pagar.click()
 
   await expect(page).toHaveURL(/\/pedido\/SH-/)

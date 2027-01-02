@@ -18,6 +18,21 @@ Plan: [`PLAN_SUMAR_HERBAL.md`](PLAN_SUMAR_HERBAL.md). Repositorio: `Andre-BHP/su
 - El 3D en computadora dibuja 46 a 47 cuadros (André: «Déjalo así»).
 - Espera a André: probar `?medir=1` en su teléfono; Railway, dominio, cuentas y llaves de PayPal, Stripe y Resend; ingredientes de 28 productos y presentación de 25; textos legales; nombres con padecimientos; foto de Susana o del taller.
 
+## Impresión de sol, segunda vuelta: tienda y panel (2027-01-01)
+
+Rama local `impresion-de-sol`, sin subir ni publicar. Notas: `muestras/sol2/NOTAS.md`. Capturas a 360 y 1440: `capturas/sol2_tienda_*.png`, `capturas/sol2_panel_*.png` y `capturas/backend/`.
+
+- [x] Tienda con la portada B, Contraprueba: portada, línea, producto, bolsa, datos, envío, pago simulado, gracias, rastreo, cuenta, Nosotros, legales, 404, agotado y sin internet.
+- [x] Panel: un Hoy distinto para administración, ventas y almacén; ventas contra ayer a la misma hora; cuánto lleva esperando cada pedido, siempre con palabra; etiqueta de envío que se lee a un metro.
+- [x] Cuenta del cliente: sus compras como impresiones y «Volver a comprar» con precio y existencias de hoy.
+- [x] 74 pruebas unitarias, 37 de integración y 68 recorridos en verde. Nuevas comprobaciones: que la hoja del pedido se dibuje y axe en el paso de pago.
+- [x] Contraste sobre el pigmento real sin faltas, claro y oscuro. Panel de 320 a 1920 px y al 200 % sin texto cortado (la lista de Pedidos se desliza dentro de su tabla).
+- [x] Versión estática de Pages compilada y recorrida en local: 39 pantallas de tienda y panel, una compra y un pedido completo.
+- [x] Lighthouse de celular, versión estática en local: portada 97, catálogo 99, producto 98; LCP 2.5, 1.8 y 2.2 s (la publicada hoy: 99, 99 y 100; LCP 1.8, 2.0 y 1.7 s).
+- [ ] **Versión con servidor (la de Railway): Lighthouse 90, 90 y 85, LCP de 3.2 a 3.8 s. No llega a 95 ni a 2.5 s.** La estática aplaza el arranque del código y la de servidor no.
+- [ ] Sin probar: teléfono real, pagos reales y los cinco segundos con otras personas.
+- Para que André decida (no está hecho): armar cajas, guardar la impresión, suscripciones y surtir frasco por frasco.
+
 ## Impresión de sol, segunda vuelta (2026-12-31)
 
 Solo muestras en `muestras/sol2`; la tienda no se tocó y nada se ha subido. Notas: `muestras/sol2/NOTAS.md`.

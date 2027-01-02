@@ -66,7 +66,7 @@ function PagoStripe({ pedido, alTerminar, alError }: { pedido: VistaPedido; alTe
   }
   return (
     <div className="metodo">
-      <h3>Google Pay, Apple Pay o tarjeta</h3>
+      <h2>Google Pay, Apple Pay o tarjeta</h2>
       <ExpressCheckoutElement onConfirm={confirmar} options={{ paymentMethods: { googlePay: 'auto', applePay: 'auto', link: 'never', paypal: 'never' } }} />
       <PaymentElement options={{ layout: 'tabs', wallets: { googlePay: 'never', applePay: 'never' } }} />
       <button type="button" className="boton boton-primario" onClick={confirmar} disabled={pagando || !stripe}>
@@ -341,7 +341,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                   )}
                   {pagos.paypalClientId === 'simulado' && (
                     <div className="metodo">
-                      <h3>Tarjeta o Google Pay (modo de prueba local)</h3>
+                      <h2>Tarjeta o Google Pay (modo de prueba local)</h2>
                       <p className="nota-chica">Simula el cobro de Stripe y su webhook. No existe en producción.</p>
                       <button type="button" className="boton boton-primario" data-prueba="pagar-stripe-simulado" onClick={() => pagarTarjetaSimulado(pedido)} disabled={pagando}>
                         Pagar {pesos(pedido.totalCentavos)} con tarjeta (simulado)
@@ -350,7 +350,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                   )}
                   {pagos.paypalClientId === 'simulado' ? (
                     <div className="metodo">
-                      <h3>PayPal (modo de prueba local)</h3>
+                      <h2>PayPal (modo de prueba local)</h2>
                       <p className="nota-chica">Pago simulado para probar el recorrido sin credenciales. No existe en producción.</p>
                       <button type="button" className="boton boton-primario" data-prueba="pagar-simulado" onClick={() => pagarSimulado(pedido)} disabled={pagando}>
                         Pagar {pesos(pedido.totalCentavos)} (simulado)
@@ -358,7 +358,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                     </div>
                   ) : pagos.paypalClientId ? (
                     <div className="metodo">
-                      <h3>PayPal</h3>
+                      <h2>PayPal</h2>
                       <PayPalScriptProvider options={{ clientId: pagos.paypalClientId, currency: 'MXN', intent: 'capture', locale: 'es_MX', components: 'buttons' }}>
                         <PayPalButtons
                           style={{ layout: 'vertical', color: 'blue', shape: 'pill', label: 'paypal', height: 48 }}
@@ -388,7 +388,7 @@ export function Checkout({ usuario }: { usuario: UsuarioCheckout | null }) {
                       </a>
                       {process.env.NEXT_PUBLIC_DEMO === '1' && (
                         <div className="metodo">
-                          <h3>Ver cómo termina la compra</h3>
+                          <h2>Ver cómo termina la compra</h2>
                           <p className="nota-chica">Marca el pedido como pagado sin cobrar nada. Es solo para probar la tienda.</p>
                           <button type="button" className="boton boton-primario" data-prueba="pagar-simulado" onClick={() => pagarSimulado(pedido)} disabled={pagando}>
                             Pago de prueba, sin cobro
